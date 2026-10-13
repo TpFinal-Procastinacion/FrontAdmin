@@ -1,0 +1,715 @@
+# Feature Specification: Analíticas de Actividad y Uso# Feature Specification: [FEATURE NAME]
+
+
+
+**Feature Branch**: `002-analiticas-actividad`**Feature Branch**: `[###-feature-name]`
+
+
+
+**Created**: 2026-10-13**Created**: [DATE]
+
+
+
+**Status**: Draft**Status**: Draft
+
+
+
+**Input**: User description: "002-analiticas-actividad: que Admin y SUPERADMIN consulten las analíticas**Input**: User description: "$ARGUMENTS"
+
+de actividad y uso de la aplicación (usuarios registrados, usuarios activos, tiempo de pantalla por
+
+rango de edad, top 5 de apps y registros por período), con indicadores claros, filtros soportados## User Scenarios & Testing *(mandatory)*
+
+por la API y visualizaciones adecuadas."
+
+<!--
+
+## Objetivo, alcance y exclusiones  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
+
+  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
+
+**Objetivo**: que cualquier administrador autenticado vea, en un dashboard responsive, cuántos  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+
+usuarios hay, cuántos están activos, cuánto tiempo de pantalla usan, qué apps dominan y cómo se
+
+distribuyen los registros en el tiempo, sin que el panel invente, redefina ni oculte ningún dato.  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
+
+  Think of each story as a standalone slice of functionality that can be:
+
+**Incluye** (referencias `A#` y `§` al contrato `docs/contrato-apiadmin.md`):  - Developed independently
+
+  - Tested independently
+
+| Id | Métrica | Analítica | Endpoint |  - Deployed independently
+
+|---|---|---|---|  - Demonstrated to users independently
+
+| M1 | Total de usuarios registrados | A1 | `GET /api/admin/analytics/users/total` |-->
+
+| M2 | Usuarios activos (día, semana, mes, total) | A2 | `GET /api/admin/analytics/users/active` |
+
+| M3 | Promedio de tiempo de pantalla diario por usuario, por rango de edad | A3 | `GET /api/admin/analytics/screen-time/age-range` |### User Story 1 - [Brief Title] (Priority: P1)
+
+| M4 | Top 5 de apps por promedio de tiempo de pantalla | A6 | `GET /api/admin/analytics/apps/top5` |
+
+| M5 | Registros de usuarios por período | A10 | `GET /api/admin/analytics/registration-period` |[Describe this user journey in plain language]
+
+
+
+**Excluye** (otras features):**Why this priority**: [Explain the value and why it has this priority level]
+
+- Tareas, desafíos y competencias → **003**.
+
+- Distribuciones por género, país y marca de dispositivo, y edad promedio → **004**.**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+
+- Edición de perfil y gestión de administradores → 005 y 006.
+
+- Exportaciones, actualización en tiempo real, ejecución manual del ETL, filtro por región y**Acceptance Scenarios**:
+
+  cualquier filtro que la API no soporte.
+
+1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+
+> **Cambio de partición respecto de `docs/features.md`**: esa propuesta ubicaba A3 y A6 en 003 y2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+
+> A11/A13/A14 en 002. Esta spec sigue el reparto pedido para 002 (A1, A2, A3, A6, A10) y 003/004
+
+> pasan a ser tareas+competencias y demografía respectivamente. `docs/features.md` se actualizó---
+
+> junto con esta spec.
+
+### User Story 2 - [Brief Title] (Priority: P2)
+
+## Área responsable y dependencias
+
+[Describe this user journey in plain language]
+
+- **Área**: C — Notificaciones + Admin.
+
+- **Constitution**: `.specify/memory/constitution.md` (v0.1.0, borrador), Principios I, II, V, VI,**Why this priority**: [Explain the value and why it has this priority level]
+
+  VII y VIII.
+
+- **Contrato externo**: `docs/contrato-apiadmin.md` §1, §5 (A1, A2, A3, A6, A10), §6, §9, §10, §11,**Independent Test**: [Describe how this can be tested independently]
+
+  §12, §13, §15. OpenAPI de referencia: `docs/openapi-apiadmin.json`. Cálculos verificados contra
+
+  `APIAdmin/FastApi/service/app/{routers,repositories,dto,core}`.**Acceptance Scenarios**:
+
+- **Dependencia del feature 001** (`specs/001-acceso-panel/spec.md`, **aún no implementado**):
+
+  esta feature **reutiliza** su sesión, protección de rutas, perfil y rol, navegación, layout y su1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+
+  tratamiento de 401/403/pérdida de red (FR-014 a FR-018 y FR-021 de 001). **No** define otro
+
+  login ni otro manejo de tokens. De 001 también necesita:---
+
+  - el destino `/`, hoy una pantalla de bienvenida (001 FR-027a), que esta feature reemplaza por
+
+    el dashboard sin cambiar la ruta;### User Story 3 - [Brief Title] (Priority: P3)
+
+  - la zona horaria IANA con la que se inició sesión, para el encabezado `X-Client-Timezone` (M5);
+
+  - los requisitos trasladados desde 001: indicador "Última consulta" y aviso de sincronización[Describe this user journey in plain language]
+
+    cada 12 horas (ver "Requisitos destinados a features posteriores" de 001).
+
+- **Roles**: tanto `Admin` como `SUPERADMIN` pueden consultar estas analíticas. Ningún endpoint de**Why this priority**: [Explain the value and why it has this priority level]
+
+  analíticas distingue roles (verificado en el router: solo exige autenticación).
+
+- **Dependencias en APIAdmin** (detalle en "Contratos confirmados y pendientes"):**Independent Test**: [Describe how this can be tested independently]
+
+  P1 CORS (aplicado en desarrollo), **P2** (bloquea M3), P7 (condición de calidad de M5),
+
+  P9 (no bloqueante).**Acceptance Scenarios**:
+
+- **Features que dependen de esta**: 003 y 004 reutilizan el contenedor del dashboard, los estados
+
+  de bloque y los componentes de gráfico.1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+
+
+
+## Comportamiento sin conexión---
+
+
+
+Requiere conexión con APIAdmin. Las analíticas son una **fotografía** de los datos sincronizados[Add more user stories as needed, each with an assigned priority]
+
+desde la app cada 12 horas, no tiempo real. Actualizar la pantalla vuelve a consultar APIAdmin; **no**
+
+ejecuta el ETL. Además, APIAdmin guarda resultados en caché de 5 a 15 minutos (`config.py`:### Edge Cases
+
+`cache_ttl_realtime=300`, `cache_ttl_default=600`, `cache_ttl_slow=900`), por lo que una consulta
+
+reciente puede devolver datos de hasta ese tiempo.<!--
+
+  ACTION REQUIRED: The content in this section represents placeholders.
+
+Ante pérdida de red, el panel lo informa como **problema de conexión**, permite reintentar y no  Fill them out with the right edge cases.
+
+cierra la sesión (001 FR-018). Con la política de memoria de FR-040 (propuesta pendiente, ver-->
+
+Q3), los últimos resultados correctos siguen visibles con un aviso de posible desactualización.
+
+No se persisten analíticas para uso offline tras recargar la página ni hay PWA.- What happens when [boundary condition]?
+
+- How does system handle [error scenario]?
+
+## User Scenarios & Testing *(mandatory)*
+
+## Requirements *(mandatory)*
+
+### User Story 1 - Ver cuántos usuarios hay (Priority: P1)
+
+<!--
+
+Un administrador abre el panel y ve el total de usuarios registrados como un indicador numérico,  ACTION REQUIRED: The content in this section represents placeholders.
+
+junto con los demás bloques del dashboard.  Fill them out with the right functional requirements.
+
+-->
+
+**Why this priority**: es la métrica base y valida la estructura del dashboard (consulta, estados
+
+y layout) de la que dependen las demás.### Functional Requirements
+
+
+
+**Independent Test**: con APIAdmin real, iniciar sesión y ver el total; repetir con una base sin- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
+
+usuarios y con la API apagada.- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
+
+- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
+
+**Acceptance Scenarios**:- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
+
+- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+
+1. **Con datos** — **Given** `total_users = 5`, **When** abre el dashboard, **Then** ve "5" con la
+
+   etiqueta "Usuarios registrados" y la unidad "usuarios".*Example of marking unclear requirements:*
+
+2. **Cero usuarios** — **Given** `total_users = 0`, **When** abre el dashboard, **Then** ve "0"
+
+   como valor válido, con el texto "Todavía no hay usuarios registrados", sin tratarlo como error- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
+
+   ni como ausencia de datos.- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
+
+3. **Respuesta inválida** — **Given** una respuesta sin `total_users` o con un valor no numérico o
+
+   negativo, **When** llega, **Then** el bloque muestra error ("No se pudo interpretar la### Key Entities *(include if feature involves data)*
+
+   respuesta") con "Reintentar" y **no** muestra 0.
+
+4. **Error aislado** — **Given** que este bloque falla, **When** se ve el dashboard, **Then** los- **[Entity 1]**: [What it represents, key attributes without implementation]
+
+   demás bloques siguen funcionando.- **[Entity 2]**: [What it represents, relationships to other entities]
+
+
+
+---## Success Criteria *(mandatory)*
+
+
+
+### User Story 2 - Ver usuarios activos por período (Priority: P1)<!--
+
+  ACTION REQUIRED: Define measurable success criteria.
+
+El administrador elige día, semana, mes o total y ve cuántos usuarios estuvieron activos en ese  These must be technology-agnostic and measurable.
+
+período.-->
+
+
+
+**Why this priority**: es la métrica de actividad central y la única con filtro de período### Measurable Outcomes
+
+obligatorio.
+
+- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
+
+**Independent Test**: consultar cada período con un valor conocido de `fact_user_activity` y- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
+
+verificar el número y la clave enviada.- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
+
+- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+
+**Acceptance Scenarios**:
+
+## Assumptions
+
+1. **Total** — **Given** el selector en "Total", **When** consulta, **Then** ve el número de
+
+   usuarios con al menos un día de actividad en toda la historia; no se envía `period_key`.<!--
+
+2. **Día/semana/mes** — **Given** el selector en "Día", "Semana" o "Mes", **When** elige una fecha,  ACTION REQUIRED: The content in this section represents placeholders.
+
+   semana ISO o mes, **Then** el panel envía `period` y un `period_key` generado desde el selector  Fill them out with the right assumptions based on reasonable defaults
+
+   (`YYYY-MM-DD`, `IYYY-IW`, `YYYY-MM`) y muestra "Usuarios activos" con el período elegido escrito  chosen when the feature description did not specify certain details.
+
+   en texto ("Semana 40 de 2026, del 28/09 al 04/10").-->
+
+3. **Cero activos** — **Given** un período sin actividad, **When** responde `active_users = 0`,
+
+   **Then** ve "0" como dato válido para ese período.- [Assumption about target users, e.g., "Users have stable internet connectivity"]
+
+4. **Período en curso** — **Given** un período que incluye la fecha de hoy, **When** se muestra,- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
+
+   **Then** aparece el aviso "Período en curso: puede estar incompleto hasta la próxima- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
+
+   sincronización".- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+
+5. **Selección inválida** — **Given** un período futuro o una selección incompleta, **When** intenta
+   consultar, **Then** el panel no consulta, indica el motivo y conserva el último resultado válido
+   etiquetado con su período anterior.
+6. **Cambio rápido** — **Given** que cambia el período varias veces seguidas, **When** llegan
+   respuestas fuera de orden, **Then** se muestra solo la de la última selección.
+7. **Un solo valor** — **Given** que la API devuelve un total, **When** se muestra, **Then** es un
+   indicador; no se dibuja una serie ni una tendencia.
+
+---
+
+### User Story 3 - Ver registros de usuarios por período (Priority: P2)
+
+El administrador elige un rango (última semana, último mes, últimos 3 meses, último año o todo) y ve
+barras con los registros por mes.
+
+**Why this priority**: es la única métrica de serie temporal; aporta contexto de crecimiento.
+
+**Independent Test**: consultar cada período con registros conocidos y comparar barras y tabla.
+
+**Acceptance Scenarios**:
+
+1. **Con datos** — **Given** `labels=["2026-08","2026-09"]` y `values=[2.0,3.0]`, **When** responde,
+   **Then** ve dos barras en orden cronológico con etiquetas "ago 2026" y "sep 2026" y valores
+   enteros "2" y "3".
+2. **Vacío** — **Given** `labels=[]`, **When** responde, **Then** ve "No hay registros en este
+   período" (estado vacío, distinto de error).
+3. **Filtro** — **Given** los 5 períodos admitidos, **When** cambia el selector, **Then** el panel
+   envía `period` con uno de los 5 valores del contrato y `X-Client-Timezone` con la zona de la
+   sesión.
+4. **Alcance del filtro** — **Given** el selector de este bloque, **When** se cambia, **Then** no
+   modifica ningún otro bloque.
+5. **Cambio rápido** — igual que US2.6.
+6. **Aclaración de lo medido** — **Given** el gráfico, **When** se lee su título, **Then** dice
+   "Registros por mes de alta" y no "antigüedad de las cuentas" (ver Q1).
+
+---
+
+### User Story 4 - Ver las 5 apps con mayor tiempo de pantalla (Priority: P2)
+
+El administrador ve barras horizontales con las apps de mayor promedio de tiempo de pantalla.
+
+**Why this priority**: orienta sobre qué apps concentran el uso.
+
+**Independent Test**: contrastar el orden y los valores con `fact_app_usage`.
+
+**Acceptance Scenarios**:
+
+1. **Top completo** — **Given** 5 apps, **When** responde, **Then** ve 5 barras horizontales en el
+   orden de la API, cada una con nombre y valor "N min" (promedio por registro de uso diario).
+2. **Menos de cinco** — **Given** 2 apps, **When** responde, **Then** muestra 2 barras, sin
+   completar con apps ficticias.
+3. **Sin datos** — **Given** `labels=[]`, **When** responde, **Then** ve estado vacío.
+4. **App sin nombre** — **Given** una etiqueta `"sin dato"`, **When** se muestra, **Then** se lee
+   "No informado".
+5. **Alcance del promedio** — **Given** el bloque, **When** se lee su subtítulo, **Then** aclara
+   "Promedio por día de uso de cada app, sobre todo el historial".
+
+---
+
+### User Story 5 - Ver tiempo de pantalla por rango de edad (Priority: P2, **bloqueada por contrato**)
+
+El administrador elige un rango de edad (por ejemplo 10–15 o 16–20) y ve el promedio del tiempo
+diario total de pantalla por usuario.
+
+**Why this priority**: es un requisito de negocio explícito, pero hoy la API calcula otra métrica.
+
+**Independent Test**: una vez corregido P2, comparar el valor con el cálculo manual de la
+definición D1 sobre datos conocidos.
+
+**Acceptance Scenarios**:
+
+1. **Mientras P2 no esté aplicado** — **Given** que la API calcula `AVG(minutes_used)` por registro
+   app-día, **When** se muestra el dashboard, **Then** el bloque está visible en estado "No
+   disponible por ahora: falta un ajuste de cálculo en APIAdmin" con la definición esperada, **no**
+   consulta el endpoint y **no** muestra ningún valor.
+2. **Con P2 aplicado** — **Given** el contrato corregido, **When** elige un rango válido, **Then**
+   ve el promedio en minutos por usuario por día, con el rango y el período escritos.
+3. **Rangos válidos** — **Given** los atajos "10–15" y "16–20" o valores propios, **When** ingresa
+   mínimo y máximo, **Then** solo se consulta si ambos son enteros entre 0 y 120 y mínimo ≤ máximo;
+   los extremos están incluidos.
+4. **Rango inválido** — **Given** mínimo > máximo, vacíos o decimales, **When** intenta consultar,
+   **Then** ve el motivo junto al campo y no se hace la consulta.
+5. **Sin datos** — **Given** `avg_minutes = null`, **When** responde, **Then** ve "Sin datos para
+   este rango", nunca 0.
+6. **Cambio rápido** — igual que US2.6.
+
+---
+
+### User Story 6 - Estados, errores, reintento y actualización (Priority: P1)
+
+Cada bloque se carga y falla por separado, puede reintentarse y el dashboard puede actualizarse.
+
+**Why this priority**: garantiza que un fallo aislado no inutilice el dashboard (Constitution VII).
+
+**Independent Test**: simular con la API real o simulada una falla por bloque, pérdida de red,
+401 y 403.
+
+**Acceptance Scenarios**:
+
+1. **Carga independiente** — **Given** que los bloques se piden en paralelo, **When** uno tarda,
+   **Then** los demás se muestran apenas responden, cada uno con su indicador de carga.
+2. **Error de un bloque** — **Given** que un bloque responde 5xx, **When** se ve el dashboard,
+   **Then** solo ese bloque muestra el error y "Reintentar"; reintentar solo vuelve a pedir ese bloque.
+3. **Actualizar** — **Given** el dashboard cargado, **When** pulsa "Actualizar", **Then** se vuelven
+   a consultar todos los bloques disponibles con sus filtros actuales y se actualiza la
+   "Última consulta" de cada uno que responda bien. No se dispara ningún ETL.
+4. **Pérdida de conexión** — **Given** resultados previos y una consulta que falla por red,
+   **When** ocurre, **Then** se aplica FR-040: se conservan visibles con aviso "Sin conexión con el
+   servidor. Los datos pueden estar desactualizados" y "Reintentar"; sin resultados previos, solo el
+   error.
+5. **401 / expiración** — **Given** una consulta que responde 401 o `expires_at` vencido, **When**
+   ocurre, **Then** se aplica 001 FR-016 (cierre único, aviso y login) y no queda contenido ni
+   resultados en pantalla.
+6. **403** — **Given** un 403, **When** ocurre, **Then** se informa "No tenés permiso para esta
+   acción" en el bloque, sin cerrar la sesión (001 FR-017).
+7. **Respuesta tardía tras logout** — **Given** una consulta en vuelo, **When** el usuario cierra
+   sesión, **Then** la respuesta se descarta (001 FR-019c).
+8. **Última consulta** — **Given** un bloque con respuesta exitosa, **When** se muestra, **Then**
+   figura "Última consulta: HH:MM" propia del bloque y el aviso "Los datos se sincronizan desde la
+   app cada 12 horas"; nunca se presenta esa hora como la del ETL.
+
+---
+
+### User Story 7 - Uso en celular y con teclado (Priority: P2)
+
+Todas las métricas se leen y operan en pantallas de 320 px y solo con teclado.
+
+**Why this priority**: Constitution VII exige adaptabilidad y accesibilidad.
+
+**Independent Test**: recorrer el dashboard a 320, 768 y 1280 px y solo con teclado.
+
+**Acceptance Scenarios**:
+
+1. **Celular** — **Given** 320 px, **When** ve el dashboard, **Then** los bloques se apilan sin
+   desplazamiento horizontal de la página; los gráficos se adaptan o permiten desplazar solo su
+   propio contenedor.
+2. **Teclado** — **Given** navegación solo con teclado, **When** recorre el dashboard, **Then** todos
+   los selectores, campos y botones se alcanzan en orden lógico con foco visible y se operan sin mouse.
+3. **Alternativa textual** — **Given** cualquier gráfico, **When** un usuario de lector de pantalla
+   lo recorre, **Then** dispone de una tabla accesible o un texto equivalente con los mismos valores,
+   unidad y período.
+4. **Color** — **Given** barras y estados, **When** se ven, **Then** el significado no depende solo del
+   color.
+
+---
+
+### Edge Cases
+
+- **Cero usuarios en la base**: M1 = 0 válido; M2 = 0 válido; M3 = `null` → "Sin datos"; M4 y M5
+  vacíos. Ninguno se muestra como error.
+- **Usuarios activos sin usuarios registrados**: se muestra lo que informa la API; esta feature no
+  corrige ni relaciona ambos números.
+- **`period_key` mal formado**: la API devuelve 200 con `active_users: 0` sin avisar (§6.1). Por eso
+  el panel solo genera claves desde selectores y nunca desde texto libre.
+- **Semana ISO**: el año ISO puede diferir del calendario (el 2027-01-01 cae en `2026-53`); se
+  calcula con ISO 8601.
+- **Fecha de la app vs. fecha del admin**: el "día" de actividad es la fecha local del teléfono del
+  usuario, no la del administrador (§6.2); se aclara en el bloque.
+- **Edad sin dato**: los usuarios sin `age` no entran en ningún rango de M3.
+- **Valores no numéricos, negativos, no finitos o `labels` y `values` de distinta longitud**:
+  respuesta inválida → error del bloque, nunca 0.
+- **Conteos recibidos como decimal** (`4.0`): se muestran como enteros (§1).
+- **Dos apps sin nombre en el top**: ambas aparecen como "No informado" porque la API no devuelve
+  `package_name` (ver Diferencias).
+- **Meses sin registros en M5**: la API no devuelve buckets vacíos; solo se muestran los meses
+  recibidos y una nota lo aclara.
+- **Registros de hoy**: M5 excluye a los registrados el día de la consulta (§5 A10); se aclara.
+- **422 con `detail` en forma de lista o texto**: se normaliza a un mensaje en español (§10).
+- **Cambios de filtro durante un reintento o una actualización**: solo cuenta la selección vigente.
+- **Rol**: la visibilidad del dashboard no depende del rol; otros cambios de sesión siguen 001.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+**Acceso y estructura**
+
+- **FR-001**: El dashboard MUST estar disponible para `Admin` y `SUPERADMIN` autenticados, protegido
+  por la sesión de 001. Sin sesión válida no se muestra contenido ni se consultan los endpoints.
+- **FR-002**: El dashboard MUST ubicarse en la ruta `/` dentro del layout de 001, reemplazando la
+  pantalla de bienvenida (001 FR-027a), y MUST mostrar las métricas de esta feature en una sección
+  "Actividad y uso" que 003 y 004 extienden con sus propias secciones.
+- **FR-003**: Cada métrica MUST ser un bloque independiente con su propio estado de carga, éxito,
+  vacío, error y reintento. Un fallo de un bloque MUST NOT impedir el uso de los demás.
+- **FR-004**: Toda consulta MUST usar el cliente HTTP y el manejo de sesión de 001 (token único,
+  errores centralizados, descarte de respuestas obsoletas).
+- **FR-005**: La URL base de la API MUST provenir de la configuración por entorno de 001.
+
+**Filtros**
+
+- **FR-006**: Cada filtro MUST vivir en el bloque cuyo endpoint lo admite: período (M2), período
+  (M5), rango de edad (M3). M1 y M4 **no** tienen filtros. MUST NOT existir un filtro global que
+  parezca afectar bloques que no filtra.
+- **FR-007**: Los filtros MUST validarse antes de consultar. Una selección inválida MUST NOT
+  generar consulta y MUST explicar el motivo.
+- **FR-008**: Al cambiar un filtro, el panel MUST descartar la respuesta en vuelo de la selección
+  anterior y MUST NOT mostrar un resultado de otra selección como si fuera el de la actual.
+- **FR-009**: Cada bloque MUST mostrar el valor de sus filtros vigentes en texto (período, rango),
+  junto al resultado.
+- **FR-010**: El panel MUST NOT ofrecer filtros por región, país, fecha libre en M5, ni períodos
+  distintos de los del contrato.
+
+**M1 — Usuarios registrados (A1)**
+
+- **FR-011**: M1 MUST consultar `GET /api/admin/analytics/users/total` (sin parámetros) y mostrar
+  `total_users` como indicador entero, con unidad "usuarios".
+- **FR-012**: Definición: cantidad de filas de `dim_users` (usuarios de la app; los administradores
+  no se cuentan). `0` es un total válido; la ausencia o invalidez del campo es error, no 0.
+
+**M2 — Usuarios activos (A2)**
+
+- **FR-013**: M2 MUST consultar `GET /api/admin/analytics/users/active` con `period` ∈ {`day`,
+  `week`, `month`, `total`} y, salvo `total`, un `period_key` en el formato exacto del contrato:
+  `day` `YYYY-MM-DD`, `week` `IYYY-IW` (semana ISO 8601, lunes a domingo), `month` `YYYY-MM`.
+- **FR-014**: El `period_key` MUST generarse exclusivamente desde selectores de fecha, semana y mes,
+  nunca desde texto libre, porque la API no valida el formato.
+- **FR-015**: Definición de "activo": usuario distinto (`COUNT(DISTINCT user_id)`) con al menos un
+  registro en `fact_user_activity` cuya fecha coincide con el período; en origen, existe el documento
+  `activity/{fecha}`. `total` = usuarios con al menos un día de actividad en toda la historia, y
+  **no** equivale al total de usuarios registrados.
+- **FR-016**: El "día" corresponde a la fecha local del teléfono del usuario (la API no aplica zona
+  horaria). El bloque MUST aclararlo y MUST NOT convertirlo a la zona del administrador.
+- **FR-017**: El panel MUST NOT permitir períodos futuros (según la fecha del navegador) y MUST
+  avisar cuando el período incluye hoy (puede estar incompleto hasta la próxima sincronización).
+- **FR-018**: La selección inicial MUST ser `total`, que no requiere clave. Los selectores de
+  día, semana y mes MUST iniciar en el período actual.
+- **FR-019**: El adaptador MUST normalizar la respuesta de `total` (sin `period` ni `period_key`) y
+  la de los demás períodos a un mismo resultado, validando que `active_users` sea un entero ≥ 0.
+- **FR-020**: Como la API devuelve un único valor, M2 MUST mostrarse como indicador. MUST NOT
+  dibujar una serie ni tendencia; una evolución temporal requiere un contrato nuevo (ver Q5).
+
+**M3 — Tiempo de pantalla por rango de edad (A3) — contrato pendiente (P2)**
+
+- **FR-021**: **Definición requerida (D1)**: promedio del **tiempo diario total por usuario**. Para
+  cada usuario y día del período, se suman los minutos de **todas** las apps (sin duplicar) y luego
+  se promedian esos totales diarios. Solo entran los días con al menos un registro de uso del
+  usuario; un día sin registros MUST NOT interpretarse como cero. Unidad: **minutos por usuario por
+  día**.
+- **FR-022**: Población: usuarios con `age` entre el mínimo y el máximo, **ambos inclusive**; los
+  usuarios sin `age` quedan fuera. Hay `null` cuando ningún usuario o día cumple.
+- **FR-023**: M3 MUST consultar `GET /api/admin/analytics/screen-time/age-range?min_age&max_age`
+  (enteros ≥ 0, `min_age ≤ max_age`, ambos obligatorios) y leer `avg_minutes`. Mientras el
+  endpoint calcule `AVG(minutes_used)` por registro app-día y no admita un período (estado actual
+  verificado en `analytics_repository.py`), el bloque MUST permanecer en el estado "No disponible
+  por ahora" de US5.1, MUST NOT consultar el endpoint y MUST NOT mostrar valores, ni con la etiqueta
+  correcta ni con otra.
+- **FR-024**: El panel MUST NOT aproximar la métrica correcta con conversiones o recálculos en el
+  frontend, ni renombrar el cálculo actual para que parezca correcto.
+- **FR-025**: La habilitación del bloque MUST ser un cambio deliberado asociado a la versión del
+  contrato cerrada (P2), no una detección automática por la forma de la respuesta.
+- **FR-026**: Cuando esté habilitado, el selector MUST ofrecer los atajos "10–15" y "16–20" y
+  campos de mínimo y máximo (enteros entre 0 y 120, `min ≤ max`). El resultado MUST indicar rango,
+  período (el que P2 defina) y la unidad "min por usuario por día", y distinguir `null` ("Sin datos
+  para este rango") de 0.
+- **FR-027**: El período consultado y la ponderación del promedio (por par usuario-día, como dice
+  el contrato §6.4, o primero por usuario y luego entre usuarios) los fija P2 y no esta spec
+  [NEEDS CLARIFICATION: Q4 — período y ponderación de M3].
+
+**M4 — Top 5 de apps (A6)**
+
+- **FR-028**: M4 MUST consultar `GET /api/admin/analytics/apps/top5` (sin parámetros) y mostrar
+  barras horizontales con `labels` y `values`, en el orden recibido (mayor a menor promedio,
+  desempate por nombre ascendente).
+- **FR-029**: Definición: por `package_name`, `AVG(minutes_used)` sobre los registros usuario-día
+  de esa app, de **todo** el historial; no se cuentan los días en que la app no se usó. Unidad:
+  minutos por día de uso. Cada barra MUST mostrar el nombre y el valor con unidad.
+- **FR-030**: Si hay menos de cinco apps, MUST mostrar las disponibles sin completar con ficticias.
+  `labels` vacío → estado vacío. `"sin dato"` se muestra "No informado".
+- **FR-031**: M4 MUST NOT calcular porcentajes (`percentages` es `null`) ni ofrecer filtros.
+
+**M5 — Registros por período (A10)**
+
+- **FR-032**: M5 MUST consultar `GET /api/admin/analytics/registration-period` con `period` ∈
+  {`last_week`, `last_month`, `last_3_months`, `last_year`, `all`} (por defecto `all`) y el
+  encabezado `X-Client-Timezone` con la zona IANA de la sesión de 001. Rótulos: "Última semana
+  (7 días)", "Último mes (30 días)", "Últimos 3 meses (90 días)", "Último año (365 días)", "Todo el
+  historial".
+- **FR-033**: Definición actual: cantidad de usuarios por **mes de alta** (`YYYY-MM`), dentro de
+  `[hoy 00:00 local − N días, hoy 00:00 local]`; excluye a los registrados hoy y a los sin fecha
+  de alta. `all` no acota. Unidad: usuarios.
+- **FR-034**: Las barras MUST ordenarse cronológicamente, con etiquetas "mes abreviado + año" en
+  español, valores enteros y solo los meses recibidos; una nota MUST aclarar que los meses sin
+  registros no se muestran.
+- **FR-035**: El título MUST decir "Registros por mes de alta" y no "antigüedad de las cuentas"
+  hasta resolver la pregunta [NEEDS CLARIFICATION: Q1 — registros por período calendario o
+  antigüedad de las cuentas].
+- **FR-036**: Hasta que se aplique P7, el bloque MUST advertir que los meses se agrupan en UTC y
+  que la caché del servidor no distingue zonas horarias (los resultados pueden corresponder a otra
+  zona). Esta advertencia desaparece al cerrar P7.
+
+**Estados, errores y frescura**
+
+- **FR-037**: Cada bloque MUST distinguir y mostrar de forma diferente: **carga**, **valor** (incluido
+  0), **sin datos** (`null`), **vacío** (serie sin elementos), **error** (red, 5xx, respuesta
+  inválida) y **no disponible por contrato pendiente** (M3).
+- **FR-038**: El adaptador MUST validar la forma y los tipos (enteros ≥ 0, números finitos,
+  `labels` y `values` de igual longitud) y tratar `detail` de error como `string` o lista (§10). Una
+  respuesta inválida MUST mostrarse como error, nunca como 0 ni vacía.
+- **FR-039**: Cada bloque con error MUST ofrecer "Reintentar" que solo repita ese bloque. El
+  dashboard MUST ofrecer "Actualizar", que vuelve a consultar los bloques habilitados con los
+  filtros actuales. Ninguno dispara el ETL ni promete datos nuevos: APIAdmin puede responder desde
+  caché.
+- **FR-040**: **[Propuesta pendiente de confirmación]** El panel MUST conservar en memoria el último
+  resultado correcto de cada bloque y filtro durante la sesión abierta y, ante un fallo de red,
+  mantenerlo visible con el aviso de posible desactualización y "Reintentar". MUST NOT persistir
+  analíticas en `localStorage`, `sessionStorage` ni IndexedDB, ni conservarlas tras recargar o
+  cerrar sesión. Un resultado conservado MUST mostrar su "Última consulta" original
+  [NEEDS CLARIFICATION: Q3 — la constitution aún marca esta política como pendiente].
+- **FR-041**: Cada bloque MUST mostrar "Última consulta: HH:MM" (hora local de la última respuesta
+  exitosa de ese bloque, con su filtro) y el aviso "Los datos se sincronizan desde la app cada 12
+  horas". MUST NOT presentarla como hora del ETL ni deducirla del cron o del TTL.
+- **FR-042**: 401, vencimiento, 403 y pérdida de red MUST seguir las reglas de 001 (FR-016, FR-017,
+  FR-018) y descartar respuestas posteriores a un logout (001 FR-019c).
+
+**Presentación y accesibilidad**
+
+- **FR-043**: Los valores individuales MUST mostrarse como indicadores y las comparaciones o series
+  como barras. MUST NOT usarse histogramas, porque ningún endpoint de esta feature devuelve
+  intervalos numéricos con frecuencias.
+- **FR-044**: Cada visualización MUST identificar la métrica, la unidad y, cuando corresponda, el
+  período o rango. Las unidades MUST coincidir con el cálculo real (minutos, usuarios).
+- **FR-045**: Cada gráfico MUST ofrecer sus valores como tabla accesible o texto equivalente, con la
+  misma unidad y período.
+- **FR-046**: Los números MUST formatearse en español: separador de miles y coma decimal; los
+  promedios en minutos con hasta un decimal.
+- **FR-047**: El diseño MUST usar los tokens de 001 (crema, azul oscuro, celeste), apilarse sin
+  desplazamiento horizontal desde 320 px, ser operable por teclado con foco visible y no depender
+  solo del color. La biblioteca de gráficos se elige en `/plan`.
+- **FR-048**: Todos los textos MUST estar en español.
+
+### Key Entities
+
+- **Bloque de analítica**: una métrica con identificador, endpoint, filtros, estado y última
+  consulta exitosa.
+- **Estado de bloque**: carga, valor, sin datos, vacío, error, desactualizado (con resultado
+  conservado) o no disponible por contrato.
+- **Selección de filtro**: período (`day|week|month|total` con su clave, o uno de los 5 períodos
+  de registros) o rango de edad (`min_age`, `max_age`).
+- **Indicador**: valor numérico único con unidad y rótulo.
+- **Serie**: lista ordenada de pares etiqueta–valor con unidad (top de apps, registros por mes).
+- **Metadatos de consulta**: hora local de la última respuesta exitosa del bloque.
+
+## Contratos confirmados y pendientes
+
+### Por métrica
+
+| Aspecto | M1 | M2 | M3 | M4 | M5 |
+|---|---|---|---|---|---|
+| Endpoint | `/users/total` | `/users/active` | `/screen-time/age-range` | `/apps/top5` | `/registration-period` |
+| Parámetros | — | `period`, `period_key` (salvo `total`) | `min_age`, `max_age` (int ≥0, min ≤ max, inclusivos) | — | `period` (5 valores) + header `X-Client-Timezone` |
+| Respuesta [real] | `{"total_users":5}` | `{"period":"week","period_key":"2026-40","active_users":1}`; `total`: `{"active_users":1}` | `{"age_range":"10-15","avg_minutes":null\|número}` | `{"labels":[…],"values":[…],"percentages":null}` | `{"period":"last_year","labels":["2026-09"],"values":[3.0],"percentages":null}` |
+| Unidad | usuarios | usuarios | minutos | minutos por día de uso | usuarios por mes de alta |
+| Población | filas de `dim_users` | usuarios distintos con actividad en el período | usuarios con `age` en el rango | registros usuario-día-app de todo el historial | usuarios con `registered_at` dentro del período |
+| Ausente | campo faltante = error | `0` es válido | `null` = sin datos | `labels: []` = vacío | `labels: []` = vacío |
+| Caché del servidor | 600 s | 300 s | 600 s | 600 s | 900 s |
+| Visualización | indicador | indicador + selector | indicador + selector | barras horizontales | barras temporales |
+| Estado | **Confirmado** | **Confirmado** | **Pendiente P2** | **Confirmado** (con Q2) | **Confirmado** (con Q1 y P7) |
+
+### Pendientes de APIAdmin
+
+| Id | Qué falta | Afecta | Efecto en esta feature |
+|---|---|---|---|
+| **P2 / D1** | Calcular total diario por usuario y luego promediar; admitir y documentar el período; definir la ponderación | M3 | **Bloquea M3**. El bloque queda "No disponible" (FR-023) |
+| P7 | Incluir la zona en la clave de caché y agrupar por zona del cliente | M5 | No bloquea; advertencia FR-036 hasta cerrarlo. Condición de calidad antes de producción |
+| P9 | `response_model` de `/users/active` y tipado de errores | M2 | No bloquea; el adaptador valida |
+| P1 | CORS | Todos | Aplicado en desarrollo el 2026-10-13; falta el origen de producción |
+| (nuevo) | Devolver `package_name` en el top 5 y admitir un período | M4 | No bloquea; se registra como mejora (ver Diferencias) |
+
+### Diferencias detectadas frente a APIAdmin
+
+1. **M3 — cálculo incorrecto**: `average_screen_time_by_age_range` hace `AVG(fap.minutes_used)` por
+   fila app-día de `fact_app_usage`; no suma por usuario y día antes de promediar (D1). Tampoco
+   recibe período: usa todo el historial. Cambio de contrato necesario: P2.
+2. **M3 — sin tope de edad**: la API valida `ge=0` pero no un máximo. El ETL carga edades `0–120`
+   (`transformers.py`), por eso la UI limita a 0–120. Si el negocio quiere otro tope, se acuerda.
+3. **M4 — alcance del promedio**: `AVG(minutes_used)` por app sobre registros usuario-día; sin
+   período; sin mínimo de usuarios por app; no cuenta los días sin uso. No devuelve `package_name`,
+   así que apps sin `app_label` se funden en "No informado".
+4. **M5 — granularidad mensual y UTC**: las barras son mensuales aunque el período sea de 7 días
+   (`last_week` puede mostrar uno o dos meses con cuentas parciales); la agrupación usa UTC y la
+   clave de caché ignora la zona (P7); excluye a los registrados hoy; no devuelve meses vacíos.
+5. **M2 — sin serie**: devuelve un único total por consulta; no hay endpoint de evolución. Un
+   período mal formado devuelve 0 sin error.
+6. **Partición de features**: `docs/features.md` ubicaba A3/A6 en 003; se movieron aquí.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: Con APIAdmin disponible, los 4 bloques habilitados (M1, M2, M4, M5) muestran su valor
+  o su estado correcto (vacío, sin datos o error) en el 100 % de las pruebas con una base con datos
+  y con una base sin usuarios.
+- **SC-002**: En el 100 % de las pruebas con un bloque forzado a fallar, los demás bloques siguen
+  mostrando sus datos y "Reintentar" solo repite el bloque afectado.
+- **SC-003**: Tras 20 cambios rápidos de filtro con respuestas desordenadas, el valor visible
+  coincide el 100 % de las veces con la última selección.
+- **SC-004**: El 100 % de los `period_key` enviados a APIAdmin cumplen el formato del contrato y
+  provienen de selectores; ninguna consulta sale con un filtro inválido.
+- **SC-005**: Ningún bloque muestra 0 cuando la respuesta es `null`, está ausente o es inválida.
+- **SC-006**: Toda visualización muestra métrica, unidad y período, y ninguna unidad contradice el
+  cálculo documentado; M3 no muestra ningún valor mientras P2 esté pendiente.
+- **SC-007**: El 100 % de los gráficos tiene tabla o texto equivalente con los mismos valores.
+- **SC-008**: El dashboard se usa sin desplazamiento horizontal de la página a 320, 768 y 1280 px y
+  todas sus acciones se completan solo con teclado.
+- **SC-009**: Ante 401, vencimiento o logout, ningún resultado de analíticas queda visible ni se
+  restaura con respuestas tardías.
+- **SC-010**: Ningún dato de analíticas se encuentra en `localStorage`, `sessionStorage` ni
+  IndexedDB tras usar el dashboard, recargar y cerrar sesión.
+
+## Assumptions
+
+- 001 se implementa antes o junto con esta feature; sin su sesión, esta no puede probarse.
+- Las pruebas de integración se hacen contra APIAdmin real con CORS habilitado (P1).
+- El valor inicial de M2 es `total` porque no exige elegir una fecha arbitraria. Es un default de
+  diseño, no una regla de la API.
+- Límite de edad 0–120 de M3: toma el rango que valida el ETL; ver Diferencias 2.
+- La fecha de "hoy" para impedir períodos futuros y avisar el período en curso es la del
+  navegador. La fecha de actividad es la del teléfono del usuario; puede diferir en un día.
+- "Actualizar" no garantiza datos más nuevos que el TTL de la caché del servidor.
+- El texto "No informado" reemplaza a `"sin dato"` (contrato §1); es un cambio de presentación.
+- Los nombres de apps se muestran tal como llegan (`app_label`), sin traducir.
+- La biblioteca de gráficos, el router y las pruebas se deciden en `/plan`.
+
+## Preguntas abiertas (para `/speckit-clarify`)
+
+**Requieren decisión de negocio**
+
+- **Q1 — "Tiempo desde que se registraron" (M5)**. El requisito original ("usuarios por cantidad de
+  tiempo desde que se registraron … filtrar por rango de tiempo") admite dos lecturas distintas:
+  (a) **registros por período calendario** (lo que la API hace hoy: usuarios dados de alta por mes
+  dentro del rango) o (b) **antigüedad de las cuentas** (cuántos usuarios tienen menos de 1 mes, de
+  1 a 3 meses, etc.). Esta spec usa (a) con el título "Registros por mes de alta". Hay que
+  confirmar (a) o pedir (b), que exige un endpoint nuevo.
+- **Q2 — Definición del top 5 (M4)**. Hoy es el promedio de minutos por registro usuario-día de cada
+  app, sobre todo el historial. ¿Es la definición deseada, o se quiere el promedio por usuario, con
+  un mínimo de usuarios, o por período? Hasta decidir se rotula con su alcance real (US4.5).
+- **Q3 — Política de resultados en memoria (FR-040)**. La constitution todavía la marca como
+  "[Propuesta pendiente de confirmación]". Hay que confirmarla antes de cerrar la spec.
+- **Q4 — Ponderación y período de M3 (FR-027)**. ¿El promedio es por par usuario-día o primero por
+  usuario y luego entre usuarios? ¿Qué período se consulta (todo el historial, o el catálogo de
+  M5)? Lo define P2.
+
+**No bloquean la spec** (se resuelven en clarify o con el equipo)
+
+- **Q5 — Evolución de usuarios activos**. Si el negocio quiere ver una serie (por ejemplo, activos
+  por día de los últimos 30 días), APIAdmin debe ofrecer un endpoint de serie; hoy no existe.
+- **Q6 — Definición de "activo" con el área de la app**. En origen es la existencia del documento
+  `activity/{fecha}`. Falta confirmar con el área Android si ese documento se crea por abrir la app
+  o por uso efectivo.
+
+## Decisiones de clarificación
+
+_Ninguna todavía. Las respuestas a Q1–Q4 se registran aquí y en `docs/contrato-apiadmin.md`._
