@@ -1,236 +1,185 @@
-# Implementation Plan: Acceso al panel (001-acceso-panel)# Implementation Plan: [FEATURE]
+# Implementation Plan: Acceso al panel (001-acceso-panel)
 
+**Branch**: `001-acceso-panel` | **Date**: 2026-10-13 (saneado y corregido el 2026-10-13) | **Spec**: [spec.md](./spec.md)
 
+**Input**: Especificación de `specs/001-acceso-panel/spec.md` (v2 + correcciones previas al plan).
 
-**Branch**: `001-acceso-panel` | **Date**: 2026-10-13 | **Spec**: [spec.md](./spec.md)**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Área responsable**: C — Notificaciones + Admin. **Constitution**: v0.2.1 (borrador).
 
+## Summary
 
-
-**Input**: Especificación de `specs/001-acceso-panel/spec.md` (v2 + correcciones previas al plan).**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-
-
-## Summary**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
-
-
-
-Construir la base del FrontAdmin: login contra APIAdmin, sesión por pestaña en `sessionStorage`## Summary
-
+Construir la base del FrontAdmin: login contra APIAdmin, sesión por pestaña en `sessionStorage`
 con vencimiento por `expires_at`, verificación de perfil con `GET /api/admin/admins/me` antes de
-
-habilitar cualquier contenido protegido, rutas protegidas por rol, layout responsive con[Extract from feature spec: primary requirement + technical approach from research]
-
+habilitar cualquier contenido protegido, rutas protegidas por rol, layout responsive con
 navegación y logout local. Enfoque: SPA React + TypeScript con Vite, React Router, una máquina de
+estados de sesión explícita con "generación de sesión" para descartar respuestas tardías, un
+cliente HTTP único con errores normalizados y adaptadores que validan las respuestas. 001 expone
+además la interfaz de sesión que consumen las features posteriores (§6 de `data-model.md`).
 
-estados de sesión explícita con "generación de sesión" para descartar respuestas tardías, un## Technical Context
+## Technical Context
 
-cliente HTTP único con errores normalizados y adaptadores que validan las respuestas.
-
-<!--
-
-## Technical Context  ACTION REQUIRED: Replace the content in this section with the technical details
-
-  for the project. The structure here is presented in advisory capacity to guide
-
-**Language/Version**: TypeScript 5.x (modo `strict`), Node 24 LTS para tooling (v24.14.0 disponible).  the iteration process.
-
--->
+**Language/Version**: TypeScript 5.x (modo `strict`), Node 24 LTS para tooling (v24.14.0 disponible).
 
 **Primary Dependencies**: React 18, React DOM, React Router 6 (data router), Vite 5. Sin librería
+de componentes UI ni de estado global (ver `research.md` R1–R4).
 
-de componentes UI ni de estado global (ver `research.md` R1–R4).**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-
-
-**Storage**: `sessionStorage` del navegador, una sola clave versionada (`frontadmin.session.v1`).**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
+**Storage**: `sessionStorage` del navegador, una sola clave versionada (`frontadmin.session.v1`).
 Sin `localStorage`, cookies ni IndexedDB.
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
 **Testing**: Vitest + React Testing Library + `@testing-library/user-event` + MSW (unidad e
-
-integración con API simulada) + `vitest-axe` para a11y básica. Pruebas de integración contra**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-APIAdmin real guiadas por `quickstart.md` (manuales en v1; Playwright diferido, R5).
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+integración con API simulada) + `vitest-axe` para a11y básica. Confirmadas por el solicitante del
+módulo el 2026-10-13; la validación del responsable del área C sigue pendiente (ver Constitution
+Check, VIII). Las pruebas con MSW no son integración contra APIAdmin real; esa integración se
+hace con `quickstart.md` (manual en v1; Playwright diferido, R5) y requiere P1.
 
 **Target Platform**: Navegadores de escritorio y móviles evergreen (Chrome, Firefox, Edge, Safari
+recientes). Anchos de referencia 320, 768 y 1280 px.
 
-recientes). Anchos de referencia 320, 768 y 1280 px.**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Project Type**: Aplicación web (SPA) que consume APIAdmin; sin backend propio.
 
-
-
-**Project Type**: Aplicación web (SPA) que consume APIAdmin; sin backend propio.**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-
-
-**Performance Goals**: Sin metas numéricas en la spec (SC-001 corregido). Guía interna: bundle**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
+**Performance Goals**: Sin metas numéricas en la spec (SC-001 corregido). Guía interna: bundle
 inicial liviano (sin librerías UI) y un único `/me` por restauración.
 
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
-
 **Constraints**: No modificar APIAdmin. Token opaco Bearer, sin refresh. Dev server en
+`http://localhost:5173`, el origen que deberá admitir CORS cuando P1 se aplique en FastApi.
+Contraseña nunca persistida.
 
-`http://localhost:5173` (coincide con `CORS_ALLOW_ORIGINS`). Contraseña nunca persistida.## Constitution Check
+**Scale/Scope**: Pocos administradores; 4 pantallas en 001 (Login, Inicio de bienvenida, Acceso
+denegado, "Próximamente" de gestión de administradores) + layout + estados de sesión.
 
+## Fuentes, backend objetivo y prototipo legado
 
+**Backend objetivo**: `APIAdmin/FastApi`. Arranque verificado en el repositorio:
+`uvicorn app.main:app --port 8000` desde `APIAdmin/FastApi/service` (módulo de entrada
+`app/main.py`; mismo comando en el `Dockerfile` y en `COMO_EJECUTAR.md`).
 
-**Scale/Scope**: Pocos administradores; 3 pantallas en 001 (Login, Inicio placeholder, Acceso*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-denegado) + layout + estados de sesión.
-
-[Gates determined based on constitution file]
+**Prototipo legado (decisión C1, 2026-10-13)**: la aplicación React + TypeScript reemplaza al
+prototipo HTML/JS como frontend principal. El prototipo (`index.html`, `src/*.js`, `src/styles.css`,
+`src/components/`, `src/views/` y su README) se movió a `prototypes/legacy/` sin cambios de
+código. Queda fuera del punto de entrada y del build: el `index.html` de Vite es nuevo, `tsconfig`
+incluye solo `src/` y `tests/`, ESLint ignora `prototypes/`. No se migran su sesión en
+`localStorage`, su URL de API guardada en el navegador ni Chart.js por CDN; la nueva app usa
+`sessionStorage` para la sesión y `VITE_API_BASE_URL` por entorno (R1, R11).
 
 ## Constitution Check (pre-diseño)
 
-## Project Structure
-
 *GATE: debe pasar antes de Fase 0. Re-chequeo al final.*
 
-### Documentation (this feature)
-
 | Principio | Evaluación | Estado |
+|---|---|---|
+| I. Frontend consumidor de la API | Solo consume `POST /auth/login` y `GET /admins/me`; ninguna lógica de negocio ni cálculo de roles en el cliente más allá de interpretar `rol`. URL base por entorno, no guardada en el navegador. | ✅ |
+| II. Separación de responsabilidades | Capas: `api/` (HTTP + adaptadores), `session/` (estado), `routes/` (guards), `pages/`/`components/` (UI). | ✅ |
+| III. Autenticación propia | Login contra APIAdmin (bcrypt en backend); token opaco; sin Firebase ni refresh. | ✅ |
+| IV. Roles | `SUPERADMIN` y `Admin`; rol desconocido o cuenta inactiva → rechazo (FR-011, FR-013). Gestión de admins queda para 004 (antes 006); 001 solo reserva su ruta. | ✅ |
+| V. Integridad de contratos | Adaptadores validan forma de respuestas; contrato referenciado en `contracts/`. | ✅ |
+| VI. Datos sincronizados / sin conexión | Fallo de red ≠ expiración; se conserva credencial y se ofrece reintento (FR-019b). La conservación de resultados en memoria (confirmada) pertenece a 002. | ✅ |
+| VII. Diseño y accesibilidad | Tokens crema/azul oscuro/celeste, foco visible, teclado, responsive 320–1280. | ✅ |
+| VIII. Verificación y flujo Spec Kit | Pruebas mapeadas a FR (ver Plan de pruebas); necesidad de cada herramienta documentada en R5 y confirmada por el solicitante del módulo. **Falta** el registro escrito de validación del responsable del área C que exige el Principio VIII para incorporar frameworks de testing. | ⚠️ Pendiente |
 
-|---|---|---|```text
+**Gate G-TEST (Principio VIII)**: hasta que exista ese registro, no se instalan las dependencias
+de testing (001 T002, parte de desarrollo). No bloquea el resto del setup ni la redacción de
+pruebas. No se atribuye esa validación a otras personas ni al área completa.
 
-| I. Frontend consumidor de la API | Solo consume `POST /auth/login` y `GET /admins/me`; ninguna lógica de negocio ni cálculo de roles en el cliente más allá de interpretar `rol`. | ✅ |specs/[###-feature]/
+**Dependencias y condiciones**:
+- **P1 / CORS**: **pendiente en `APIAdmin/FastApi`**: `app/main.py` no registra `CORSMiddleware`
+  y ningún archivo del repositorio define `CORS_ALLOW_ORIGINS`. La afirmación anterior de
+  "aplicado y verificado el 2026-10-13" no tiene respaldo en el código; no se pudo identificar la
+  instancia usada. La única configuración CORS presente es la de `APIAdmin/Api` (`allow_origins=["*"]`),
+  contra la que se escribió el prototipo (puerto 5500); no verifica FastApi porque es otro
+  `main.py`. Cambio requerido y verificación: contrato §13 y §13.1. P1 bloquea las pruebas de
+  integración desde el navegador contra FastApi (T052), no las unitarias ni las de MSW, que no
+  son evidencia de CORS.
+- **D5** (bloquear admin del `.env` en producción): **condición para pasar a producción**,
+  responsabilidad de APIAdmin. No bloquea el desarrollo; en desarrollo ese admin recibe 404 en
+  `/me` y el panel lo rechaza (Q2).
 
-| II. Separación de responsabilidades | Capas: `api/` (HTTP + adaptadores), `session/` (estado), `routes/` (guards), `pages/`/`components/` (UI). | ✅ |├── plan.md              # This file (/speckit-plan command output)
+## Diseño técnico
 
-| III. Autenticación propia | Login contra APIAdmin (bcrypt en backend); token opaco; sin Firebase ni refresh. | ✅ |├── research.md          # Phase 0 output (/speckit-plan command)
+### 1. Build, router, estilos y tests
 
-| IV. Roles | `SUPERADMIN` y `Admin`; rol desconocido o cuenta inactiva → rechazo (FR-011). Gestión de admins queda para 006. | ✅ |├── data-model.md        # Phase 1 output (/speckit-plan command)
-
-| V. Integridad de contratos | Adaptadores validan forma de respuestas; contrato referenciado en `contracts/`. | ✅ |├── quickstart.md        # Phase 1 output (/speckit-plan command)
-
-| VI. Datos sincronizados / sin conexión | Fallo de red ≠ expiración; se conserva credencial y se ofrece reintento (FR-019b). Caché de resultados no aplica a 001. | ✅ |├── contracts/           # Phase 1 output (/speckit-plan command)
-
-| VII. Diseño y accesibilidad | Tokens crema/azul oscuro/celeste, foco visible, teclado, responsive 320–1280. | ✅ |└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
-
-| VIII. Verificación y flujo Spec Kit | Pruebas mapeadas a FR (ver Plan de pruebas); framework de testing justificado en R5. | ✅ |```
-
-
-
-**Dependencias y condiciones**:### Source Code (repository root)
-
-- **P1 / CORS**: aplicado en APIAdmin para `localhost:5173` y `127.0.0.1:5173` (verificado<!--
-
-  2026-10-13). Es **dependencia de las pruebas de integración**; el origen de producción queda  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-
-  pendiente.  for this feature. Delete unused options and expand the chosen structure with
-
-- **D5** (bloquear admin del `.env` en producción): **condición para pasar a producción**,  real paths (e.g., apps/admin, packages/something). The delivered plan must
-
-  responsabilidad de APIAdmin. No bloquea el desarrollo; en desarrollo ese admin recibe 404 en  not include Option labels.
-
-  `/me` y el panel lo rechaza (Q2).-->
-
-
-
-## Diseño técnico```text
-
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-
-### 1. Build, router, estilos y testssrc/
-
-Vite + React + TS; React Router 6 con `createBrowserRouter`; CSS plano con custom properties├── models/
-
-(`styles/tokens.css`) y CSS Modules por componente; Vitest/RTL/MSW. Justificación en├── services/
-
-`research.md` (R1–R5).├── cli/
-
-└── lib/
+Vite + React + TS; React Router 6 con `createBrowserRouter`; CSS plano con custom properties
+(`styles/tokens.css`) y CSS Modules por componente; Vitest/RTL/MSW sujetos a G-TEST.
+Justificación en `research.md` (R1–R5).
 
 ### 2. Estructura de carpetas
 
-Ver "Project Structure".tests/
+Ver "Project Structure".
 
-├── contract/
+### 3. Estados de sesión
 
-### 3. Estados de sesión├── integration/
-
-`anonymous → authenticating → verifyingProfile → authenticated`, más `recoverableError` y└── unit/
-
+`anonymous → authenticating → verifyingProfile → authenticated`, más `recoverableError` y
 `rejected`. Diagrama, eventos y transiciones en `data-model.md` §1.
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
+### 4. Restauración segura y limpieza
 
-### 4. Restauración segura y limpiezabackend/
+Al arrancar: leer clave → validar esquema → comprobar `expires_at` → `verifyingProfile` (`/me`).
+Ningún contenido protegido se renderiza hasta `authenticated`. Limpieza total (`removeItem` +
+reset de estado + aborto de requests + incremento de generación) en logout, expiración, 401,
+404 de `/me`, rol desconocido, cuenta inactiva o datos corruptos. Red/5xx en restauración →
+`recoverableError` conservando la credencial (FR-019a/b).
 
-Al arrancar: leer clave → validar esquema → comprobar `expires_at` → `verifyingProfile` (`/me`).├── src/
+### 5. Errores centralizados y respuestas tardías
 
-Ningún contenido protegido se renderiza hasta `authenticated`. Limpieza total (`removeItem` +│   ├── models/
+`api/client.ts` normaliza a `ApiError` (`network`, `unauthorized`, `forbidden`, `notFound`,
+`validation`, `server`, `invalidResponse`, `aborted`). Cada request lleva la `generation` vigente
+y un `AbortSignal`; al resolverse, si `generation` cambió se descarta (FR-019c). La comparación
+se hace también antes de tratar un 401, para que un 401 tardío no cierre una sesión nueva.
+Taxonomía en `data-model.md` §4.
 
-reset de estado + aborto de requests + incremento de generación) en logout, expiración, 401,│   ├── services/
+### 6. Interfaz de sesión para features posteriores
 
-404 de `/me`, rol desconocido, cuenta inactiva o datos corruptos. Red/5xx en restauración →│   └── api/
+001 expone, sin publicar el token, la interfaz definida en
+`specs/002-analiticas-actividad/contracts/session-integration.md` y resumida en `data-model.md` §6:
 
-`recoverableError` conservando la credencial (FR-019a/b).└── tests/
+- `AuthenticatedSessionSnapshot { status: "authenticated", generation, adminId, timezone,
+  expiresAt, rol, sessionAbortSignal }` y estados no autenticados con su `generation`.
+- `adminId` = `admin_id` de `AdminResponse` obtenido en `GET /me` (verificado en
+  `admin_router.py`: `admin_id: int`). No se deduce del token.
+- `sessionAbortSignal` = señal del `AbortController` de la generación vigente (R9); se aborta en
+  logout, expiración, 401 y nuevo login.
+- `requestProtected(path, { query?, signal, expectedGeneration }) → Promise<unknown>`: GET del
+  cliente único; adjunta Bearer y `X-Client-Timezone` con la zona de la sesión, cancela si
+  aborta cualquiera de las dos señales y compara `expectedGeneration` antes de iniciar y al
+  resolver éxito o error (incluido 401).
 
+Las features no leen `sessionStorage` ni fabrican el header Bearer.
 
+### 7. Rutas y destino
 
-### 5. Errores centralizados y respuestas tardíasfrontend/
+`/login` (pública), `/` (bienvenida dentro del layout, FR-027a), `/administradores` (reservada
+para 004 (antes 006): `RequireRole([SUPERADMIN])` con pantalla "Próximamente"; un Admin va a
+`/acceso-denegado` con "No tenés permiso para esta sección"), `/acceso-denegado`, `*` (404).
+`RequireSession` protege el layout privado; `RequireRole` por ruta. La entrada de menú de
+gestión sigue "Próximamente" y no activable hasta 004 (antes 006) (FR-027, FR-028); 001 no implementa CRUD.
+Retorno post-login solo si `returnTo` es ruta interna conocida y permitida para el rol (R7); si
+no, `/`. Logout y expiración usan `replace` para que Atrás no muestre contenido protegido.
 
-`api/client.ts` normaliza a `ApiError` (`network`, `unauthorized`, `forbidden`, `notFound`,├── src/
+### 8. Diseño
 
-`validation`, `server`, `invalidResponse`, `aborted`). Cada request lleva la `generation` vigente│   ├── components/
-
-y un `AbortSignal`; al resolverse, si `generation` cambió se descarta (FR-019c). Taxonomía en│   ├── pages/
-
-`data-model.md` §4.│   └── services/
-
-└── tests/
-
-### 6. Rutas y destino
-
-`/login` (pública), `/` (bienvenida dentro del layout, FR-027a), `/acceso-denegado`, `*` (404). `RequireSession`# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-
-protege el layout privado; `RequireRole` por ruta. Retorno post-login solo si `returnTo` es rutaapi/
-
-interna conocida y permitida para el rol (R7); si no, `/`. Logout usa `replace` para que Atrás└── [same as backend above]
-
-no muestre contenido protegido.
-
-ios/ or android/
-
-### 7. Diseño└── [platform-specific structure: feature modules, UI flows, platform tests]
-
-Tokens: `--color-bg` crema, `--color-primary` azul oscuro, `--color-accent` celeste, más```
-
+Tokens: `--color-bg` crema, `--color-primary` azul oscuro, `--color-accent` celeste, más
 estados (error/foco). Layout: barra superior + navegación lateral que colapsa en menú
+(botón con `aria-expanded`) bajo 768 px. Foco visible, `aria-live` para errores, labels
+asociados, orden de tabulación lógico.
 
-(botón con `aria-expanded`) bajo 768 px. Foco visible, `aria-live` para errores, labels**Structure Decision**: [Document the selected structure and reference the real
+### 9. Plan de pruebas (mapeado a la spec vigente)
 
-asociados, orden de tabulación lógico.directories captured above]
-
-
-
-### 8. Plan de pruebas (mapeado a FR)## Complexity Tracking
-
-
-
-| Área | Tipo | FR / US |> **Fill ONLY if Constitution Check has violations that must be justified**
-
+| Área | Tipo | FR / US / SC |
 |---|---|---|
-
-| Login válido → `/me` → área privada | integración (MSW) | FR-001–FR-009, US1, SC-001 || Violation | Why Needed | Simpler Alternative Rejected Because |
-
-| Credenciales inválidas, 422 de timezone, red caída en login | integración | FR-005–FR-008 ||-----------|------------|-------------------------------------|
-
-| `/me` 404, rol desconocido, `is_active=false` | integración | FR-010–FR-013, Q2 || [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-
-| Expiración por `expires_at` (timers falsos) y 401 en uso | unidad + integración | FR-014–FR-018 || [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
-
-| Recarga/restauración, datos corruptos, red/5xx en `/me` + Reintentar | integración | FR-019–FR-019b, US2.2, US2.8 |
+| Login válido → `/me` → área privada | integración (MSW) | FR-001–FR-003, FR-005, FR-009, FR-010; US1.1; SC-001 |
+| Credenciales inválidas, campos vacíos, doble envío, red y 5xx en login, mostrar/ocultar contraseña | integración | FR-001, FR-002, FR-005–FR-008; US1.2–US1.7; SC-004 |
+| Zona horaria: alias y 422 por `timezone` | unidad + integración | FR-003, FR-004; Edge Cases |
+| `/me` 404, rol desconocido, `is_active=false`, 401, red/5xx tras login | integración | FR-011–FR-013; US3.5 |
+| Expiración por `expires_at` (timers falsos), 401 en uso, 401 concurrentes, 403 y red | unidad + integración | FR-014–FR-018; US2.3–US2.6; SC-003 |
+| Recarga/restauración, datos corruptos, red/5xx en `/me` + Reintentar | integración | FR-019, FR-019a, FR-019b, FR-022; US2.2, US2.8, US4.4 |
 | Respuesta tardía tras logout / login posterior | unidad (máquina) | FR-019c |
-| Logout + Atrás | integración (memory router) | FR-020–FR-023, US3 |
-| Permisos por rol / 403 ≠ expiración | integración | FR-024–FR-027 |
-| `returnTo` seguro | unidad | FR-028, R7 |
+| Acceso por URL sin sesión, retorno a la ruta pedida, login con sesión vigente | integración | FR-021–FR-023; US2.1, US2.7; SC-002 |
+| `returnTo` seguro | unidad | FR-021; R7 |
+| Logout, Atrás tras logout y tras vencimiento | integración (memory router) | FR-024–FR-026; US4.1, US4.2; SC-008 |
+| Navegación por rol, "Próximamente", ruta reservada de gestión | integración | FR-027, FR-027a, FR-028; US3.1–US3.4; SC-006 |
+| Interfaz de sesión (snapshot, señal, generación, `requestProtected`) | unidad + integración | FR-015, FR-019c; contrato `session-integration.md` |
 | Pestañas: nueva sin sesión / heredada | manual (quickstart) + unidad del storage | US4.5, US4.6 |
-| a11y (axe), teclado | integración + manual | FR-030–FR-033, SC |
+| Layout, a11y (axe), teclado, responsive | integración + manual | FR-029–FR-033; US5; SC-007 |
+| Ausencia de contraseñas y tokens en storage, consola y logs | auditoría manual | FR-008; SC-005 |
 
 ## Project Structure
 
@@ -246,33 +195,36 @@ specs/001-acceso-panel/
 │   ├── apiadmin-auth.md
 │   └── ui-routes.md
 ├── checklists/requirements.md
-└── spec.md
+├── spec.md
+└── tasks.md
 ```
 
 ### Source Code (FrontAdmin/)
 
 ```text
 FrontAdmin/
-├── index.html
+├── index.html                # entrada nueva de Vite (no la del prototipo)
 ├── package.json
-├── tsconfig.json
+├── tsconfig.json             # include: src, tests
 ├── vite.config.ts
+├── eslint.config.js          # ignora prototypes/
 ├── .env.example              # VITE_API_BASE_URL
+├── prototypes/legacy/        # prototipo HTML/JS de referencia; fuera del build
 ├── src/
 │   ├── main.tsx
-│   ├── app/                  # App, router, providers
+│   ├── app/                  # App, router, providers, destinos
 │   ├── config/               # lectura y validación de env
 │   ├── api/
-│   │   ├── client.ts         # fetch + Bearer + generación + abort
+│   │   ├── client.ts         # fetch + Bearer + X-Client-Timezone + generación + abort; requestProtected
 │   │   ├── errors.ts         # ApiError normalizado
 │   │   └── adapters/         # auth.ts, admins.ts (validación de respuestas)
 │   ├── session/
 │   │   ├── machine.ts        # reducer de estados (puro)
 │   │   ├── storage.ts        # sessionStorage + esquema versionado
 │   │   ├── timezone.ts       # zona IANA + alias
-│   │   └── SessionProvider.tsx
+│   │   └── SessionProvider.tsx  # incluye el snapshot público (data-model §6)
 │   ├── routes/               # RequireSession, RequireRole, returnTo
-│   ├── pages/                # LoginPage, HomePage, ForbiddenPage, NotFoundPage
+│   ├── pages/                # LoginPage, HomePage, ForbiddenPage, AdminsComingSoonPage, NotFoundPage
 │   ├── components/
 │   │   ├── layout/           # AppLayout, Header, Nav
 │   │   └── form/             # TextField, PasswordField, Button, Alert
@@ -285,14 +237,16 @@ FrontAdmin/
 ```
 
 **Structure Decision**: SPA única en la raíz de `FrontAdmin/`. Sin backend propio (Principio I).
+El prototipo queda en `prototypes/legacy/` como referencia, sin importarse desde `src/`.
 
 ## Constitution Check (post-diseño)
 
-Re-evaluado tras `research.md`, `data-model.md` y `contracts/`: sin violaciones. Se agregaron
-dependencias mínimas (React Router, MSW, Vitest/RTL), cada una justificada en `research.md`.
-Ningún dato del dominio se calcula en el cliente; la sesión no usa almacenamiento persistente;
-403 y red se distinguen de expiración. ✅
+Re-evaluado tras `research.md`, `data-model.md` y `contracts/`: sin violaciones de diseño. Se
+agregaron dependencias mínimas (React Router y, sujetas a G-TEST, Vitest/RTL/MSW/vitest-axe),
+cada una justificada en `research.md`. Ningún dato del dominio se calcula en el cliente; la
+sesión no usa almacenamiento persistente; 403 y red se distinguen de expiración. Quedan abiertos
+G-TEST (Principio VIII) y P1 (integración real).
 
 ## Complexity Tracking
 
-Sin violaciones que justificar.
+Sin violaciones que justificar. G-TEST es un registro pendiente, no una excepción.

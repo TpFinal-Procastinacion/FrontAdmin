@@ -1,25 +1,38 @@
 <!--
 Sync Impact Report
 ===================
-Version change: [TEMPLATE] → 0.1.0 (borrador inicial, NO ratificado)
-Modified principles: N/A (primera versión)
+Version change: 0.2.0 → 0.2.1 (borrador, NO ratificado; PATCH: aclaraciones)
+Modified sections (0.2.1, 2026-10-13):
+  - Documentos y jerarquía: rutas reales de los resúmenes (`Analitycs/ResumenAnaliticas.md`,
+    `APIAdmin/ResumenApi.md`) y backend objetivo `APIAdmin/FastApi`.
+  - Alcance, Stack y Estado: descripción del repositorio actualizada (Spec Kit instalado; prototipo
+    movido a `prototypes/legacy/`).
+  - Sin cambios en principios ni decisiones. Propuesta del solicitante del módulo; la aprobación
+    de 2 integrantes que pide Governance sigue pendiente.
+Previous change: 0.1.0 → 0.2.0
+Modified principles:
+  - VI. Datos Sincronizados y Comportamiento sin Conexión: la propuesta de degradación pasa a
+    [Confirmado] (decisión del usuario, 2026-10-13, spec 002 Q3), con eliminación al cambiar de
+    administrador y regla de no mostrar resultados de otro filtro; se distinguen TTL de caché,
+    frecuencia del ETL y hora de consulta.
+  - VII. Diseño: mensajes de la UI comprensibles, sin nombres de módulos ni detalles de caché.
 Added sections:
   - Documentos y jerarquía
   - Core Principles (I–VIII)
   - Alcance, Stack y Estado de las Decisiones
-  - Contratos Pendientes con APIAdmin
+  - Contratos Pendientes con APIAdmin (ahora incluye P2 y P7, sin aplicar)
   - Alineación Documental con la Constitución General
   - Governance
 Removed sections: N/A
 Templates requiring updates:
-  - .specify/templates/* ⚠ FrontAdmin aún no tiene instalación de Spec Kit propia; al instalarla,
-    revisar que plan/spec/tasks incluyan Constitution Check, área C y comportamiento sin conexión.
+  - .specify/templates/* ✅ Spec Kit instalado en FrontAdmin (v1.1.3.dev0, scripts solo Bash);
+    plan/spec/tasks deben seguir incluyendo Constitution Check, área C y comportamiento sin conexión.
 Follow-up TODOs:
   - TODO(RATIFICATION_DATE): sin ratificación real por escrito del equipo.
   - TODO(ROOT_ALIGNMENT): precisar en la Constitución General el alcance de Firebase (ver sección
     "Alineación Documental"). No se modifica la raíz en esta tarea.
-  - TODO(CONTRATOS): completar los contratos pendientes antes de /specify de analíticas.
-  - TODO(OFFLINE): confirmar la propuesta de degradación ante pérdida de conexión.
+  - TODO(CONTRATOS): completar los contratos pendientes antes de /plan de analíticas (P2 y P7
+    siguen sin aplicarse en APIAdmin).
 -->
 
 # Constitución de Módulo — FrontAdmin (Panel Admin Web) Constitution
@@ -38,15 +51,16 @@ copiarlos; solo agrega lo específico del frontend web.
 | Documento | Ruta real verificada en el repositorio |
 |---|---|
 | Constitución General v1.0.0 (raíz) | `Analitycs/.specify/memory/constitution.md` |
-| Resumen ETL y base analítica | `Analitycs/Resumen.md` |
-| Resumen APIAdmin | `APIAdmin/Resumen.md` |
+| Resumen ETL y base analítica | `Analitycs/ResumenAnaliticas.md` |
+| Resumen APIAdmin | `APIAdmin/ResumenApi.md` |
 | Necesidades de analíticas | `Analitycs/Analyticas del admin.txt` (copia en `APIAdmin/FastApi/`) |
+| Backend objetivo del frontend | `APIAdmin/FastApi/service` (`uvicorn app.main:app`) |
 | Contrato OpenAPI de reportes | `APIAdmin/FastApi/specs/001-reportes-fastapi/contracts/openapi.yaml` |
 | Texto pegado.txt (Constitución General) | No localizado en el repositorio; se usa la ruta de arriba |
 | Imagen de la app cliente (referencia visual) | No localizada en el repositorio; ruta por confirmar |
 
-Nota de nomenclatura: el prompt cita `Resumen(1).md`; en el repositorio los resúmenes son dos
-archivos `Resumen.md`, uno por carpeta.
+Nota de nomenclatura: versiones anteriores citaban `Resumen(1).md` y dos `Resumen.md`, que no
+existen; los nombres reales son los de la tabla.
 
 Clasificación usada en este documento: **[Confirmado]** decisión del usuario o contrato observado;
 **[Propuesta]** pendiente de aprobación; **[Pendiente]** contrato o dato sin especificar.
@@ -123,12 +137,18 @@ tiempo real. Refrescar la pantalla vuelve a consultar la API; **no** dispara el 
 sesión, hacer consultas nuevas y modificar administradores **requiere conexión con APIAdmin**
 (puede ser una red local; no implica internet pública). Se distingue la hora de la última consulta
 exitosa del front de la hora de la última sincronización ETL; esta última solo se muestra si la API
-la proporciona y nunca se deduce del cron ni del TTL de Redis.
+la proporciona y nunca se deduce del cron ni del TTL de Redis. Son tres conceptos distintos que no
+se confunden: la **frecuencia del ETL** (cada 12 horas, texto fijo), el **TTL de caché** del
+servidor (detalle interno, no se muestra en la interfaz) y la **hora de consulta** (fecha y hora
+locales de la última respuesta correcta del bloque).
 
-**[Propuesta pendiente de confirmación]** Conservar en memoria los últimos resultados correctos
-durante la sesión abierta; ante un fallo de red mantenerlos visibles con aviso de posible
-desactualización y permitir reintentar. No se promete funcionamiento offline tras cerrar o recargar
-la página, ni PWA ni persistencia offline en v1.
+**[Confirmado — decisión del usuario, 2026-10-13, spec 002 Q3]** El panel conserva únicamente en
+memoria, durante la sesión abierta, los últimos resultados correctos. Ante un fallo de conexión los
+mantiene visibles con aviso de desactualización, su fecha y hora de consulta originales y la opción
+de reintentar. Se eliminan al recargar la página, cerrar sesión o cambiar de administrador. Nunca
+se muestra el resultado de un filtro anterior como si correspondiera al nuevo. No se persisten en
+`localStorage`, `sessionStorage` ni IndexedDB, y no se promete funcionamiento offline tras cerrar o
+recargar la página, ni PWA ni persistencia offline en v1.
 
 ### VII. Diseño, Usabilidad y Accesibilidad
 Interfaz web **adaptable a PC y celular**, en español. Identidad visual tomada de la app cliente
@@ -140,7 +160,9 @@ lectura de indicadores, gráficos, filtros y tablas. Tablas, gráficos y formula
 usables en celular. Requisitos mínimos: etiquetas claras, foco visible, navegación por teclado y
 estados que no dependan solo del color. Cada sección de analíticas maneja carga, éxito, vacío y
 error sin que un fallo aislado inutilice el dashboard, y un cambio de filtro nunca muestra una
-respuesta anterior como si correspondiera a la nueva selección. Las etiquetas de UI son
+respuesta anterior como si correspondiera a la nueva selección. Los mensajes de la interfaz son
+comprensibles para personas no técnicas: no nombran módulos ni sistemas internos ni describen
+detalles de caché. Las etiquetas de UI son
 respetuosas; todo mapeo entre categorías de backend y presentación se documenta sin alterar su
 significado.
 
@@ -166,11 +188,13 @@ Android y no se usa aquí. **[Propuesta inicial]** estilos con CSS; cualquier bi
 se justifica en `/plan`. Herramienta de build, enrutamiento, gráficos y testing se eligen en
 `/plan`, justificando cada dependencia.
 
-**Diferencia con el estado actual del repositorio:** `FrontAdmin/` contiene hoy solo `README.md` y
-un `config.js` (`APP_CONFIG.API_BASE_URL`) de un arranque en HTML/JS plano. No es una decisión de
-stack vigente; `/plan` debe indicar si se conserva, migra o reemplaza el patrón de configuración
-antes de sustituirlo. El front temporal `APIAdmin/FastApi/service/app/static/test_front.html` es
-solo de pruebas y no es referencia de arquitectura.
+**Estado del repositorio (2026-10-13):** `FrontAdmin/` tiene Spec Kit instalado, specs, planes y
+tareas de 001 y 002, y todavía no tiene la aplicación React + TypeScript. El prototipo HTML/JS
+anterior (sesión y URL de API en `localStorage`, Chart.js por CDN) se movió a
+`prototypes/legacy/` como referencia, fuera del punto de entrada y del build; no es una decisión
+de stack vigente ni se migra (plan de 001, R11). El front temporal
+`APIAdmin/FastApi/service/app/static/test_front.html` es solo de pruebas y no es referencia de
+arquitectura.
 
 | Decisión | Estado |
 |---|---|
@@ -178,7 +202,7 @@ solo de pruebas y no es referencia de arquitectura.
 | Autenticación propia con hash bcrypt en backend | Confirmado |
 | Roles Admin / SUPERADMIN según API | Confirmado (contrato observado) |
 | CSS como base de estilos | Propuesta inicial |
-| Degradación ante pérdida de conexión | Propuesta pendiente |
+| Degradación ante pérdida de conexión (resultados solo en memoria) | Confirmado (2026-10-13, spec 002 Q3) |
 | Build, router, gráficos, testing | Pendiente de `/plan` |
 
 ## Contratos Pendientes con APIAdmin
@@ -189,6 +213,14 @@ exacto del rol; unidades (tiempo de pantalla); valores admitidos de `status`; fo
 `period_key`; tipo numérico de la edad promedio; categorías demográficas y su representación de
 "no informado"; metadatos de última sincronización ETL (hoy no existen en la API); política de
 CORS por entorno; formato de errores 401/403/422; zonas horarias IANA admitidas.
+
+Correcciones de APIAdmin **propuestas y sin aplicar** que condicionan analíticas (detalle en
+`docs/contrato-apiadmin.md` §13): **P2** (promedio de tiempo de pantalla por rango de edad con igual
+peso por usuario, que mantiene bloqueada la métrica M3) y **P7** (zona horaria en la caché de
+registros por período, que bloquea M5 mientras pueda devolver resultados de otra zona). Mientras no
+estén aplicadas y registradas, el frontend no habilita esas métricas ni afirma que el backend ya fue
+corregido. El evento de la app que genera el registro de actividad sigue sin confirmarse con el
+área Android.
 
 ## Alineación Documental con la Constitución General
 
@@ -217,5 +249,12 @@ se enmienda la raíz.
 
 **Historial de versiones:**
 - 0.1.0 — Borrador inicial de FrontAdmin basado en Constitución General v1.0.0; sin ratificación.
+- 0.2.0 — Confirma la política de resultados en memoria (Principio VI), distingue TTL de caché,
+  frecuencia del ETL y hora de consulta, agrega mensajes comprensibles (Principio VII) y registra P2
+  y P7 como pendientes sin aplicar; sin ratificación.
+- 0.2.1 — Aclaraciones: nombres reales de los resúmenes, backend objetivo FastApi y estado del
+  repositorio (Spec Kit instalado, prototipo en `prototypes/legacy/`). Propuesta del solicitante
+  del módulo el 2026-10-13; aprobación de 2 integrantes y commit `constitution(v0.2.1)`
+  pendientes; sin ratificación.
 
-**Version**: 0.1.0 (borrador) | **Ratified**: TODO(RATIFICATION_DATE): sin ratificación del equipo | **Last Amended**: 2026-10-08
+**Version**: 0.2.1 (borrador) | **Ratified**: TODO(RATIFICATION_DATE): sin ratificación del equipo | **Last Amended**: 2026-10-13

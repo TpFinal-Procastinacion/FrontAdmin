@@ -22,25 +22,27 @@ perfil y rol del administrador autenticado; layout y navegación para PC y celul
 errores de acceso, permiso y conexión; logout.
 
 **Excluye** (features posteriores, ver `docs/features.md`): contenido del dashboard (002–004),
-edición del perfil y cambio de contraseña (005), gestión de administradores (006), registro
+edición del perfil y cambio de contraseña (004, antes 005), gestión de administradores (004, antes 006), registro
 público, recuperación de contraseña, renovación de sesión, PWA y funcionamiento offline.
 
 ## Área responsable y dependencias
 
 - **Área**: C — Notificaciones + Admin.
-- **Constitution**: `.specify/memory/constitution.md` (v0.1.0, borrador), Principios I, II, III,
+- **Constitution**: `.specify/memory/constitution.md` (v0.2.1, borrador), Principios I, II, III,
   IV, VI, VII y VIII.
 - **Contrato externo**: `docs/contrato-apiadmin.md`: §1 convenciones, §2 autenticación y zonas
   horarias, §3.1 perfil y rol, §3.2 admin de entorno, §10 errores, §11 frescura de datos, §13.1
   CORS. OpenAPI de referencia: `docs/openapi-apiadmin.json`.
 - **Dependencias en APIAdmin**:
-  - P1 CORS (contrato §13.1): necesario para probar contra la API real. **Aplicado y verificado
-    en desarrollo el 2026-10-13** (`CORS_ALLOW_ORIGINS` con `http://localhost:5173` y
-    `http://127.0.0.1:5173`; preflight 200). El origen de producción sigue pendiente.
+  - P1 CORS (contrato §13.1): necesario para probar desde el navegador contra la API real.
+    **Pendiente en `APIAdmin/FastApi`**, la instancia objetivo (`uvicorn app.main:app`): su
+    `app/main.py` no registra `CORSMiddleware`. La afirmación anterior de "aplicado y verificado
+    el 2026-10-13" no tiene respaldo en el código (ver plan, "Dependencias y condiciones").
+    No bloquea las pruebas unitarias ni las de API simulada, que no son evidencia de CORS.
   - P6/D5 (contrato §13): bloquear el admin fijo del `.env` en producción. **Condición para
     pasar a producción**: no bloquea el desarrollo ni las pruebas del frontend, pero la feature no
     se considera lista para producción hasta que APIAdmin la cumpla.
-- **Features que dependen de esta**: 002 a 006 (layout, sesión, rol y destinos de navegación).
+- **Features que dependen de esta**: 002 a 004 (layout, sesión, rol y destinos de navegación).
 
 ## Comportamiento sin conexión
 
@@ -131,7 +133,7 @@ vencimiento y los rechazos del servidor devuelven al login con un mensaje claro.
 La navegación muestra las secciones según el rol obtenido del perfil: un SUPERADMIN ve además el
 destino de gestión de administradores.
 
-**Why this priority**: define la estructura sobre la que se montan las features 002–006 y evita
+**Why this priority**: define la estructura sobre la que se montan las features 002–004 y evita
 ofrecer opciones que el rol no puede usar.
 
 **Independent Test**: ingresar con una cuenta `Admin` y con la cuenta `SUPERADMIN` y comparar las
@@ -338,14 +340,16 @@ teclado.
 
 **Navegación por rol y layout**
 
-- **FR-027**: La navegación MUST prever estos destinos: Inicio/Dashboard (002–004), Mi perfil (005)
-  y Gestión de administradores (006, solo `SUPERADMIN`). Los destinos no implementados MUST
+- **FR-027**: La navegación MUST prever estos destinos: Inicio/Dashboard (002–004), Mi perfil (004, antes 005)
+  y Gestión de administradores (004, antes 006, solo `SUPERADMIN`). Los destinos no implementados MUST
   mostrarse como "Próximamente", no activables.
 - **FR-027a**: El destino por defecto tras el login (ruta `/`) MUST ser una pantalla de bienvenida
   dentro del layout con "Hola, {username}", el rol y un texto que indique que los paneles llegarán
   en próximas versiones. La feature 002 la reemplaza por el dashboard sin cambiar la ruta.
 - **FR-028**: La entrada de gestión de administradores MUST mostrarse solo con rol `SUPERADMIN`.
-  Con otro rol, el acceso por URL MUST mostrar "No tenés permiso para esta sección". Esto no
+  Su ruta (`/administradores`) MUST quedar reservada en 001: con `SUPERADMIN` muestra una pantalla
+  "Próximamente" sin acciones; con otro rol, el acceso por URL MUST mostrar "No tenés permiso
+  para esta sección". La entrada de menú sigue no activable hasta 004 (antes 006) (FR-027). Esto no
   reemplaza la autorización del servidor (Constitution III).
 - **FR-029**: El layout MUST mostrar la identidad del panel, el `username` y el rol, la navegación
   y "Cerrar sesión". (El pie "Última consulta" se trasladó a 002–004.)
@@ -365,12 +369,12 @@ parte del alcance de 001.
 
 | Requisito | Destino | Origen |
 |---|---|---|
-| Excepción del 403 en cambio de contraseña ("contraseña actual incorrecta") | 005-perfil-admin | Contrato §3.4; v1 FR-012 |
-| Edición de email y cambio de contraseña propia | 005-perfil-admin | Contrato §3.3–§3.4 |
-| Mensaje "Cuenta de entorno: perfil no editable" | 005-perfil-admin | Contrato §3.2 |
-| Ocultar acciones sobre la fila del SUPERADMIN y confirmar eliminaciones | 006-gestion-admins | Contrato §4 |
+| Excepción del 403 en cambio de contraseña ("contraseña actual incorrecta") | 004 (antes 005-perfil-admin) | Contrato §3.4; v1 FR-012 |
+| Edición de email y cambio de contraseña propia | 004 (antes 005-perfil-admin) | Contrato §3.3–§3.4 |
+| Mensaje "Cuenta de entorno: perfil no editable" | 004 (antes 005-perfil-admin) | Contrato §3.2 |
+| Ocultar acciones sobre la fila del SUPERADMIN y confirmar eliminaciones | 004 (antes 006-gestion-admins) | Contrato §4 |
 | Estados carga/vacío/error por tarjeta y descarte de respuestas obsoletas | 002–004 | Contrato §9.3 |
-| Conservar en memoria los últimos resultados ante pérdida de red | Propuesta pendiente (Constitution VI) | Constitution VI |
+| Conservar en memoria los últimos resultados ante pérdida de red | 002–004 (confirmado: Constitution VI, 002 FR-040) | Constitution VI |
 | Indicador "Última consulta: HH:MM" y aviso "Los datos se sincronizan desde la app cada 12 horas", sin presentarlo como hora del ETL | 002–004 (dashboards) | Contrato §11; antes FR-029 y US5.4 de 001 |
 
 ### Key Entities
@@ -407,7 +411,7 @@ parte del alcance de 001.
 
 ## Assumptions
 
-- Las reglas de formato de la contraseña solo aplican al crearla o cambiarla (features 005/006).
+- Las reglas de formato de la contraseña solo aplican al crearla o cambiarla (features 004; antes 005/006).
   El login solo exige que no esté vacía (verificado: `LoginRequest` no define longitudes).
 - La lista de alias de zona horaria se fija en `/plan`. Mínimo verificado:
   `America/Buenos_Aires` → `America/Argentina/Buenos_Aires`.
@@ -415,8 +419,8 @@ parte del alcance de 001.
   API.
 - Desarrollo y QA se prueban con cuentas reales de `admin_users` (SUPERADMIN creado por CLI y
   Admin creados por él); el admin de entorno no sirve para entrar al panel.
-- Las pruebas de integración requieren P1 (CORS) en APIAdmin: aplicado en desarrollo el
-  2026-10-13.
+- Las pruebas de integración desde el navegador requieren P1 (CORS) en `APIAdmin/FastApi`:
+  pendiente (no aplicado ni verificado en esa instancia).
 - D5 (bloquear el admin de entorno en producción) es una **condición para producción** que
   resuelve APIAdmin; no bloquea el desarrollo del frontend. En producción el panel solo ve
   credenciales inválidas.
@@ -449,3 +453,11 @@ parte del alcance de 001.
 - Pestañas: US4.5 se dividió en pestaña nueva sin sesión (US4.5) y pestaña que hereda una copia
   (US4.6), sin sincronización global ni `localStorage`.
 - Respuestas tardías: FR-019c y edge case asociado.
+
+## Correcciones de coherencia (2026-10-13, tras `/speckit-analyze`)
+
+- P1 (CORS): corregido de "aplicado y verificado" a pendiente en `APIAdmin/FastApi`.
+- FR-028: se reserva la ruta `/administradores` ("Próximamente" para SUPERADMIN, acceso denegado
+  para Admin); no se implementa CRUD (004; antes 006).
+- Referencia a la constitution actualizada a v0.2.1; conservación de resultados en memoria
+  registrada como confirmada (002 FR-040).

@@ -20,5 +20,5 @@ Fuente de verdad: `docs/contrato-apiadmin.md` y `docs/openapi-apiadmin.json`. Es
 El logout es local. El token sigue válido en el backend hasta `expires_at`.
 
 ## Dependencias
-- **P1 CORS**: aplicado en desarrollo (`localhost:5173`, `127.0.0.1:5173`); falta origen de producción.
+- **P1 CORS**: **pendiente** en `APIAdmin/FastApi` (`app/main.py` no registra `CORSMiddleware`). Cambio y verificación propuestos en `docs/contrato-apiadmin.md` §13.1. Bloquea la integración desde el navegador, no las pruebas con MSW.
 - **D5**: condición para producción (APIAdmin).

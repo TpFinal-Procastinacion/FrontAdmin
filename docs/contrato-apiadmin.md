@@ -2,7 +2,7 @@
 
 > **Estado:** borrador verificado contra el código y la API en ejecución, actualizado con
 > decisiones cerradas D1–D6 el 2026-10-13.
-> Área C. Basado en la constitution de FrontAdmin v0.1.0 (borrador).
+> Área C. Basado en la constitution de FrontAdmin v0.2.1 (borrador).
 > **No** implica acuerdo escrito del equipo completo: los cambios de contrato propuestos (§13)
 > requieren implementación y validación entre áreas antes de `/speckit-specify` final.
 
@@ -144,18 +144,18 @@ Todas son `GET`, requieren Bearer y viven bajo `/api/admin/analytics`.
 | # | Requisito (txt) | Endpoint y parámetros | Respuesta [real] | Unidad | Definición del cálculo (SQL) | Visualización | Pendientes |
 |---|---|---|---|---|---|---|---|
 | A1 | Usuarios registrados | `/users/total` | `{"total_users":5}` | usuarios | `COUNT(*) FROM dim_users` (sin admins) | Tarjeta numérica | — |
-| A2 | Usuarios activos día/semana/mes/total (filtro) | `/users/active?period=day\|week\|month\|total&period_key=…` | `{"period":"week","period_key":"2026-40","active_users":1}`; `total` → `{"active_users":1}` (sin `period`/`period_key`) | usuarios | `COUNT(DISTINCT user_id)` en `fact_user_activity` con fecha que coincide con `period_key` (§6). `total` = usuarios con al menos 1 día de actividad en toda la historia | Tarjeta + selector de período y clave | Forma distinta para `total` (el adapter la normaliza); "activo" = existe documento `activity/{fecha}` en Firestore |
-| A3 | Promedio tiempo en pantalla por rango de edad (10-15 / 16-20) | `/screen-time/age-range?min_age&max_age` (int ≥0, min ≤ max, ambos inclusivos) | `{"age_range":"0-120","avg_minutes":45.0}`; sin datos → `{"age_range":"10-15","avg_minutes":null}` | **minutos** | **Objetivo D1:** por cada usuario y día del rango consultado: `total_diario_usuario = SUM(minutes_used)` (sumando apps); luego `AVG(total_diario_usuario)` sobre los días con datos. Un día sin registros no se fuerza a cero. | Tarjeta por rango; barras comparativas si se consultan varios rangos (una llamada por rango) | **Actual a corregir:** hoy calcula `AVG(minutes_used)` por registro app-día. También falta explicitar/permitir período consultado (ver §6 y §15) |
-| A4 | Promedio de competencias por usuario | `/challenges/summary` → `avg_challenges_per_user` | `{"total_challenges":0,"avg_challenges_per_user":null,"avg_completed_challenges_per_user":null}` | competencias/usuario | **Objetivo D2+D3:** numerador = cantidad de competencias de la población; denominador = todos los usuarios incluidos en la población (incluye ceros). Si población=0 → `null` (*sin datos*). | Tarjeta | **Actual a corregir:** hoy divide solo por usuarios con filas; además falta modelo para competencias en Firestore/ETL (§8 y §15) |
-| A5 | Cantidad de competencias totales | idem → `total_challenges` | `0` | competencias | **Objetivo D3:** una competencia = instancia de desafío asociada a un grupo (`group_id + challenge_id`), no una fila por participante. | Tarjeta | **Actual a corregir:** hoy `COUNT(*) fact_challenges` cuenta registros por usuario-participante, no competencias únicas |
-| A6 | Top 5 apps por promedio de tiempo en pantalla | `/apps/top5` | `{"labels":["Instagram"],"values":[45.0],"percentages":null}` | **minutos** (promedio por registro usuario-día) | `AVG(minutes_used)` por `package_name`, orden desc y desempate por `app_label` asc, `LIMIT 5`. La etiqueta es `app_label` (`NULL` → "sin dato") | Barras horizontales, eje "min promedio por día de uso" | Apps sin `app_label` aparecen como "No informado"; puede haber menos de 5 |
-| A7 | Promedio de tareas por usuario | `/tasks/summary?status=all\|completed\|not-completed` → `avg_tasks_per_user` | `{"avg_tasks_per_user":1.0,"avg_completed_tasks_per_user":0.0,"status_filter":"all"}` | tareas/usuario | **Objetivo D2:** numerador según filtro; denominador = todos los usuarios de la población consultada (incluye usuarios con 0 tareas). Si población=0 → `null` (*sin datos*). | Tarjeta | **Actual a corregir:** hoy divide solo por usuarios con filas en `fact_tasks` |
+| A2 | Usuarios activos día/semana/mes/total (filtro) | `/users/active?period=day\|week\|month\|total&period_key=…` | `{"period":"week","period_key":"2026-40","active_users":1}`; `total` → `{"active_users":1}` (sin `period`/`period_key`) | usuarios | `COUNT(DISTINCT user_id)` en `fact_user_activity` con fecha que coincide con `period_key` (§6). `total` = usuarios con al menos 1 día de actividad en toda la historia | Tarjeta + selector de período y clave | Forma distinta para `total` (el adapter la normaliza); "activo" = existe documento `activity/{fecha}` en Firestore. **Q6 sin confirmar:** falta confirmar con el área Android qué evento crea ese documento; la UI no lo presenta como "abrir" o "usar" la app |
+| A3 | Promedio tiempo en pantalla por rango de edad (10-15 / 16-20) | `/screen-time/age-range?min_age&max_age` (int ≥0, min ≤ max, ambos inclusivos) | `{"age_range":"0-120","avg_minutes":45.0}`; sin datos → `{"age_range":"10-15","avg_minutes":null}` | **minutos por usuario por día** | **Objetivo D1 (igual peso por usuario; v1 = todo el historial, sin parámetro de período):** (1) por cada usuario y día con datos, `total_diario_usuario = SUM(minutes_used)` sumando todas sus apps, sin duplicar registros usuario-día-app; (2) por usuario, `promedio_usuario = AVG(total_diario_usuario)` sobre sus días con datos registrados; (3) resultado = `AVG(promedio_usuario)` entre los usuarios con `age` en el rango (inclusivo) y al menos un día registrado. Un día sin registros no se fuerza a cero; los usuarios sin días quedan fuera. Sin usuarios que cumplan → `null`. Ejemplo en §6.4 | Tarjeta por rango; barras comparativas si se consultan varios rangos (una llamada por rango) | **Propuesta P2 pendiente, no aplicada:** hoy la API calcula `AVG(minutes_used)` por registro app-día. FrontAdmin mantiene M3 bloqueada hasta que P2 esté aplicada y registrada (§6.4 y §13) |
+| A4 | Promedio de competencias por usuario | `/challenges/summary` → `avg_challenges_per_user` | `{"total_challenges":0,"avg_challenges_per_user":null,"avg_completed_challenges_per_user":null}` | competencias/usuario | **Objetivo D2+D3 (confirmado por el usuario, 2026-10-13):** numerador = participaciones usuario–competencia (un usuario cuenta una vez por competencia; no se infieren desde membresías de grupo); denominador = todos los usuarios registrados (incluye ceros). Si población=0 → `null` (*sin datos*). | Tarjeta | **Actual a corregir:** hoy divide solo por usuarios con filas; además falta modelo para competencias en Firestore/ETL (§8 y §15) |
+| A5 | Cantidad de competencias totales | idem → `total_challenges` | `0` | competencias | **Objetivo D3:** una competencia = instancia de desafío asociada a un grupo (`group_id + challenge_id`), no una fila por participante. Una competencia sin participantes cuenta como una; un desafío del catálogo sin instancia asociada a un grupo no cuenta (confirmado por el usuario, 2026-10-13). | Tarjeta | **Actual a corregir:** hoy `COUNT(*) fact_challenges` cuenta registros por usuario-participante, no competencias únicas |
+| A6 | Top 5 apps por promedio de tiempo en pantalla | `/apps/top5` | `{"labels":["Instagram"],"values":[45.0],"percentages":null}` | **minutos** (promedio por registro usuario-día) | `AVG(minutes_used)` por `package_name`, orden desc y desempate por `app_label` asc, `LIMIT 5`. La etiqueta es `app_label` (`NULL` → "sin dato") | Barras horizontales, eje "min promedio por día de uso" | Alcance v1 confirmado (Q2): promedio por registro usuario-día de cada app, todo el historial, sin días sin uso, sin filtros ni mínimo de usuarios (la UI lo indica). Apps sin `app_label` aparecen como "No informado"; puede haber menos de 5 |
+| A7 | Promedio de tareas por usuario | `/tasks/summary?status=all\|completed\|not-completed` → `avg_tasks_per_user` | `{"avg_tasks_per_user":1.0,"avg_completed_tasks_per_user":0.0,"status_filter":"all"}` | tareas/usuario | **Objetivo D2:** numerador = **todas** las tareas, de cualquier estado (incluido `status NULL`); el filtro `status` **no** afecta este campo (solo afecta A8); denominador = todos los usuarios registrados (incluye usuarios con 0 tareas). Si población=0 → `null` (*sin datos*). | Tarjeta | **Actual a corregir:** hoy divide solo por usuarios con filas en `fact_tasks`. El numerador ya ignora el filtro (verificado en `tasks_summary`); la redacción anterior "numerador según filtro" se retiró |
 | A8 | Promedio de tareas realizadas (filtro completadas / no completadas) | idem → `avg_completed_tasks_per_user` | `status=not-completed` → `{"avg_completed_tasks_per_user":1.0,…}` | tareas/usuario | `status=all` o `completed`: cuenta `status='completed'`. `not-completed`: cuenta `status!='completed'` | Tarjeta con selector Completadas / No completadas | ⚠️ Con `not-completed`, el campo `avg_completed_tasks_per_user` **contiene el promedio de NO completadas**: el adapter lo interpreta según `status_filter` (§7). `status=completed` y `all` devuelven lo mismo |
 | A8b | (complemento) Tareas por estado | `/tasks/by-status?status=all\|completed\|not-completed` | `{"status_filter":"all","items":[{"status":"pending","count":1}]}` | tareas | `COUNT(*) GROUP BY status` | Barras por estado (con conteo) | Los valores de `status` son libres (§7) |
 | A9 | Usuarios por dispositivo | `/devices` | `{"labels":["sin dato","Samsung Galaxy S25"],"values":[4.0,1.0],"percentages":null}` | usuarios | **Objetivo D4:** distribución por **marca** (Samsung, Motorola, Huawei, etc.); modelo puede quedar adicional. Ausente → "No informado". | Barras con cantidad (y % opcional calculado en front) | **Actual a corregir:** hoy solo hay `device` (modelo/plataforma). Falta campo de marca en origen y ETL (§15) |
-| A10 | Usuarios por tiempo desde el registro (barras, filtro de rango) | `/registration-period?period=last_week\|last_month\|last_3_months\|last_year\|all` + header `X-Client-Timezone` | `{"period":"last_year","labels":["2026-09"],"values":[3.0],"percentages":null}` | usuarios por **mes de registro** (`YYYY-MM`) | `COUNT(*)` por `to_char(registered_at,'YYYY-MM')` con rango `[hoy 00:00 local − N días, hoy 00:00 local]`. N = 7/30/90/365. Excluye `registered_at` NULL | Barras por período (mes) | Bucket mensual en **UTC** y caché sin zona horaria (§6.3). Excluye a los registrados **hoy**. Son cohortes por mes, no "antigüedad" |
+| A10 | Usuarios por tiempo desde el registro (barras, filtro de rango) | `/registration-period?period=last_week\|last_month\|last_3_months\|last_year\|all` + header `X-Client-Timezone` | `{"period":"last_year","labels":["2026-09"],"values":[3.0],"percentages":null}` | usuarios por **mes de registro** (`YYYY-MM`) | `COUNT(*)` por `to_char(registered_at,'YYYY-MM')`. Períodos acotados: `registered_at >= hoy 00:00 local − N días` y `registered_at <= hoy 00:00 local` (N = 7/30/90/365; incluye un registro exactamente a las 00:00 de hoy). `all`: sin límites. Excluye `registered_at` NULL | Barras por período (mes) | Alcance v1 (Q1): registros por mes de alta; la distribución por antigüedad de las cuentas queda pospuesta (§12). **P7 bloquea M5 en FrontAdmin** mientras la API pueda devolver resultados de otra zona horaria (§6.3, §13). Bucket mensual en **UTC** y caché sin zona horaria. Los períodos acotados dejan fuera los registros de hoy posteriores a las 00:00; `all` sí los incluye (C-M5: confirmación de negocio pendiente). Son cohortes por mes, no "antigüedad" |
 | A11 | Promedio de edad | `/age/average` | `{"avg_age":18.0}` (1.ª llamada) / `{"avg_age":"18.0000000000000000"}` (desde caché) | años | `AVG(age)` excluyendo NULL | Tarjeta, 1 decimal | El tipo varía; el adapter lo normaliza (§9.1) |
-| A12 | Promedio de desafíos/competencias completadas por usuario | `/challenges/summary` → `avg_completed_challenges_per_user` | `null` | competencias completadas/usuario | **Objetivo D2+D3:** numerador = competencias completadas por la población; denominador = todos los usuarios incluidos (incluye ceros). Si población=0 → `null`. | Tarjeta | **Actual a corregir:** hoy divide solo por usuarios con filas y no existe base confiable en Firestore/ETL |
+| A12 | Promedio de desafíos/competencias completadas por usuario | `/challenges/summary` → `avg_completed_challenges_per_user` | `null` | competencias completadas/usuario | **Objetivo D2+D3 (confirmado por el usuario, 2026-10-13):** numerador = finalizaciones individuales válidas (evidencia por participante según contrato por acordar; completar el desafío grupal no prueba que cada integrante lo completó); denominador = todos los usuarios registrados (incluye ceros). Si población=0 → `null`. | Tarjeta | **Actual a corregir:** hoy divide solo por usuarios con filas y no existe base confiable en Firestore/ETL |
 | A13 | % por género | `/gender` | `{"labels":["sin dato","Mujer"],"values":[4.0,1.0],"percentages":[80.0,20.0]}` | usuarios y % | 3 categorías fijas `Hombre`/`Mujer`/`No binario`; **todo otro valor o NULL → "sin dato"**. % = `count/COUNT(dim_users)*100`, redondeado a 2 decimales | Barras con cantidad y % | "sin dato" mezcla ausentes con valores no reconocidos (§9.2) |
 | A14 | % por país (con país seleccionado: cantidad y % global) | `/country?country=<exacto>` (opcional) | Global `{"labels":["sin dato","Argentina"],"values":[4.0,1.0],"percentages":[80.0,20.0]}`; `?country=Argentina` → `{"labels":["Argentina"],"values":[1.0],"percentages":[20.0]}` | usuarios y % | `COUNT GROUP BY country`. % siempre sobre el **total global** de `dim_users` (también con filtro) | Barras con cantidad y %; con filtro: tarjeta con cantidad y "% del total" | D6 aprobado: **sin filtro por región en v1**. Región queda pospuesta (§12, §13) |
 
@@ -167,7 +167,7 @@ Todas son `GET`, requieren Bearer y viven bajo `/api/admin/analytics`.
 | `period` | Formato de `period_key` | Ejemplo | Comparación SQL |
 |---|---|---|---|
 | `day` | `YYYY-MM-DD` | `2026-10-01` | igualdad exacta contra `activity_date` |
-| `week` | `IYYY-IW`, **semana ISO** (lunes a domingo, 2 dígitos con cero a la izquierda) | `2026-40`, `2026-05` | `to_char(activity_date,'IYYY-IW')` |
+| `week` | Año ISO + número de **semana ISO** (lunes a domingo, 2 dígitos con cero a la izquierda, sin `W`). Patrón SQL: `IYYY-IW` | `2026-40`, `2026-05` | `to_char(activity_date,'IYYY-IW')` |
 | `month` | `YYYY-MM` | `2026-10` | primeros 7 caracteres de `activity_date` |
 | `total` | no se envía | — | — |
 
@@ -191,20 +191,36 @@ Todas son `GET`, requieren Bearer y viven bajo `/api/admin/analytics`.
 - La clave de caché `admin:analytics:registration-age:{period}` **no incluye la zona**: dos admins
   en zonas distintas pueden recibir el resultado calculado para el otro. Ver §13.
 - El front siempre envía `X-Client-Timezone` con la misma zona del login.
+- **Bloqueo en FrontAdmin (P7):** mientras la clave de caché no distinga la zona, la API puede
+  devolver el resultado calculado para otra zona. FrontAdmin mantiene M5 "No disponible por ahora"
+  y no consulta el endpoint hasta que P7 se aplique y su versión de contrato quede registrada. Si
+  tras P7 el agrupamiento mensual sigue siendo UTC, la UI lo aclara en lenguaje simple.
 
-### 6.4 Período y días incluidos para D1 (screen time por rango de edad)
+### 6.4 Período, días incluidos y ponderación de D1 (screen time por rango de edad)
 
-Definición aprobada:
-- Unidad: minutos diarios por usuario.
-- Paso 1: para cada `user_id` y `usage_date` dentro del período consultado, sumar todas las apps
-  (`SUM(minutes_used)`) para obtener el total diario del usuario.
-- Paso 2: promediar esos totales diarios.
-- Inclusión de días: solo días con al menos un registro de uso para ese usuario en el período.
-- Un día sin datos **no** se imputa automáticamente como 0.
+Definición aprobada (spec 002, Q4): **cada usuario tiene el mismo peso**.
+- Unidad: minutos por usuario por día.
+- Paso 1: para cada `user_id` y `usage_date` con datos, sumar todas las apps
+  (`SUM(minutes_used)`) para obtener el total diario del usuario, sin duplicar registros
+  usuario-día-app.
+- Paso 2: para cada usuario, promediar sus totales diarios sobre los **días con datos
+  registrados** (su promedio diario).
+- Paso 3: promediar esos promedios diarios entre los usuarios con `age` dentro del rango (ambos
+  extremos incluidos).
+- Inclusión: solo entran usuarios con al menos un día de uso registrado; los demás quedan fuera. Un
+  día sin datos **no** se imputa como 0. Si ningún usuario cumple, `avg_minutes = null`.
+- Período v1: todo el historial disponible; no hay parámetro ni selector de período (requisito
+  pospuesto RP-03 de la spec 002). La UI lo indica con "Todo el historial disponible".
 
-Estado actual: el endpoint no recibe filtro de período y usa todo `fact_app_usage` disponible.
-Para cerrar contrato completo debe acordarse el parámetro de período (reusar catálogo de
-`/registration-period` o definir uno específico).
+**Ejemplo** (rango 10–15). Ana (12 años) tiene 2 días: 60 min (Instagram 40 + YouTube 20) y 40 min,
+promedio diario 50. Bruno (14 años) tiene 4 días: 120, 100, 80 y 100 min, promedio diario 100.
+Carla (11 años) no tiene días registrados y queda fuera. Resultado: (50 + 100) / 2 = **75 min por
+usuario por día**. No son válidos: 83,3 (500 / 6, promedio por par usuario-día), 71,4 (500 / 7,
+promedio de registros app-día, el cálculo actual) ni 62,5 (días ausentes de Ana como cero).
+
+Estado actual: **P2 no está aplicado**. El endpoint calcula `AVG(minutes_used)` por registro
+app-día, no recibe filtro de período y usa todo `fact_app_usage` disponible. El alcance temporal de
+v1 ya coincide; falta corregir la fórmula. FrontAdmin mantiene M3 bloqueada hasta que P2 se aplique.
 
 ---
 
@@ -235,11 +251,21 @@ Para cerrar contrato completo debe acordarse el parámetro de período (reusar c
 - `fact_challenges` está **vacía siempre** hoy: `transform_challenge` descarta todos los
   documentos porque Firestore solo guarda la *definición* del desafío a nivel de grupo, sin
   progreso por usuario (ETL, nota PENDIENTE). Resultado: `total_challenges: 0` y promedios `null`.
-- La UI muestra "Sin datos". No muestra "0 desafíos promedio" y agrega la nota "La app todavía no
-  registra el progreso de desafíos por usuario". No se sustituye por datos de grupos.
+- La UI muestra "No disponible por ahora" (sin consulta ni valor), con la nota "La app todavía no
+  registra el progreso de desafíos por usuario" en TC5 y TC6. No muestra "0" ni "Sin datos":
+  `total_challenges: 0` hoy significa "no hay datos cargados". "Sin datos" queda reservado a una
+  métrica habilitada cuyo resultado legítimo sea `null` (§9.3). No se sustituye por datos de grupos.
+  (Decisión del usuario, 2026-10-13; reemplaza el "Sin datos" anterior.)
 Definición aprobada D3:
-- **Competencia** = instancia de desafío asociada a un grupo (`group_id + challenge_id`).
+- **Competencia** = instancia de desafío asociada a un grupo (`group_id + challenge_id`). Esa pareja
+  solo alcanza si cada ejecución del mismo desafío en el grupo tiene un `challenge_id` distinto; el
+  repositorio no lo garantiza (§8, identidad pendiente).
 - Participación/progreso/finalización de cada usuario = registros separados.
+- Objetivo funcional confirmado por el usuario (2026-10-13, no por el equipo completo): TC4 cuenta
+  competencias distintas (no participantes; una sin participantes cuenta una); TC5 = participaciones
+  ÷ todos los usuarios; TC6 = finalizaciones individuales válidas ÷ todos los usuarios.
+- No se infiere participación desde la membresía de grupo ni finalización desde el cierre del
+  desafío grupal: requieren vínculo o regla explícita acordada con App/API/Firebase.
 
 Verificación del modelo actual:
 - Firestore hoy no expone el progreso individual en `groups/{id}/challenges/{id}`.
@@ -285,11 +311,20 @@ campo numérico por seguridad.
 
 ### 9.3 Cero, null, vacío, carga y error
 - `0` es un dato válido y se muestra "0".
-- `null` en un promedio significa "Sin datos" (no hubo filas para promediar).
+- `null` en un promedio de una métrica **habilitada** significa "Sin datos" (no hubo filas para
+  promediar). Una métrica sin cálculo o datos suficientes (P3, P4) muestra "No disponible por
+  ahora", sin consulta ni valor; no se le aplica "Sin datos".
 - `labels: []` significa estado vacío: "No hay datos para este filtro".
 - Error de red o 5xx: tarjeta en estado de error con botón "Reintentar"; no se muestra un 0.
 - Cada tarjeta o gráfico tiene su propio estado. Al cambiar un filtro se descarta la respuesta en
   vuelo de la selección anterior (con id de petición o `AbortController`).
+- **Resultados conservados (spec 002, Q3, confirmado):** el último resultado correcto de cada
+  bloque y filtro se guarda solo en memoria durante la sesión abierta. Si la conexión falla se
+  sigue mostrando con aviso de desactualización y su fecha y hora de consulta originales. Se elimina
+  al recargar, cerrar sesión o cambiar de administrador. Nunca se muestra el resultado de un filtro
+  anterior como si correspondiera al nuevo.
+- **M3 y M5 bloqueadas:** mientras P2 (M3) o P7 (M5) no estén aplicadas, el estado es "No disponible
+  por ahora", sin consulta ni valores.
 
 ---
 
@@ -312,10 +347,15 @@ campo numérico por seguridad.
 
 ## 11. Frescura de los datos (último ETL)
 
-- **v1, sin endpoint nuevo.** La UI muestra el texto fijo "Los datos se sincronizan desde la app
-  cada 12 horas" y **"Última consulta: HH:MM"**, que es la hora local de la última respuesta
-  exitosa del front, rotulada explícitamente como *consulta*. Nunca se presenta como hora del
-  último ETL ni se deduce del cron o del TTL.
+- **v1, sin endpoint nuevo.** Son tres conceptos distintos:
+  - **Hora de consulta:** la UI muestra **"Última consulta: DD/MM/AAAA HH:MM"**, la fecha y hora
+    locales de la última respuesta exitosa del front para ese bloque, rotulada explícitamente como
+    *consulta*. Un resultado conservado tras un fallo muestra su consulta original.
+  - **Frecuencia del ETL:** texto fijo "Los datos se sincronizan desde la app cada 12 horas". No es
+    la hora del último ETL, que la API no informa.
+  - **TTL de caché de APIAdmin** (300, 600 o 900 s): detalle interno; la UI no lo muestra ni lo
+    menciona.
+  Ninguna hora se presenta como la del último ETL ni se deduce del cron o del TTL.
 - La caché de Redis puede servir datos de hasta un TTL de antigüedad aunque la consulta sea
   reciente. El ETL la invalida al terminar.
 
@@ -329,7 +369,11 @@ campo numérico por seguridad.
 | Rangos de registro "custom" o "última semana" en buckets semanales | Solo 5 períodos fijos y bucket **mensual** | Selector con los 5 períodos; las barras son mensuales |
 | Dispositivos por **marca** (Motorola, Samsung…) | Agrupa por modelo | D4: requiere nuevo campo de marca en origen+ETL+BD/API; mientras tanto mostrar "No informado" donde falte |
 | Promedio de competencias "de todos los usuarios" | Denominador = usuarios con ≥1 desafío y además no hay datos de progreso | Debe corregirse a D2+D3 cuando exista contrato de progreso (§8, §15) |
-| Tiempo de pantalla "de los usuarios" | Promedio por registro app-día | Debe corregirse a D1 (total diario por usuario, luego promedio) |
+| Tiempo de pantalla "de los usuarios" | Promedio por registro app-día | Debe corregirse a D1 (P2): total diario por usuario, promedio por usuario y promedio entre usuarios con igual peso (§6.4) |
+| Distribución de usuarios por **antigüedad** de la cuenta (RP-01) | Solo existe el conteo por mes de alta | Pospuesto en v1 (spec 002, Q1). Requiere endpoint nuevo; v1 muestra registros por mes de alta |
+| Evolución temporal de usuarios activos (RP-02) | Un total por consulta | Pospuesto en v1 (spec 002, Q5). Requiere endpoint de serie |
+| Selector temporal para tiempo de pantalla por edad (RP-03) | Sin parámetro de período | Pospuesto en v1 (spec 002, Q4): todo el historial |
+| Filtros o mínimo de usuarios en el top 5 de apps (RP-04) | Sin parámetros | Pospuesto en v1 (spec 002, Q2) |
 | Listado de grupos | Sin endpoint | Fuera de v1 |
 | Fecha del último ETL | Sin endpoint | §11 |
 | **Histogramas** | Ningún endpoint devuelve una distribución numérica con intervalos | **No se usan** en v1 |
@@ -340,13 +384,13 @@ campo numérico por seguridad.
 
 | # | Propuesta | Motivo | Prioridad |
 |---|---|---|---|
-| P1 | **Agregar `CORSMiddleware`** en `APIAdmin/.../main.py`, con orígenes configurables por env, métodos y headers del front | **Verificado: el preflight hoy devuelve 405 sin headers CORS.** | **Bloqueante** |
-| P2 | Corregir D1 en `/screen-time/age-range`: total diario por usuario y luego promedio; documentar período y días incluidos | Hoy promedia registros individuales por app | Alta |
+| P1 | **Agregar `CORSMiddleware`** en `APIAdmin/FastApi/service/app/main.py` (la instancia objetivo, arrancada con `uvicorn app.main:app`), con orígenes configurables por env, métodos y headers del front | **Verificado: el preflight devolvía 405 sin headers CORS.** Revisado el 2026-10-13: `main.py` sigue sin `CORSMiddleware` y ningún archivo define `CORS_ALLOW_ORIGINS`. Las afirmaciones previas de "aplicado y verificado" en specs de FrontAdmin no tenían respaldo y se corrigieron; `APIAdmin/Api` (`allow_origins=["*"]`) es otra instancia y no verifica FastApi | **Bloqueante** de la integración desde el navegador (no de pruebas con mocks); sin aplicar |
+| P2 | Corregir D1 en `/screen-time/age-range` con igual peso por usuario: (1) total diario por usuario sumando todas sus apps sin duplicar; (2) promedio diario por usuario sobre sus días con datos; (3) promedio entre los usuarios del rango de edad. Sin usuarios sin días ni días ausentes como cero; todo el historial en v1; documentar período y días incluidos (§6.4, con ejemplo) | Hoy promedia registros individuales por app (`AVG(minutes_used)` por fila app-día) | Alta. **Bloquea M3 en FrontAdmin**; sin aplicar |
 | P3 | Corregir D2 para promedios de tareas/competencias: divisor = todos los usuarios de la población (incluye ceros); población vacía => `null` | Hoy divide solo por usuarios con filas | Alta |
-| P4 | Implementar D3: modelar competencia (instancia grupal) separada de participación/progreso/finalización por usuario | Modelo actual no distingue claramente y ETL descarta desafíos | Alta |
+| P4 | Implementar D3: modelar competencia (instancia grupal) separada de participación/progreso/finalización por usuario | Modelo actual no distingue claramente y ETL descarta desafíos. La cantidad de competencias (A5) puede habilitarse con identidad, modelo, carga y conteo correctos sin progreso individual; A4 y A12 requieren además datos individuales y P3 | Alta |
 | P5 | Implementar D4: distribución por **marca** con campo explícito de origen (sin inferencia heurística de modelo) | Hoy solo hay `device` (modelo/plataforma) | Alta |
 | P6 | D5: deshabilitar fallback de admin fijo en `production`; mantener opcional en `development/qa` | Hoy el fallback funciona en cualquier entorno, incluso si falla la BD | Alta |
-| P7 | Incluir zona horaria en clave de caché de `/registration-period` y revisar bucket en zona cliente | Evitar resultados cruzados entre zonas | Media |
+| P7 | Incluir zona horaria en clave de caché de `/registration-period` y revisar bucket en zona cliente | Evitar resultados cruzados entre zonas | Media en la API; **bloqueante de M5 en FrontAdmin** mientras pueda devolver resultados de otra zona horaria; sin aplicar |
 | P8 | D6: región fuera de v1 (requisito pospuesto), mantener país + porcentaje global | Decisión de alcance | Media |
 | P9 | Completar OpenAPI con `response_model` faltantes y tipado de errores/edad | Contrato más auditable para frontend | Baja |
 
@@ -391,21 +435,34 @@ cors_allow_origins: str = ""
   y `Access-Control-Request-Headers: authorization,x-client-timezone,content-type` → 200 con
   `access-control-allow-origin` y `access-control-allow-headers` que incluyan ambos.
 
+### 13.2 Nota para el responsable de APIAdmin (preparada, no enviada)
+
+`APIAdmin/ResumenApi.md` (línea 106) dice que `main.py` agrega `CORSMiddleware` con
+`allow_origins=["*"]` en dev/qa y `[]` en otros entornos. Eso no coincide con el código:
+
+- `APIAdmin/FastApi/service/app/main.py`: no registra `CORSMiddleware`.
+- `APIAdmin/Api/service/app/main.py`: registra `allow_origins=["*"]` sin distinguir entorno.
+
+Propuesta: corregir el resumen para indicar a qué instancia se refiere y aplicar P1 (§13.1) en
+FastApi, que es la instancia que consume FrontAdmin. FrontAdmin no modifica archivos de APIAdmin.
+
 ---
 
 ## 14. Cambios separados por componente (qué corrige cada uno)
 
 | Componente | Cambios requeridos |
 |---|---|
-| APIAdmin | D1 (screen time por total diario usuario), D2 (divisor con población completa), D3 (competencias por instancia grupal + métricas), D4 (endpoint por marca), D5 (bloquear admin de `.env` en producción), P7/P9 (mejoras de caché y OpenAPI). |
+| APIAdmin | D1 (screen time: total diario por usuario, promedio por usuario y promedio entre usuarios, P2; propuesto, sin aplicar), D2 (divisor con población completa), D3 (competencias por instancia grupal + métricas), D4 (endpoint por marca), D5 (bloquear admin de `.env` en producción), P7/P9 (mejoras de caché y OpenAPI; P7 sin aplicar bloquea M5 en FrontAdmin). |
 | ETL + modelo de datos | D3 (nuevo contrato/estructura para competencia-participación-finalización); D4 (ingestar y persistir `device_brand` desde origen). |
-| FrontAdmin | Adaptar D6 (sin región), mostrar país con % global, mantener "Última consulta" (no último ETL), tratar `null` como "Sin datos", etiquetar "No informado" para ausentes y mostrar claramente unidad/filtro en cada gráfico. |
+| FrontAdmin | Adaptar D6 (sin región), mostrar país con % global, mantener "Última consulta" con fecha y hora (no último ETL), distinguir TTL de caché, frecuencia del ETL y hora de consulta, conservar resultados solo en memoria (§9.3), mantener M3 y M5 "No disponible" hasta aplicar P2 y P7, tratar `null` de una métrica habilitada como "Sin datos" (y una métrica sin cálculo, como "No disponible por ahora"), etiquetar "No informado" para ausentes y mostrar claramente unidad/filtro en cada gráfico con mensajes sin nombres de módulos ni detalles de caché. |
 | Coordinación App/API/Firebase | Definir contrato de Firestore para progreso de competencias y campo de marca del dispositivo; Admin/ETL solo consumen ese contrato. |
 
 ## 15. Verificación de cálculos actuales que deben corregirse
 
 - **D1 incumplido hoy:** `average_screen_time_by_age_range` usa `AVG(fap.minutes_used)` por fila
-  app-día; no suma por usuario-día primero.
+  app-día; no suma por usuario-día primero ni promedia por usuario antes de promediar entre
+  usuarios (§6.4). Corrección propuesta (P2), sin aplicar.
+- **P7 sin aplicar:** la clave de caché de `/registration-period` no incluye la zona horaria (§6.3).
 - **D2 incumplido hoy (tareas):** `AVG(cnt)` sobre subconsulta de `fact_tasks GROUP BY user_id`
   excluye usuarios con cero tareas.
 - **D2 incumplido hoy (desafíos):** igual patrón, y además sin datos por descarte ETL.

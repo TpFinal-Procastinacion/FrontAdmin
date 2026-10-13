@@ -4,6 +4,7 @@
 |---|---|---|
 | `/login` | `RedirectIfAuthenticated` | Si `authenticated` → `replace('/')` o `returnTo` válido |
 | `/` | `RequireSession` + `RequireRole([SUPERADMIN, Admin])` | Inicio placeholder dentro de `AppLayout` |
+| `/administradores` | `RequireSession` + `RequireRole([SUPERADMIN])` | Reservada para 004 (antes 006): pantalla "Próximamente" sin acciones. Admin → `/acceso-denegado` ("No tenés permiso para esta sección"). La entrada de menú sigue no activable hasta 004 |
 | `/acceso-denegado` | `RequireSession` | Mensaje + enlace a Inicio |
 | `*` | — | 404 |
 

@@ -9,11 +9,11 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Crear proyecto Vite React+TS en la raíz de `FrontAdmin/` (`package.json`, `index.html`, `vite.config.ts` con puerto 5173, `tsconfig.json` con `strict`) sin pisar `docs/`, `specs/` ni `.specify/`
-- [ ] T002 Instalar dependencias: `react-router-dom`; dev: `vitest`, `jsdom`, `@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom`, `msw`, `vitest-axe`, `eslint`, `typescript-eslint`, `eslint-plugin-react-hooks`
+- [ ] T001 Crear proyecto Vite React+TS en la raíz de `FrontAdmin/` (`package.json`, `index.html`, `vite.config.ts` con puerto 5173, `tsconfig.json` con `strict` e `include: ["src", "tests"]`) sin pisar `docs/`, `specs/`, `.specify/` ni `prototypes/`. Antes de crear `index.html`, comprobar que no exista en la raíz; si existe, detenerse y revisar (el del prototipo ya se movió a `prototypes/legacy/`, plan §Fuentes). No importar nada de `prototypes/legacy/` ni migrar su sesión en `localStorage`, su URL de API guardada ni Chart.js por CDN (R11)
+- [ ] T002 Instalar dependencias: `react-router-dom`; dev: `eslint`, `typescript-eslint`, `eslint-plugin-react-hooks`. Las de testing (`vitest`, `jsdom`, `@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom`, `msw`, `vitest-axe`) solo tras el gate G-TEST del plan (registro de validación del responsable del área C, Principio VIII). No agregar otros frameworks
 - [ ] T003 [P] Scripts en `package.json`: `dev`, `build`, `test`, `lint`, `typecheck` (`tsc --noEmit`)
-- [ ] T004 [P] Configurar ESLint (`eslint.config.js`) incluyendo regla `no-console` (FR-008, SC-005)
-- [ ] T005 [P] Configurar Vitest (`vite.config.ts` → `test`) con jsdom y `tests/setup.ts` (jest-dom, vitest-axe, MSW server, limpieza de `sessionStorage`)
+- [ ] T004 [P] Configurar ESLint (`eslint.config.js`) incluyendo regla `no-console` (FR-008, SC-005) e ignorando `prototypes/`
+- [ ] T005 [P] Configurar Vitest (`vite.config.ts` → `test`) con jsdom y `tests/setup.ts` (jest-dom, vitest-axe, MSW server, limpieza de `sessionStorage`). Requiere G-TEST
 - [ ] T006 [P] Crear `.env.example` con `VITE_API_BASE_URL=http://localhost:8000` y agregar `.env` a `.gitignore`
 
 ## Phase 2: Foundational (bloquea todas las historias)
@@ -21,16 +21,16 @@
 - [ ] T007 [P] `src/config/env.ts`: leer y validar `VITE_API_BASE_URL`; error claro si falta (FR-020)
 - [ ] T008 [P] `src/styles/tokens.css` y `src/styles/global.css`: tokens crema / azul oscuro / celeste, foco visible, estados de error no solo por color (FR-031, FR-032)
 - [ ] T009 [P] `src/api/errors.ts`: `ApiError` con `kind` (`network`, `unauthorized`, `forbidden`, `notFound`, `validation`, `server`, `invalidResponse`, `aborted`) y normalización de `detail` string o lista (data-model §4)
-- [ ] T010 `src/api/client.ts`: `fetch` único con base URL, `Authorization: Bearer` opcional, `AbortSignal`, captura de `generation` y descarte de respuestas de generación vieja (FR-015, FR-019c, R9). Depende de T007, T009
+- [ ] T010 `src/api/client.ts`: `fetch` único con base URL, `Authorization: Bearer` opcional, `X-Client-Timezone` con la zona de la sesión en consultas protegidas, `AbortSignal`, captura de `generation` y descarte de respuestas de generación vieja, también antes de tratar un 401 (FR-015, FR-019c, R9). Exponer `requestProtected(path, { query?, signal, expectedGeneration })` según data-model §6: cancela si aborta `signal` o la señal de la generación, compara `expectedGeneration` al iniciar y al resolver. Depende de T007, T009
 - [ ] T011 [P] `src/api/adapters/auth.ts`: `login(username, password, timezone)` + validación de `{access_token, token_type, expires_at}` (contracts/apiadmin-auth.md)
 - [ ] T012 [P] `src/api/adapters/admins.ts`: `getMe()` + validación de `AdminResponse` → `AdminProfile` (data-model §3)
 - [ ] T013 [P] `src/session/timezone.ts`: zona IANA del navegador + mapa de alias (`America/Buenos_Aires` → `America/Argentina/Buenos_Aires`), sin fallback silencioso (FR-004, R8)
 - [ ] T014 [P] `src/session/storage.ts`: leer/escribir/borrar `frontadmin.session.v1` con validación del esquema `StoredSession`; nunca guarda contraseña (FR-019, data-model §2)
 - [ ] T015 `src/session/machine.ts`: reducer puro con los 6 estados y transiciones de data-model §1, incluyendo `generation` (FR-019c)
-- [ ] T016 `src/session/SessionProvider.tsx`: contexto que conecta máquina, storage, client y adaptadores; acciones `login`, `retry`, `logout`, `expire`; único manejador de 401 (FR-016, una sola vez). Depende de T010–T015
-- [ ] T017 `src/app/router.tsx` + `src/app/App.tsx` + `src/main.tsx`: `createBrowserRouter` con `/login`, `/`, `/acceso-denegado`, `*` (contracts/ui-routes.md)
+- [ ] T016 `src/session/SessionProvider.tsx`: contexto que conecta máquina, storage, client y adaptadores; acciones `login`, `retry`, `logout`, `expire`; único manejador de 401 (FR-016, una sola vez). Publicar el `SessionSnapshot` de data-model §6 (`generation`, `adminId` desde `AdminResponse.admin_id` de `/me`, `timezone`, `expiresAt`, `rol`, `sessionAbortSignal`), sin token ni perfil completo y sin deducir datos del token. Depende de T010–T015
+- [ ] T017 `src/app/router.tsx` + `src/app/App.tsx` + `src/main.tsx`: `createBrowserRouter` con `/login`, `/`, `/administradores`, `/acceso-denegado`, `*` (contracts/ui-routes.md)
 - [ ] T018 [P] `tests/msw/handlers.ts`: handlers de login (200/401/422/5xx/red) y `/me` (200 SUPERADMIN, 200 Admin, 200 inactivo, 200 rol desconocido, 401, 404, 5xx, red)
-- [ ] T019 [P] Tests unitarios `tests/unit/machine.test.ts`: todas las transiciones de data-model §1 y descarte por generación (FR-019c)
+- [ ] T019 [P] Tests unitarios `tests/unit/machine.test.ts`: todas las transiciones de data-model §1 y descarte por generación (FR-019c). Agregar `tests/unit/client.test.ts` para `requestProtected`: Bearer y `X-Client-Timezone`, cancelación por cualquiera de las dos señales, 401 de generación vieja tratado como `aborted` sin cerrar la sesión nueva (data-model §6)
 - [ ] T020 [P] Tests unitarios `tests/unit/storage.test.ts`: esquema válido, JSON corrupto, versión distinta, campos faltantes → descartar (Edge Cases)
 - [ ] T021 [P] Tests unitarios `tests/unit/errors.test.ts` y `tests/unit/timezone.test.ts`
 
@@ -67,16 +67,16 @@
 
 **Independent Test**: comparar menú con cuenta `Admin` y `SUPERADMIN`.
 
-- [ ] T037 [P] [US3] Test `tests/integration/nav-roles.test.tsx`: US3.1–US3.4 (entrada de gestión solo SUPERADMIN, "Próximamente" no activable, URL directa sin rol → "No tenés permiso para esta sección") (FR-027, FR-028, SC-006)
+- [ ] T037 [P] [US3] Test `tests/integration/nav-roles.test.tsx`: US3.1–US3.4 (entrada de gestión solo SUPERADMIN, "Próximamente" no activable, `/administradores` por URL: Admin → "No tenés permiso para esta sección", SUPERADMIN → pantalla "Próximamente" sin acciones) (FR-027, FR-028, SC-006)
 - [ ] T038 [P] [US3] `src/app/destinations.ts`: lista de destinos (Inicio, Mi perfil, Gestión de administradores) con rol requerido y disponibilidad (FR-027, Key Entities)
-- [ ] T039 [US3] `src/routes/RequireRole.tsx` + `src/pages/ForbiddenPage.tsx` (FR-028)
+- [ ] T039 [US3] `src/routes/RequireRole.tsx` + `src/pages/ForbiddenPage.tsx` + `src/pages/AdminsComingSoonPage.tsx` ("Próximamente", sin CRUD ni llamadas a `/api/admin/admins`) (FR-028)
 - [ ] T040 [US3] `src/components/layout/Nav.tsx`: filtrado por rol y "Próximamente" con `aria-disabled` (FR-027, FR-028)
 
 ## Phase 6: US4 — Cerrar sesión (P2)
 
 **Independent Test**: logout y botón Atrás.
 
-- [ ] T041 [P] [US4] Test `tests/integration/logout.test.tsx`: US4.1–US4.4 (limpieza de storage, "Cerraste sesión", Atrás sin contenido protegido, respuesta tardía tras logout ignorada) (FR-024–FR-026, FR-019c, SC-008)
+- [ ] T041 [P] [US4] Test `tests/integration/logout.test.tsx`: US4.1–US4.4 (limpieza de storage, "Cerraste sesión", Atrás sin contenido protegido tras logout **y tras vencimiento**, respuesta tardía tras logout ignorada) (FR-024–FR-026, FR-019c, SC-008)
 - [ ] T042 [US4] Acción `logout` en `SessionProvider`: abortar requests, `generation++`, `removeItem`, `navigate('/login', { replace: true })` con mensaje (FR-024, FR-025)
 - [ ] T043 [US4] Botón "Cerrar sesión" en `Header` sin prometer revocación en el servidor (FR-024, FR-026)
 - [ ] T044 [US4] Verificación manual de pestañas (quickstart #10–#12): pestaña nueva sin sesión, duplicada, restaurada (US4.5, US4.6)
@@ -94,9 +94,9 @@
 
 - [ ] T049 [P] `src/pages/NotFoundPage.tsx` para `*`
 - [ ] T050 Auditoría SC-005: inspeccionar storage, consola y red tras login correcto, fallido y logout; confirmar que no hay contraseñas ni tokens en consola/logs
-- [ ] T051 Ejecutar `npm run lint`, `npm run typecheck`, `npm test` sin errores
-- [ ] T052 Recorrer `quickstart.md` completo contra APIAdmin real (requiere P1/CORS) y registrar resultados
-- [ ] T053 [P] Corregir el mapeo de FR del "Plan de pruebas" en `plan.md` según los números reales de la spec
+- [ ] T051 Ejecutar `npm run lint`, `npm run typecheck`, `npm test` sin errores (pruebas con MSW: no prueban CORS ni integración real)
+- [ ] T052 Recorrer `quickstart.md` completo contra `APIAdmin/FastApi` real y registrar resultados. Bloqueada hasta que P1 (CORS) esté aplicado y verificado en FastApi
+- [ ] T053 [P] Revisar que el mapeo FR/US/SC del "Plan de pruebas" de `plan.md` (corregido el 2026-10-13 contra la spec vigente) siga alineado si la spec cambió durante la implementación
 - [ ] T054 [P] Actualizar `README.md` de FrontAdmin con requisitos, `.env` y comandos
 
 ---
@@ -123,4 +123,5 @@
 
 ## Fuera de alcance / condiciones
 
-- Sin cambios en APIAdmin. D5 es condición para producción. El origen de producción de CORS sigue pendiente.
+- Sin cambios en APIAdmin. D5 es condición para producción. P1 (CORS) está pendiente en `APIAdmin/FastApi` y bloquea solo T052 y la integración desde el navegador; el origen de producción también sigue pendiente.
+- G-TEST (Principio VIII) bloquea T002 (parte de testing), T005 y la ejecución de las tareas de pruebas hasta registrar la validación del responsable del área C. Redactar los casos no está bloqueado.
