@@ -5,11 +5,12 @@
 > `docs/contrato-apiadmin.md` (referencias `§N` y analíticas `A1…A14` apuntan a ese documento).
 >
 > **Origen de esta división:** no había un listado escrito de las features en el
-> repositorio. Esta fue la propuesta registrada el 2026-10-13 y se **reorganizó el mismo día en cuatro
-> specs por decisión del usuario**: 001 acceso y sesión; 002 actividad y uso; 003 tareas y
-> competencias; 004 demografía, perfil propio y gestión de administradores. La versión anterior tenía
-> seis; los antiguos 005 (perfil) y 006 (gestión de administradores) pasan a 004 y se conservan como
-> "antes 005/006" para trazabilidad. Ajustar aquí si el equipo acuerda otra partición.
+> repositorio. Esta fue la propuesta registrada el 2026-10-13; ese día se agruparon en cuatro specs
+> (perfil y gestión de administradores dentro de 004). **El 2026-10-14 el usuario confirmó mantener seis
+> features**: 001 acceso y sesión; 002 actividad y uso; 003 tareas y competencias; 004 demografía y
+> dispositivos; 005 perfil, email y contraseña; 006 gestión de administradores. Esta partición reemplaza
+> la de cuatro. Las referencias "004 (antes 005/006)" que subsisten en 001 y 002 quedaron desactualizadas
+> y deben leerse como 005 y 006. Ajustar aquí si el equipo acuerda otra partición.
 
 ## Resumen
 
@@ -18,9 +19,11 @@
 | 001 | `001-acceso-panel` | Login, logout, sesión, rutas protegidas, perfil/rol del autenticado, layout y navegación responsive por rol | Disponible (§1, §2, §3.1, §10) | — |
 | 002 | `002-analiticas-actividad` | Usuarios registrados, usuarios activos, tiempo de pantalla por rango de edad, top 5 de apps y registros por período (A1, A2, A3, A6, A10) | Disponible salvo A3 (**bloqueada por P2/D1**) y A10 (**bloqueada por P7**) | 001 |
 | 003 | `003-analiticas-tareas-competencias` | Tareas, desafíos y competencias (A4, A5, A7, A8, A8b, A12) | **Bloqueada en parte** (D2 para tareas; D3 y ETL para competencias) | 001, 002 (componentes) |
-| 004 | `004-…` (carpeta por crear; aún no existe) | Demografía (A9, A11, A13, A14), perfil propio (antes 005) y gestión de administradores (antes 006) | Demografía disponible salvo A9 (**bloqueada por P5/D4**); perfil (§3) y gestión (§4) disponibles | 001, 002 (componentes) |
+| 004 | `004-analiticas-demografia` | Demografía y dispositivos: edad promedio, género, país con filtro por país y marca de dispositivo (A11, A13, A14, A9) | Edad (A11) y género (A13) disponibles; país (A14) **bloqueado por P10** (claves de caché); marca (A9) **bloqueada por P5/D4** | 001, 002 (componentes), 003 (disponibilidad por métrica) |
+| 005 | `005-…` (carpeta por crear; aún no existe) | Perfil propio: "Mi perfil", editar email y cambiar contraseña | Disponible (§3, §10) | 001 |
+| 006 | `006-gestion-admins` | Gestión de administradores (solo SUPERADMIN): lista, detalle, crear `Admin`, editar y eliminar | Contrato suficiente (§4, §10); incluye restablecer la contraseña de cuentas `Admin` | 001, 005 (cambios compartidos) |
 
-Orden sugerido: 001 → 002 → 003 → 004.
+Orden sugerido: 001 → 002 → 003 → 004 → 005 → 006.
 
 ## Detalle por feature
 
@@ -77,28 +80,44 @@ Orden sugerido: 001 → 002 → 003 → 004.
   API, ETL). No resueltos.
 - **Spec:** `specs/003-analiticas-tareas-competencias/spec.md`.
 
-### 004 (carpeta por crear): demografía, perfil propio y gestión de administradores
-> **Reorganización del 2026-10-13:** reúne el antiguo 004 (demografía), 005 (perfil) y 006 (gestión de
-> administradores). Aún no tiene spec; el nombre de la carpeta se fija al crearla.
-- **Demografía (antes 004):** A9 dispositivos por marca; A11 edad promedio (adaptación string →
-  número, "Sin datos" si es inválida); A13 género; A14 país con cantidad y % sobre el total global.
-  No incluye filtro por región (D6, pospuesto). Bloqueo: A9 requiere P5 (D4, campo de marca en
-  origen, ETL y API); A11, A13 y A14 están disponibles. Contrato: §5 (A9, A11, A13, A14), §9.1,
-  §9.2, §15.
-- **Perfil propio (antes 005):** pantalla "Mi perfil" (datos de `GET /me`, ya obtenidos por 001),
-  editar email, cambiar contraseña propia (con la excepción del 403 de §3.4) y limpieza de campos de
-  contraseña. Contrato: §3.1, §3.3, §3.4, §10.
-- **Gestión de administradores (antes 006):** listar, crear (siempre rol `Admin`), ver, editar
-  (email, contraseña, activo) y eliminar (con confirmación). El SUPERADMIN no se edita ni elimina
-  desde la UI. La autorización la decide el backend. Contrato: §4, §10.
+### 004-analiticas-demografia
+- **Incluye:** sección "Demografía y dispositivos" dentro del dashboard de 002. A11 edad promedio
+  (adaptación de string numérico; `null` → "Sin datos para calcular la edad promedio"; valor inválido
+  → error); A13 género; A14 país con distribución global y país seleccionado (cantidad y % sobre el
+  total global); A9 distribución por marca de dispositivo.
+- **No incluye:** tiempo de pantalla por edad (002), tareas y competencias (003), perfil (005),
+  gestión de administradores (006), listados individuales, edición de datos demográficos,
+  exportaciones, filtro por región (D6, pospuesto), modelo de dispositivo como bloque adicional
+  (decisión del 2026-10-14: fuera de v1) ni porcentajes calculados en el panel.
+- **Bloqueos por métrica:** A9 requiere P5 (D4, campo de marca en origen, ETL y API); A14 requiere P10
+  (claves de caché de `/country` sin colisiones; el endpoint puede devolver datos cruzados); A11 y A13
+  están disponibles. Mientras tanto A9 y A14 quedan "No disponible por ahora". "Sin datos" se reserva a
+  una métrica habilitada cuyo resultado legítimo sea `null`.
+- **Contrato:** §5 (A9, A11, A13, A14), §9.1–§9.3, §12–§15.
+- **Pendientes externos:** P5, P10, P11 (ETL: conservar al usuario con edad inválida como `null`), E5
+  (vocabulario de género), P1 (CORS) y P9 (OpenAPI). Ninguno está aplicado.
+- **Spec:** `specs/004-analiticas-demografia/spec.md`.
+
+### 005 (carpeta por crear): perfil propio
+- **Incluye:** pantalla "Mi perfil" (datos de `GET /me`, ya obtenidos por 001), editar email, cambiar
+  contraseña propia (con la excepción del 403 de §3.4) y limpieza de campos de contraseña. Contrato:
+  §3.1, §3.3, §3.4, §10. Antes 005.
+
+### 006-gestion-admins
+- **Incluye:** listar, ver, crear (siempre rol `Admin`), editar (email y estado activo/inactivo), restablecer la contraseña de cuentas `Admin` (acción separada; decisión Q-1, 2026-10-14) y eliminar (con confirmación explícita), solo para `SUPERADMIN`, en la ruta `/administradores` reservada por 001.
+  El SUPERADMIN no se edita, restablece ni elimina desde la UI. La autorización la decide el backend. Contrato: §4, §10. Antes 006.
+- **No incluye:** perfil y contraseña propios (005), crear SUPERADMIN, cambiar rol o `username`, revocar sesiones, acciones masivas, exportaciones, paginación ni gestión de usuarios de la app.
+- **Pendientes externos:** P1 (middleware presente; configuración de origen y verificación real de `POST`/`PATCH`/`DELETE` pendientes; bloquea la integración real), P6/D5 y PE-1 (bloquean producción), PE-2 (desactivar, eliminar o restablecer no revoca tokens) y PE-3/PE-4; observaciones nuevas PG-1 a PG-3. Ninguno está aplicado.
+- **Spec:** `specs/006-gestion-admins/spec.md`. **Plan:** `specs/006-gestion-admins/plan.md` (con `research.md`, `data-model.md`, `quickstart.md` y `contracts/`); sin `tasks.md` todavía.
 
 ## Equivalencias con la numeración anterior
 
 | Antes | Ahora |
 |---|---|
-| 004 `004-analiticas-demografia` | 004 (parte demografía) |
-| 005 `005-perfil-admin` | 004 (parte perfil propio) |
-| 006 `006-gestion-admins` | 004 (parte gestión de administradores) |
+| 004 `004-analiticas-demografia` | 004 `004-analiticas-demografia` (demografía y dispositivos) |
+| 005 `005-perfil-admin` | 005 (perfil propio) |
+| 006 `006-gestion-admins` | 006 (gestión de administradores) |
+| "004 (antes 005/006)" en 001 y 002 (propuesta de cuatro features del 2026-10-13, reemplazada) | 005 y 006 |
 
 ## Trazabilidad con documentos existentes
 

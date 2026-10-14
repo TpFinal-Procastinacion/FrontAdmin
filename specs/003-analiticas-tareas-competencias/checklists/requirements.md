@@ -19,7 +19,7 @@
 - [x] Criterios de éxito medibles y sin tecnología
 - [x] Escenarios de aceptación definidos para las 5 historias, incluidos estados no disponibles, ejemplos de cálculo de tareas y de competencias, vacío, `null`, cero, respuesta inválida y filtros
 - [x] Casos límite identificados (estado ausente, estados desconocidos, mayúsculas, sin tareas, sin usuarios, `null` hoy vs. `0` tras P3, `0` engañoso de competencias, `status_filter` distinto, texto numérico, endpoint compartido)
-- [x] Alcance acotado con exclusiones explícitas (002, 004 con demografía, perfil propio y gestión de administradores —antes 005 y 006—, intervención sobre tareas, filtros no soportados) y requisitos pospuestos RP-01 a RP-03
+- [x] Alcance acotado con exclusiones explícitas (002, 004 demografía y dispositivos, 005 perfil propio, 006 gestión de administradores, intervención sobre tareas, filtros no soportados) y requisitos pospuestos RP-01 a RP-03
 - [x] Dependencias y supuestos identificados (001, 002 sin asumir implementación, P1, P3, P4, contrato de Firestore, ETL, P9, E1 a E4)
 - [x] Dependencias separadas por métrica: TC4 no requiere P3 ni progreso individual; TC5 y TC6 requieren además datos individuales y denominador correcto
 - [x] Identidad de la instancia de competencia verificada contra el código y la documentación: `group_id` + `challenge_id` alcanza solo si distingue ejecuciones; no confirmado (E4)

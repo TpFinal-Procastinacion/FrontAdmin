@@ -109,7 +109,7 @@ Ver `contracts/shared-changes.md`: ninguno en 001; S1–S7 en 002; precisión pr
 - **PA-1**: rótulo de un `status` texto vacío o solo espacios (la spec no lo define; FR-010 solo cubre "ausente"). Mientras no se confirme, se muestra tal como llega y su fila conserva un nombre accesible genérico en la tabla.
 - **PA-2**: FR-033 dice "números recibidos como texto"; el borde de la spec lo limita a promedios. Se adopta promedios solamente.
 - **PA-3**: precisión a FR-034 para recursos compartidos (Reintentar repite el recurso).
-- **PA-4**: la organización de features (cuatro con "antes 005/006", o seis, "004, 005 y 006") difiere entre mensajes del usuario y la documentación. El plan no depende de la numeración.
+- **PA-4** (resuelto el 2026-10-14): la organización de features es de seis (004 demografía y dispositivos, 005 perfil, 006 gestión de administradores), confirmada por el usuario. El plan no depende de la numeración.
 
 ## Verificación y trazabilidad
 

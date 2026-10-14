@@ -35,8 +35,8 @@ definición, su estado y su disponibilidad (FR-002, FR-022).
 **Excluye**:
 - Crear, modificar o eliminar tareas, grupos, competencias o desafíos; acciones de intervención sobre
   tareas o usuarios; listados o rankings individuales; títulos de tareas e identificadores de usuario.
-- Actividad y tiempo de pantalla (002); demografía (género, país, marca, edad), perfil propio y
-  gestión de administradores (004; antes 005 y 006, ver "Organización de features").
+- Actividad y tiempo de pantalla (002); demografía y dispositivos (género, país, marca, edad: 004), perfil
+  propio (005) y gestión de administradores (006) (ver "Organización de features").
 - Filtros temporales, demográficos, por grupo, por región o por usuario: la API de estos endpoints no
   los admite (§12), y el panel no los simula.
 - Exportaciones, actualización en tiempo real y ejecución manual del ETL.
@@ -141,10 +141,10 @@ Verificadas contra `analytics_repository.py`, `tablaGeneralAdmin.sql` y `transfo
 ## Área responsable y dependencias
 
 - **Área**: C — Notificaciones + Admin.
-- **Organización de features** (confirmada por el usuario el 2026-10-13): cuatro specs. 001 acceso y
-  sesión; 002 actividad y uso; 003 tareas y competencias (esta); 004 demografía, perfil propio y gestión
-  de administradores. Los antiguos 005 (perfil) y 006 (gestión de administradores) pasan a 004; sus
-  referencias históricas se conservan como "antes 005/006". 004 aún no está creada.
+- **Organización de features** (confirmada por el usuario el 2026-10-14; reemplaza la de cuatro specs
+  del 2026-10-13): seis features. 001 acceso y sesión; 002 actividad y uso; 003 tareas y competencias
+  (esta); 004 demografía y dispositivos; 005 perfil, email y contraseña; 006 gestión de administradores.
+  004 ya tiene spec (`specs/004-analiticas-demografia/spec.md`); 005 y 006 aún no están creadas.
 - **Ubicación**: la sección "Tareas y competencias" vive dentro del dashboard de 002 y reutiliza sus
   componentes y contratos compartidos.
 - **Constitution**: `.specify/memory/constitution.md` (v0.2.1, borrador), Principios I, II, V, VI, VII
@@ -894,8 +894,9 @@ spec no pasó aún por `/speckit-clarify`.
 - **No confirmado**: que ser miembro de un grupo equivalga a participar (E2) ni qué valida una
   finalización (E3). No se infieren participaciones desde membresías ni finalizaciones desde el cierre
   grupal (FR-031).
-- **Organización**: cuatro specs (001, 002, 003, 004); 004 reúne demografía, perfil propio y gestión de
-  administradores, y reemplaza las referencias a 005 y 006.
+- **Organización**: seis features (001 a 006), confirmada por el usuario el 2026-10-14; 004 es demografía y
+  dispositivos, 005 perfil propio y 006 gestión de administradores. Reemplaza la organización de cuatro
+  specs del 2026-10-13.
 
 ### Heredadas del contrato (`docs/contrato-apiadmin.md`)
 - **D2** — promedios por usuario con todos los usuarios de la población en el denominador; población vacía →
