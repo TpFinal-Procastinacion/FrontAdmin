@@ -1,0 +1,41 @@
+import { createBrowserRouter, type RouteObject } from 'react-router-dom';
+import { AppLayout } from '../components/layout/AppLayout';
+import { AdminsComingSoonPage } from '../pages/AdminsComingSoonPage';
+import { ForbiddenPage } from '../pages/ForbiddenPage';
+import { HomePage } from '../pages/HomePage';
+import { LoginPage } from '../pages/LoginPage';
+import { NotFoundPage } from '../pages/NotFoundPage';
+import { RedirectIfAuthenticated } from '../routes/RedirectIfAuthenticated';
+import { RequireRole } from '../routes/RequireRole';
+import { RequireSession } from '../routes/RequireSession';
+import { ROUTE_ROLES } from '../routes/routeRoles';
+
+export const routes: RouteObject[] = [
+  {
+    path: '/login',
+    element: (
+      <RedirectIfAuthenticated>
+        <LoginPage />
+      </RedirectIfAuthenticated>
+    ),
+  },
+  {
+    element: <RequireSession />,
+    children: [
+      {
+        element: <AppLayout />,
+        children: [
+          { path: '/', element: <HomePage /> },
+          { path: '/acceso-denegado', element: <ForbiddenPage /> },
+          {
+            element: <RequireRole roles={ROUTE_ROLES['/administradores']} />,
+            children: [{ path: '/administradores', element: <AdminsComingSoonPage /> }],
+          },
+        ],
+      },
+    ],
+  },
+  { path: '*', element: <NotFoundPage /> },
+];
+
+export const router = createBrowserRouter(routes);

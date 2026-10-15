@@ -1,0 +1,23 @@
+:root {
+  --color-bg: #fbf6e9; /* crema */
+  --color-surface: #ffffff;
+  --color-primary: #12284c; /* azul oscuro */
+  --color-primary-contrast: #ffffff;
+  --color-accent: #8fd3f4; /* celeste */
+  --color-text: #12284c;
+  --color-text-muted: #4a5a78;
+  --color-border: #b9c3d6;
+  --color-error: #a61b1b;
+  --color-error-bg: #fdeaea;
+  --color-info-bg: #e6f4fc;
+  --color-focus: #0b5fff;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2rem;
+
+  --radius: 0.5rem;
+  --font-base: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}

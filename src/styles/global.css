@@ -1,0 +1,193 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: var(--font-base);
+  background: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.5;
+}
+
+/* Foco visible (FR-031) */
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+button {
+  font: inherit;
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+}
+
+button:disabled,
+button[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+input {
+  font: inherit;
+  min-height: 44px;
+}
+
+/* El error no se comunica solo por color: borde grueso + icono/texto en el mensaje (FR-032) */
+[aria-invalid='true'] {
+  border: 3px solid var(--color-error);
+}
+
+.alert {
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  border: 2px solid var(--color-border);
+  background: var(--color-info-bg);
+}
+
+.alert--error {
+  border-color: var(--color-error);
+  background: var(--color-error-bg);
+  color: var(--color-error);
+}
+
+.alert--error::before {
+  content: 'Error: ';
+  font-weight: 700;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.login {
+  max-width: 26rem;
+  margin: var(--space-5) auto;
+  padding: 0 var(--space-3);
+}
+
+.field {
+  margin-bottom: var(--space-3);
+}
+
+.field label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: var(--space-1);
+}
+
+.field input {
+  width: 100%;
+  padding: var(--space-2);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.field__row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.field__error {
+  color: var(--color-error);
+  margin: var(--space-1) 0 0;
+}
+
+.btn {
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+}
+
+.header__title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.header__user {
+  overflow-wrap: anywhere;
+}
+
+/* Botón "Menú": solo en pantallas compactas */
+.header__menu {
+  display: none;
+}
+
+.layout__body {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3);
+}
+
+.layout__content {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.nav {
+  flex: 0 0 14rem;
+}
+
+.nav__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nav__list a,
+.nav__soon {
+  display: block;
+  padding: var(--space-2);
+  min-height: 44px;
+}
+
+.nav__soon {
+  color: var(--color-text-muted);
+}
+
+/* Compacto: el menú se colapsa tras el botón (FR-030) */
+@media (max-width: 767px) {
+  .header__menu {
+    display: inline-block;
+  }
+
+  .layout__body {
+    flex-direction: column;
+  }
+
+  .nav {
+    display: none;
+    flex-basis: auto;
+  }
+
+  .nav--open {
+    display: block;
+  }
+}
