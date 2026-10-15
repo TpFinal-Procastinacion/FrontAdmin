@@ -1,15 +1,13 @@
-// Redactado sin ejecutar: requiere vitest, RTL, user-event y msw (gate G-TEST).
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { routes } from '../../src/app/router';
 import { SessionProvider } from '../../src/session/SessionProvider';
 import { writeSession } from '../../src/session/storage';
 import { meVariants } from '../msw/handlers';
 import { server } from '../msw/server';
 
-vi.stubEnv('VITE_API_BASE_URL', 'http://localhost:8000');
 
 function renderAs(me: Parameters<typeof server.use>[0], path: string) {
   server.use(me);

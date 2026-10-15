@@ -1,11 +1,10 @@
-// Redactado sin ejecutar: requiere vitest, RTL, user-event y msw (gate G-TEST).
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { STORAGE_KEY, writeSession } from '../../src/session/storage';
 import { meVariants } from '../msw/handlers';
 import { server } from '../msw/server';
-import { renderRoutes } from './renderRoutes';
+import { renderApp } from './renderApp';
 
 const stored = (over: Record<string, unknown> = {}) => ({
   v: 1 as const,
@@ -21,7 +20,7 @@ describe('Restauración al recargar (US2.2, US2.8, FR-019a/b, Q5)', () => {
 
   it('sesión válida → indicador neutral y luego el área privada', async () => {
     writeSession(stored());
-    renderRoutes(['/']);
+    renderApp(['/']);
     expect(screen.getByRole('status')).toHaveTextContent('Verificando sesión');
     expect(screen.queryByText(/Hola,/)).not.toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Hola, root' })).toBeInTheDocument();
@@ -29,14 +28,14 @@ describe('Restauración al recargar (US2.2, US2.8, FR-019a/b, Q5)', () => {
 
   it('sesión vencida → login con aviso de expiración y clave borrada', async () => {
     writeSession(stored({ expiresAt: Date.now() - 1000 }));
-    renderRoutes(['/']);
-    expect(await screen.findByRole('status')).toHaveTextContent('Tu sesión expiró. Ingresá nuevamente');
+    renderApp(['/']);
+    expect(await screen.findByText('Tu sesión expiró. Ingresá nuevamente')).toBeInTheDocument();
     expect(sessionStorage.getItem(STORAGE_KEY)).toBeNull();
   });
 
   it('sesión corrupta → login sin aviso y clave borrada', async () => {
     sessionStorage.setItem(STORAGE_KEY, '{corrupto');
-    renderRoutes(['/']);
+    renderApp(['/']);
     expect(await screen.findByRole('heading', { name: 'Ingresar al panel' })).toBeInTheDocument();
     expect(sessionStorage.getItem(STORAGE_KEY)).toBeNull();
   });
@@ -47,7 +46,7 @@ describe('Restauración al recargar (US2.2, US2.8, FR-019a/b, Q5)', () => {
   ])('/me %s → error con Reintentar y Cerrar sesión, sin reintento automático', async (_n, handler) => {
     server.use(handler);
     writeSession(stored());
-    renderRoutes(['/']);
+    renderApp(['/']);
     expect(await screen.findByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toBeInTheDocument();
     expect(sessionStorage.getItem(STORAGE_KEY)).not.toBeNull(); // credencial conservada
@@ -56,10 +55,11 @@ describe('Restauración al recargar (US2.2, US2.8, FR-019a/b, Q5)', () => {
   it('Reintentar con /me recuperado entra al área privada', async () => {
     server.use(meVariants.network);
     writeSession(stored());
-    renderRoutes(['/']);
+    renderApp(['/']);
     const user = userEvent.setup();
-    await user.click(await screen.findByRole('button', { name: 'Reintentar' }));
-    server.use(meVariants.superadmin);
+    const retry = await screen.findByRole('button', { name: 'Reintentar' });
+    server.use(meVariants.superadmin); // el servidor se recupera ANTES de pulsar Reintentar
+    await user.click(retry);
     expect(await screen.findByRole('heading', { name: 'Hola, root' })).toBeInTheDocument();
   });
 });

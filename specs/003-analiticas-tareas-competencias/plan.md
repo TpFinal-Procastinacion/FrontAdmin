@@ -22,7 +22,7 @@ Spec y checklist de 003; `docs/contrato-apiadmin.md` (§9.1, §10, §13); planes
 **Language/Version**: TypeScript 5 (strict), React 18 — heredado de 001; versiones efectivas las fija el `package.json` de 001.
 **Primary Dependencies**: las de 001/002 (Vite, React Router). **Ninguna nueva.** Sin librerías de gráficos, estado ni validación (002 R3, R4, R6).
 **Storage**: ninguno propio; resultados solo en memoria; `sessionStorage` solo para la credencial (001).
-**Testing**: Vitest + RTL + user-event + MSW + vitest-axe (bajo G-TEST de 001); pruebas de integración contra APIAdmin real separadas.
+**Testing**: Vitest + RTL + user-event + MSW + vitest-axe (instaladas en 001 por autorización expresa del solicitante); pruebas de integración contra APIAdmin real separadas.
 **Target Platform**: navegadores modernos; 320 px a escritorio.
 **Project Type**: SPA consumidora de APIAdmin (sin backend propio).
 **Performance Goals**: hasta 4 solicitudes iniciales cuando todo esté habilitado (TC1 `all`, TC2, TC3, challenges); hoy 1. Sin polling ni refetch automático; servidor cachea 600 s.
@@ -44,7 +44,7 @@ Referencia: constitution v0.2.1 (borrador, no ratificada).
 | V Integridad de analíticas | Condiciona: P3/P4/E2–E4 abiertos → TC1/2/4/5/6 deshabilitados |
 | VI Datos sincronizados | Cumple: aviso de 12 h, memoria solo en sesión |
 | VII Diseño y accesibilidad | Cumple a nivel de diseño; verificación pendiente |
-| VIII Verificación y Spec-Kit | Condiciona: G-TEST de 001 sin cerrar |
+| VIII Verificación y Spec-Kit | Excepción autorizada por el solicitante en 001; Principio VIII sin cambios |
 
 ### Después del diseño
 
@@ -57,7 +57,7 @@ Referencia: constitution v0.2.1 (borrador, no ratificada).
 | V | **Cumple solo para el alcance parcial** | TC3 habilitado; el resto cerrado por defecto con `reviewRef` obligatorio (R2); campo de dos significados aislado (R4); sin combinar respuestas (FR-021) |
 | VI | Cumple | política stale y limpieza por sesión (R8) |
 | VII | Cumple a nivel de diseño | barras + tabla, 320 px, teclado (R10, `section-ui.md`) |
-| VIII | **Excepciones documentadas** | G-TEST pendiente; contrato compartido sin actualizar tras P1/P3; trazabilidad en este plan; `tasks.md` no generado |
+| VIII | **Excepciones documentadas** | herramientas de prueba bajo excepción autorizada en 001; contrato compartido sin actualizar tras P1/P3; trazabilidad en este plan; `tasks.md` no generado |
 
 Sin violaciones nuevas. Estado global: **cumple para el alcance parcial, con las excepciones listadas**; no se declara cumplimiento del alcance condicionado.
 

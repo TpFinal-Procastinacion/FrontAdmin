@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { configureClient, requestProtected } from '../../src/api/client';
 
-vi.stubEnv('VITE_API_BASE_URL', 'http://localhost:8000');
 
 function setup(opts: { generation?: { value: number }; sessionController?: AbortController } = {}) {
   const generation = opts.generation ?? { value: 1 };

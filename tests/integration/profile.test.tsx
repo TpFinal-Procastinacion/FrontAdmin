@@ -1,8 +1,7 @@
-// Redactado sin ejecutar: requiere vitest, RTL, user-event y msw (gate G-TEST).
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { HomePage } from '../../src/pages/HomePage';
 import { LoginPage } from '../../src/pages/LoginPage';
 import { SessionProvider } from '../../src/session/SessionProvider';
@@ -10,7 +9,6 @@ import { STORAGE_KEY } from '../../src/session/storage';
 import { meVariants } from '../msw/handlers';
 import { server } from '../msw/server';
 
-vi.stubEnv('VITE_API_BASE_URL', 'http://localhost:8000');
 
 async function loginWith(me: Parameters<typeof server.use>[0]) {
   server.use(me);

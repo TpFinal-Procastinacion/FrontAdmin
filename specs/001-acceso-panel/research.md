@@ -25,7 +25,8 @@
 - **Razón**: Vitest comparte config con Vite; MSW simula 401/404/422/5xx/red sin tocar APIAdmin; axe cubre a11y automatizable.
 - **Alternativas**: Jest (config duplicada), Playwright (diferido: los casos de pestañas dependen del navegador y se validan manualmente en v1; se reconsidera si crecen los flujos E2E — exige justificación por Principio VIII).
 - **Necesidad por herramienta**: Vitest (runner compartido con Vite), RTL + user-event (pruebas por rol y teclado), MSW (simular 401/403/404/422/5xx/red sin tocar APIAdmin), vitest-axe (a11y automatizable de FR-031).
-- **Confirmación (2026-10-13)**: el solicitante del módulo aceptó estas cuatro herramientas con las necesidades anteriores. **Pendiente**: el registro escrito de validación del responsable del área C que pide el Principio VIII; hasta entonces rige el gate G-TEST del plan. No se agregan otros frameworks.
+- **Confirmación (2026-10-13)**: el solicitante del módulo aceptó estas cuatro herramientas con las necesidades anteriores. No se agregan otros frameworks.
+- **Autorización expresa (2026-10-15)**: el solicitante del proyecto autorizó expresamente incorporar y usar `vitest`, `jsdom`, `@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom`, `msw` y `vitest-axe`, con las necesidades documentadas arriba. Esto resuelve el bloqueo de instalación G-TEST **para este trabajo**. Es una autorización del solicitante, **no** el registro formal de validación del responsable del área C que menciona el Principio VIII, ni una validación de todo el equipo; ese registro formal sigue sin existir y se deja constancia de que se procede por excepción autorizada por el solicitante.
 - **Límite**: MSW simula la API; no es integración contra APIAdmin real ni evidencia de CORS (P1).
 
 ## R6. Semántica de `sessionStorage` entre pestañas

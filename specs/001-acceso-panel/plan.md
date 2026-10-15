@@ -28,8 +28,8 @@ Sin `localStorage`, cookies ni IndexedDB.
 
 **Testing**: Vitest + React Testing Library + `@testing-library/user-event` + MSW (unidad e
 integración con API simulada) + `vitest-axe` para a11y básica. Confirmadas por el solicitante del
-módulo el 2026-10-13; la validación del responsable del área C sigue pendiente (ver Constitution
-Check, VIII). Las pruebas con MSW no son integración contra APIAdmin real; esa integración se
+módulo el 2026-10-13 y autorizadas expresamente por el solicitante del proyecto el 2026-10-15 (ver
+Constitution Check, VIII; no es la validación formal del responsable del área C). Las pruebas con MSW no son integración contra APIAdmin real; esa integración se
 hace con `quickstart.md` (manual en v1; Playwright diferido, R5) y requiere P1.
 
 **Target Platform**: Navegadores de escritorio y móviles evergreen (Chrome, Firefox, Edge, Safari
@@ -74,11 +74,14 @@ incluye solo `src/` y `tests/`, ESLint ignora `prototypes/`. No se migran su ses
 | V. Integridad de contratos | Adaptadores validan forma de respuestas; contrato referenciado en `contracts/`. | ✅ |
 | VI. Datos sincronizados / sin conexión | Fallo de red ≠ expiración; se conserva credencial y se ofrece reintento (FR-019b). La conservación de resultados en memoria (confirmada) pertenece a 002. | ✅ |
 | VII. Diseño y accesibilidad | Tokens crema/azul oscuro/celeste, foco visible, teclado, responsive 320–1280. | ✅ |
-| VIII. Verificación y flujo Spec Kit | Pruebas mapeadas a FR (ver Plan de pruebas); necesidad de cada herramienta documentada en R5 y confirmada por el solicitante del módulo. **Falta** el registro escrito de validación del responsable del área C que exige el Principio VIII para incorporar frameworks de testing. | ⚠️ Pendiente |
+| VIII. Verificación y flujo Spec Kit | Pruebas mapeadas a FR (ver Plan de pruebas); necesidad de cada herramienta documentada en R5 y confirmada por el solicitante del módulo. El Principio VIII exige además validación del área responsable: **no existe el registro formal del responsable del área C**; el solicitante del proyecto autorizó expresamente las herramientas el 2026-10-15 (excepción autorizada, ver R5). | ⚠️ Cumple por excepción autorizada por el solicitante |
 
-**Gate G-TEST (Principio VIII)**: hasta que exista ese registro, no se instalan las dependencias
-de testing (001 T002, parte de desarrollo). No bloquea el resto del setup ni la redacción de
-pruebas. No se atribuye esa validación a otras personas ni al área completa.
+**Gate G-TEST (Principio VIII) — resuelto por autorización expresa del solicitante (2026-10-15)**:
+se instalan las dependencias de testing (001 T002, parte de desarrollo) y se ejecutan las pruebas.
+La autorización es del solicitante del proyecto; no se atribuye a otras personas, al responsable
+del área C ni al equipo, y el registro formal de validación del área sigue pendiente. El Principio
+VIII no se modifica: los frameworks no listados aquí siguen requiriendo necesidad documentada y
+validación.
 
 **Dependencias y condiciones**:
 - **P1 / CORS**: **pendiente en `APIAdmin/FastApi`**: `app/main.py` no registra `CORSMiddleware`
@@ -98,7 +101,7 @@ pruebas. No se atribuye esa validación a otras personas ni al área completa.
 ### 1. Build, router, estilos y tests
 
 Vite + React + TS; React Router 6 con `createBrowserRouter`; CSS plano con custom properties
-(`styles/tokens.css`) y CSS Modules por componente; Vitest/RTL/MSW sujetos a G-TEST.
+(`styles/tokens.css`) y CSS Modules por componente; Vitest/RTL/MSW autorizados por el solicitante (R5).
 Justificación en `research.md` (R1–R5).
 
 ### 2. Estructura de carpetas
@@ -242,11 +245,14 @@ El prototipo queda en `prototypes/legacy/` como referencia, sin importarse desde
 ## Constitution Check (post-diseño)
 
 Re-evaluado tras `research.md`, `data-model.md` y `contracts/`: sin violaciones de diseño. Se
-agregaron dependencias mínimas (React Router y, sujetas a G-TEST, Vitest/RTL/MSW/vitest-axe),
+agregaron dependencias mínimas (React Router y Vitest/RTL/MSW/vitest-axe/jsdom/jest-dom, estas
+últimas por autorización expresa del solicitante el 2026-10-15),
 cada una justificada en `research.md`. Ningún dato del dominio se calcula en el cliente; la
 sesión no usa almacenamiento persistente; 403 y red se distinguen de expiración. Quedan abiertos
-G-TEST (Principio VIII) y P1 (integración real).
+el registro formal del área C (Principio VIII; excepción autorizada por el solicitante) y P1 (integración real).
 
 ## Complexity Tracking
 
-Sin violaciones que justificar. G-TEST es un registro pendiente, no una excepción.
+Excepción registrada: las herramientas de testing se incorporan por autorización expresa del
+solicitante del proyecto (2026-10-15) sin el registro formal de validación del responsable del
+área C. No se altera el Principio VIII. Sin otras violaciones que justificar.

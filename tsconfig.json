@@ -14,7 +14,7 @@
     "noEmit": true,
     "types": ["vite/client"]
   },
-  // TEMPORAL (G-TEST): quitar "exclude" y restaurar "tests" en include cuando se instalen vitest/msw.
-  "include": ["src", "vite.config.ts"],
-  "exclude": ["tests"]
+  // Entorno navegador/jsdom: código de la app y pruebas. Los archivos de configuración (Node)
+  // se verifican con tsconfig.node.json.
+  "include": ["src", "tests"]
 }

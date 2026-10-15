@@ -1,4 +1,3 @@
-// Redactado sin ejecutar: requiere vitest, RTL, user-event y msw (gate G-TEST).
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -11,7 +10,6 @@ import { STORAGE_KEY, writeSession } from '../../src/session/storage';
 import { useSession } from '../../src/session/useSession';
 import { server } from '../msw/server';
 
-vi.stubEnv('VITE_API_BASE_URL', 'http://localhost:8000');
 
 function seed(expiresIn = 60 * 60 * 1000) {
   writeSession({

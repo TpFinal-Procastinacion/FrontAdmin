@@ -8,10 +8,10 @@ Consume exclusivamente APIAdmin (`APIAdmin/FastApi`) por HTTP.
 - Frontend principal: aplicación React + TypeScript (Vite). Implementada la feature
   `001-acceso-panel` (login, sesión, guards, navegación por rol, logout y layout). Las
   analíticas (002–004), el perfil (005) y la gestión de administradores (006) están pendientes.
-- Pruebas: los tests están redactados en `tests/` pero **no se ejecutan todavía**: dependen de
-  instalar Vitest, Testing Library, MSW y vitest-axe tras el gate G-TEST (Principio VIII). Hasta
-  entonces `npm test` es un marcador de posición y `tests/` está excluido de `typecheck` y `lint`
-  (ver comentarios `TEMPORAL (G-TEST)` en `tsconfig.json` y `eslint.config.js`).
+- Pruebas: Vitest + Testing Library + MSW + vitest-axe, instalados por autorización expresa del solicitante
+  (excepción registrada al Principio VIII en `specs/001-acceso-panel/plan.md`; no es validación formal del área C).
+  `npm test` ejecuta la suite real (proyectos `unit` e `integration`) y falla si no encuentra pruebas. Las pruebas
+  usan MSW: no verifican CORS ni la API real.
 - `prototypes/legacy/`: prototipo HTML/JS anterior, conservado solo como referencia. No forma
   parte del punto de entrada ni del build (ver su README).
 
@@ -39,9 +39,10 @@ Consume exclusivamente APIAdmin (`APIAdmin/FastApi`) por HTTP.
 |---|---|
 | `npm run dev` | Servidor de desarrollo en `http://localhost:5173` |
 | `npm run build` | Typecheck + build de producción en `dist/` |
-| `npm run typecheck` | `tsc --noEmit` |
+| `npm run typecheck` | `tsc --noEmit` sobre `src`, `tests` y archivos de configuración |
 | `npm run lint` | ESLint (incluye `no-console`) |
-| `npm test` | Marcador de posición hasta levantar G-TEST |
+| `npm test` | Vitest (una ejecución; falla si hay errores o no hay pruebas) |
+| `npm run test:watch` | Vitest en modo observación |
 
 ## Sesión y seguridad
 

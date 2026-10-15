@@ -1,31 +1,15 @@
-// Redactado sin ejecutar: requiere vitest, RTL, user-event y msw (gate G-TEST).
-import { render, screen, waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { HomePage } from '../../src/pages/HomePage';
-import { LoginPage } from '../../src/pages/LoginPage';
-import { SessionProvider } from '../../src/session/SessionProvider';
 import { STORAGE_KEY } from '../../src/session/storage';
 import { LOGIN_URL, loginOk, loginVariants } from '../msw/handlers';
 import { server } from '../msw/server';
+import { renderApp as renderFullApp } from './renderApp';
 
-vi.stubEnv('VITE_API_BASE_URL', 'http://localhost:8000');
-
+/** Rutas reales de la app, arrancando en /login sin sesión. */
 function renderApp() {
-  const router = createMemoryRouter(
-    [
-      { path: '/login', element: <LoginPage /> },
-      { path: '/', element: <HomePage /> },
-    ],
-    { initialEntries: ['/login'] },
-  );
-  render(
-    <SessionProvider>
-      <RouterProvider router={router} />
-    </SessionProvider>,
-  );
+  renderFullApp(['/login']);
 }
 
 async function fill(user: ReturnType<typeof userEvent.setup>, u = 'root', p = 'secreto') {

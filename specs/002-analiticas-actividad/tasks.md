@@ -208,7 +208,7 @@ propio resultado; solo las tareas posteriores exigen el gate cerrado. Permanecen
 
 | Gate | Responsable/evidencia | Bloquea |
 |---|---|---|
-| G-TOOLING | Setup/scripts/TS/tests de 001, C–FrontAdmin; las herramientas de prueba además requieren G-TEST de 001 (validación del responsable del área C, Principio VIII) | Ejecutar código/build/tests; no redactar tareas |
+| G-TOOLING | Setup/scripts/TS/tests de 001, C–FrontAdmin; las herramientas de prueba de 001 se instalaron por autorización expresa del solicitante (excepción registrada al Principio VIII, no validación del área C) | Ejecutar código/build/tests; no redactar tareas |
 | G-001 | Sesión/cliente/snapshot/guards/layout de 001 y T002 | Ruta privada T017 e integración, no pruebas aisladas |
 | G-P1 | C–APIAdmin/D–QA: CORS FastApi, preflight y GET desde navegador | T076/integración entre orígenes, no MSW |
 | G-M3 | C–APIAdmin/D–QA: P2/contrato/evidencia en T061 | Ampliación M3, no entrega parcial |

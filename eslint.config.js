@@ -4,16 +4,23 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  // 'tests' ignorado TEMPORALMENTE hasta G-TEST (sin vitest/msw instalados).
-  { ignores: ['dist', 'prototypes', 'docs', 'specs', 'node_modules', 'tests'] },
+  { ignores: ['dist', 'prototypes', 'docs', 'specs', 'node_modules', 'coverage'] },
+  // Aplicación y pruebas (navegador / jsdom).
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
-    files: ['**/*.{ts,tsx}'],
+    files: ['src/**/*.{ts,tsx}', 'tests/**/*.{ts,tsx}'],
     languageOptions: { globals: globals.browser },
     plugins: { 'react-hooks': reactHooks },
     rules: {
       ...reactHooks.configs.recommended.rules,
       'no-console': 'error',
     },
+  },
+  // Archivos de configuración (Node).
+  {
+    extends: [js.configs.recommended, ...tseslint.configs.recommended],
+    files: ['*.config.{ts,js}', 'vitest.workspace.ts'],
+    languageOptions: { globals: globals.node },
+    rules: { 'no-console': 'error' },
   },
 );
