@@ -2,12 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { configureClient, requestProtected } from '../../src/api/client';
 
 
-function setup(opts: { generation?: { value: number }; sessionController?: AbortController } = {}) {
+function setup(opts: { generation?: { value: number }; sessionController?: AbortController; expiresAt?: number } = {}) {
   const generation = opts.generation ?? { value: 1 };
   const sessionController = opts.sessionController ?? new AbortController();
   const onUnauthorized = vi.fn();
   configureClient({
     getToken: () => 'tok',
+    getExpiresAt: () => opts.expiresAt ?? Date.now() + 60_000,
     getTimezone: () => 'America/Argentina/Buenos_Aires',
     getGeneration: () => generation.value,
     getSessionSignal: () => sessionController.signal,
@@ -22,6 +23,16 @@ const ok = (body: unknown = {}, status = 200) =>
 describe('requestProtected', () => {
   beforeEach(() => vi.restoreAllMocks());
   afterEach(() => configureClient(null));
+
+  it('rechaza antes de fetch una credencial vencida aunque no haya corrido el timer', async () => {
+    const { onUnauthorized } = setup({ expiresAt: Date.now() - 1 });
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(requestProtected('/api/x', { signal: new AbortController().signal, expectedGeneration: 1 }))
+      .rejects.toMatchObject({ kind: 'aborted' });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(onUnauthorized).toHaveBeenCalledWith(1);
+  });
 
   it('adjunta Bearer y X-Client-Timezone', async () => {
     setup();

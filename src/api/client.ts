@@ -75,6 +75,7 @@ export async function requestJson(path: string, options: RequestOptions = {}): P
 
 export interface ClientBindings {
   getToken: () => string | null;
+  getExpiresAt: () => number | null;
   getTimezone: () => string | null;
   getGeneration: () => number;
   getSessionSignal: () => AbortSignal | null;
@@ -104,6 +105,11 @@ export async function requestProtected(
   const sessionSignal = b.getSessionSignal();
 
   if (!token || b.getGeneration() !== expectedGeneration || signal.aborted || sessionSignal?.aborted) {
+    throw new ApiError('aborted');
+  }
+  const expiresAt = b.getExpiresAt();
+  if (expiresAt === null || expiresAt <= Date.now()) {
+    b.onUnauthorized(expectedGeneration);
     throw new ApiError('aborted');
   }
 

@@ -3,3 +3,8 @@ dist
 .env
 .env.local
 *.log
+.tools/
+coverage/
+.env.*
+!.env.example
+*.tmp

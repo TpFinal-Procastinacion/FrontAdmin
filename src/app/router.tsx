@@ -2,7 +2,8 @@ import { createBrowserRouter, type RouteObject } from 'react-router-dom';
 import { AppLayout } from '../components/layout/AppLayout';
 import { AdminsComingSoonPage } from '../pages/AdminsComingSoonPage';
 import { ForbiddenPage } from '../pages/ForbiddenPage';
-import { HomePage } from '../pages/HomePage';
+import { DashboardPage } from '../pages/DashboardPage';
+import { AnalyticsProvider } from '../analytics/AnalyticsProvider';
 import { LoginPage } from '../pages/LoginPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { RedirectIfAuthenticated } from '../routes/RedirectIfAuthenticated';
@@ -23,9 +24,9 @@ export const routes: RouteObject[] = [
     element: <RequireSession />,
     children: [
       {
-        element: <AppLayout />,
+        element: <AnalyticsProvider><AppLayout /></AnalyticsProvider>,
         children: [
-          { path: '/', element: <HomePage /> },
+          { path: '/', element: <DashboardPage /> },
           { path: '/acceso-denegado', element: <ForbiddenPage /> },
           {
             element: <RequireRole roles={ROUTE_ROLES['/administradores']} />,

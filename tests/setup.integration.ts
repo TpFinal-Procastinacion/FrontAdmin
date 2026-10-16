@@ -2,6 +2,7 @@
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import './setup.base';
 import { server } from './msw/server';
+import { resetAnalyticsCalls } from './msw/analytics-handlers';
 
 const unexpected: string[] = [];
 
@@ -17,6 +18,7 @@ beforeAll(() => {
 
 afterEach(() => {
   server.resetHandlers();
+  resetAnalyticsCalls();
   // Una solicitud sin handler es un error de la prueba: se informa en el caso que la provocó.
   if (unexpected.length > 0) {
     const list = unexpected.splice(0).join(', ');

@@ -2,7 +2,17 @@
 
 **Feature**: `002-analiticas-actividad`. **Fecha de revisión**: 2026-10-13.
 **Área consumidora y responsable de APIAdmin**: C — Notificaciones + Admin.
-**Validación independiente**: D — QA. **Estado**: diseño; no implementado ni validado en ejecución.
+**Validación independiente**: D — QA. **Estado**: implementación parcial iniciada el 2026-10-16;
+evidencia simulada en quickstart.md §8, sin certificación de API real.
+
+**Dependencias revisadas el 2026-10-16 (T004/T042/T060)**: no se recibió evidencia externa
+para P2, P7 ni C-M5; habilitación M3/M5 sigue false y revisión null. Los propietarios y
+criterios de cierre de la última tabla siguen vigentes. Q6 sigue con A–Android, no bloqueante.
+001 entrega snapshot/cliente/guards/layout; su chequeo previo de vencimiento se completa como
+corrección 001:T034 al integrar 002. P1 necesita comprobación desde navegador contra FastApi:
+el informe de 001 del 15/10 describe middleware condicional/configuración pendiente, mientras
+los documentos del 13/10 describían middleware ausente. El backend no está disponible en este
+checkout; esta implementación no certifica ninguno de esos estados como actual.
 
 Este documento fija el consumo de los cinco bloques de la spec, distingue el comportamiento
 observado en el repositorio de las correcciones requeridas y define las condiciones de

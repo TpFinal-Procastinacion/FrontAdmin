@@ -1,0 +1,70 @@
+import { useEffect } from 'react';
+import { useAnalytics } from '../analytics/useAnalytics';
+import { METRIC_IDS, type BlockView, type ActiveDraft } from '../analytics/types';
+import { describeActiveFilter, includesToday, validateActiveDraft } from '../analytics/filters';
+import { useSession } from '../session/useSession';
+import { MetricBlock } from '../components/analytics/MetricBlock';
+import { MetricValue } from '../components/analytics/MetricValue';
+import { ActivePeriodFilter } from '../components/analytics/ActivePeriodFilter';
+import { DataFreshnessNotice } from '../components/analytics/DataFreshnessNotice';
+import { HorizontalBarChart } from '../components/analytics/HorizontalBarChart';
+import { DataTable } from '../components/analytics/DataTable';
+import styles from './DashboardPage.module.css';
+
+function visibleResult(view: BlockView) {
+  if (view.status === 'ready' || view.status === 'stale') return view.result;
+  if (view.status === 'invalidFilter' || view.status === 'pendingFilter') return view.retainedPrevious;
+  return null;
+}
+
+export function DashboardPage() {
+  const { profile } = useSession();
+  const { state, store } = useAnalytics();
+  const view = state.blocks.M1.view;
+  const result = visibleResult(view);
+  const active = state.blocks.M2;
+  const activeResult = visibleResult(active.view);
+  const topAppsResult = visibleResult(state.blocks.M4.view);
+  const activeSelection = activeResult?.selection ?? (active.view.status === 'loading' ? active.view.selection : active.appliedSelection);
+  function changeActive(draft: ActiveDraft) {
+    const validation = validateActiveDraft(draft);
+    if (validation.valid) void store.apply(validation.selection, draft);
+    else store.invalidate('M2', draft, validation);
+  }
+  useEffect(() => { METRIC_IDS.forEach((id) => { void store.ensureLoaded(id); }); }, [store]);
+  return <main className={styles.dashboard}>
+    <p>Panel de analíticas</p>
+    <h1>Hola, {profile?.username}</h1>
+    <h2>Actividad y uso</h2>
+    <DataFreshnessNotice />
+    <button type="button" className="btn" onClick={() => { void store.refreshAll(); }}>Actualizar</button>
+    <div className={styles.grid}>
+      <MetricBlock title="Usuarios registrados" view={view} retry={() => { void store.refresh('M1'); }}>
+        {result?.payload.metricId === 'M1' && <>
+          <MetricValue value={result.payload.totalUsers} />
+          {result.payload.totalUsers === 0 && <p>Todavía no hay usuarios registrados</p>}
+        </>}
+      </MetricBlock>
+      <MetricBlock title="Usuarios activos" help="Usuarios con actividad registrada por la app en el período" view={active.view}
+        retry={() => { void store.refresh('M2'); }} filter={active.draftFilter.metricId === 'M2' && <ActivePeriodFilter draft={active.draftFilter} validation={active.validation} onChange={changeActive} />}>
+        <p>La fecha corresponde al calendario local del teléfono del usuario.</p>
+        {activeSelection?.metricId === 'M2' && <>
+          <p>{describeActiveFilter(activeSelection.filter)}</p>
+          {active.validation.valid && includesToday(activeSelection.filter) && <p>El período en curso puede estar incompleto hasta la próxima sincronización.</p>}
+        </>}
+        {activeResult?.payload.metricId === 'M2' && <MetricValue value={activeResult.payload.activeUsers} />}
+      </MetricBlock>
+      <MetricBlock title="Tiempo de pantalla por rango de edad"
+        help="Promedio de minutos diarios por usuario, dando el mismo peso a cada persona y considerando sus días con datos, sobre todo el historial disponible."
+        view={state.blocks.M3.view} retry={() => { void store.refresh('M3'); }} />
+      <MetricBlock title="Top 5 de apps" help="Promedio de minutos por día de uso de cada app, sobre todo el historial. No incluye los días en que la app no se usó"
+        view={state.blocks.M4.view} retry={() => { void store.refresh('M4'); }}>
+        {topAppsResult?.payload.metricId === 'M4' && topAppsResult.payload.items.length > 0 && <>
+          <HorizontalBarChart items={topAppsResult.payload.items} />
+          <DataTable items={topAppsResult.payload.items} />
+        </>}
+      </MetricBlock>
+      <MetricBlock title="Registros por mes de alta" view={state.blocks.M5.view} retry={() => { void store.refresh('M5'); }} />
+    </div>
+  </main>;
+}

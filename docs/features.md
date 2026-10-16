@@ -22,10 +22,17 @@
 | 004 | `004-analiticas-demografia` | Demografía y dispositivos: edad promedio, género, país con filtro por país y marca de dispositivo (A11, A13, A14, A9) | Edad (A11) y género (A13) disponibles; país (A14) **bloqueado por P10** (claves de caché); marca (A9) **bloqueada por P5/D4** | 001, 002 (componentes), 003 (disponibilidad por métrica) |
 | 005 | `005-…` (carpeta por crear; aún no existe) | Perfil propio: "Mi perfil", editar email y cambiar contraseña | Disponible (§3, §10) | 001 |
 | 006 | `006-gestion-admins` | Gestión de administradores (solo SUPERADMIN): lista, detalle, crear `Admin`, editar y eliminar | Contrato suficiente (§4, §10); incluye restablecer la contraseña de cuentas `Admin` | 001, 005 (cambios compartidos) |
+| 007 | `007-diseno-interfaz` | **Transversal.** Presentación visual y experiencia de uso: estructura, acceso, dashboard, perfil, gestión de administradores y componentes/estados compartidos | Sin contrato propio; no agrega endpoints | 001–006 (se aplica a lo implementado y a lo que se implemente) |
 
-Orden sugerido: 001 → 002 → 003 → 004 → 005 → 006.
+Orden sugerido: 001 → 002 → 003 → 004 → 005 → 006. La 007 no es un paso del orden: se aplica de forma transversal y no sustituye requisitos de 001–006.
 
 ## Detalle por feature
+
+### 007-diseno-interfaz (transversal)
+- **Incluye:** dirección visual sobria (crema, superficies claras, azul oscuro, turquesa/cian con contraste verificado), requisitos de presentación de estructura, login y sesión, dashboard, perfil, gestión de administradores y estados compartidos (carga, cero, sin datos, no disponible, error, desactualizado, operaciones pendientes/exitosas/inciertas), responsive 320 px–escritorio, accesibilidad WCAG 2.2 AA y movimiento discreto.
+- **No incluye:** cambios de requisitos, contratos, permisos, rutas, textos o reglas de sesión de 001–006; modo oscuro; bibliotecas de UI, fuentes remotas o de animación; nuevas pantallas. Los tokens finales y la estrategia técnica quedan para `/speckit.plan`.
+- **Carácter:** define cómo se ve y se comporta lo que otras features especifican; prevalecen siempre la constitución, el contrato y 001–006. Las pantallas de 005 y 006 se rigen por esta spec cuando se implementen.
+- **Spec:** `specs/007-diseno-interfaz/spec.md`. **Plan:** `specs/007-diseno-interfaz/plan.md` (con `research.md`, `data-model.md`, `contracts/`, `quickstart.md`); sin `tasks.md` todavía. Referencia de tokens y contraste: `docs/diseno-interfaz.md`.
 
 ### 001-acceso-panel
 - **Incluye:** pantalla de login (usuario, contraseña, zona horaria IANA); manejo de 401 en el login
@@ -47,6 +54,10 @@ Orden sugerido: 001 → 002 → 003 → 004 → 005 → 006.
 ### 002-analiticas-actividad
 > **Repartición actualizada el 2026-10-13** (antes: `002-dashboard-usuarios` con demografía, y A3/A6
 > en 003). Ahora 002 agrupa actividad y uso; la demografía pasó a 004 y tareas/competencias a 003.
+- **Implementación (2026-10-16):** entrega parcial de M1/M2/M4 en React, dentro de la ruta
+  privada `/`, con filtros de actividad, estados por bloque, Reintentar, Actualizar, última
+  consulta y barras/tabla del top 5. Resultados solo en memoria. M3/M5 siguen no disponibles,
+  sin consultas. Evidencia simulada y validación real/manual pendiente en `quickstart.md` de 002.
 - **Incluye:** A1 usuarios registrados; A2 usuarios activos (día, semana ISO, mes, total) con
   `period_key` generado por selectores; A3 tiempo de pantalla por rango de edad (filtro de edad);
   A6 top 5 apps; A10 registros por período (barras mensuales).
@@ -55,11 +66,13 @@ Orden sugerido: 001 → 002 → 003 → 004 → 005 → 006.
 - **Bloqueos:** A3 requiere P2 (D1: total diario por usuario, promedio por usuario y promedio entre
   usuarios con igual peso, todo el historial en v1). A10 requiere P7 (zona horaria en la caché de
   registros). Hasta entonces ambos bloques aparecen como "No disponible", sin valores. P2 y P7 no
-  están aplicados en APIAdmin.
+  tienen evidencia de cierre verificada para esta entrega de FrontAdmin.
 - **Contrato:** §5 (A1, A2, A3, A6, A10), §6.1–§6.4, §9, §11, §15.
 - **Pendientes externos:** P1 (CORS en FastApi), P2, P7, P9 (OpenAPI), confirmación de negocio
   de los límites temporales de M5 (C-M5) y confirmación con el área Android del evento que genera
   el registro de actividad (Q6).
+- **P1:** se requiere evidencia del servicio FastApi real. El informe de 001 del 15/10 describe
+  middleware condicional/configuración pendiente; no se certifica CORS con MSW ni con la copia Api.
 - **Decisiones:** Q1–Q5 resueltas el 2026-10-13; requisitos pospuestos RP-01 a RP-04 en la spec.
 - **Spec:** `specs/002-analiticas-actividad/spec.md`.
 

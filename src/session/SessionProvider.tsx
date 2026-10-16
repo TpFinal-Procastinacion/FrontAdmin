@@ -50,7 +50,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   // Señal de sesión: una por generación; se aborta al cambiar (logout, expiración, 401, nuevo login).
   const sessionController = useMemo(() => new AbortController(), [state.generation]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => sessionController.abort(), [sessionController]);
+  const attachedControllers = useRef(new Set<AbortController>());
+  useEffect(() => {
+    const attached = attachedControllers.current;
+    attached.add(sessionController);
+    return () => {
+      attached.delete(sessionController);
+      // StrictMode reanexa el mismo efecto antes de esta microtarea. Un fin real
+      // de generación/desmontaje sí aborta; no reutilizamos una señal abortada.
+      queueMicrotask(() => {
+        if (!attached.has(sessionController)) sessionController.abort();
+      });
+    };
+  }, [sessionController]);
 
   /* ---- Acciones ---- */
 
@@ -176,6 +188,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     configureClient({
       getToken: () => stateRef.current.credential?.accessToken ?? null,
+      getExpiresAt: () => stateRef.current.credential?.expiresAt ?? null,
       getTimezone: () => stateRef.current.credential?.timezone ?? null,
       getGeneration: () => stateRef.current.generation,
       getSessionSignal: () => sessionController.signal,

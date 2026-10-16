@@ -1,8 +1,8 @@
 # Quickstart: validar 002-analiticas-actividad
 
 **Fecha**: 2026-10-13. **Área**: C — Notificaciones + Admin.
-**Estado**: procedimiento previsto para implementar y validar el diseño. No se ejecutaron estos
-comandos ni estas pruebas durante la planificación; la SPA React de 001 todavía no está instalada.
+**Estado**: implementación por fases iniciada el 2026-10-16. El procedimiento original de
+planificación se conserva abajo; los resultados efectivos se registran en la sección 8.
 
 ## 1. Requisitos previos
 
@@ -224,3 +224,152 @@ contra FastApi y qué se revisó manualmente. Referenciar la matriz FR/US/SC del
 [contrato de interfaz](contracts/dashboard-ui.md#7-evidencia-y-trazabilidad).
 Si falta 001, P1 o un contrato condicionado, registrar esa dependencia y el caso pendiente.
 La planificación actual no aporta resultados de ejecución ni certifica que el dashboard exista.
+
+## 8. Ejecución por fases — 2026-10-16
+
+- Prerrequisitos Spec Kit: feature 002 resuelto; checklist de calidad 23/23, sin modificar
+  sus marcadores. No hay hooks de extensión. Se recuperó el prefijo T001–T060 de tasks.md
+  desde el commit 89e2ec2, conservando el sufijo vigente y su excepción G-TOOLING.
+- T001: la SPA 001, package-lock, scripts, guards, layout y tokens existen. Este checkout no
+  tenía Node/npm en PATH ni node_modules; Node 24.14.0 portable (checksum oficial verificado)
+  se preparó en .tools, ignorado por Git. Sin nuevas dependencias de runtime/testing.
+- T002: snapshot y firma requestProtected existen. Se detectó que faltaba comprobar expiresAt
+  antes de cada consulta (001:T034); se completó la corrección en el cliente de 001 con prueba
+  de regresión, sin trasladar sesión/token/manejo de 401 a 002.
+- T003: fixtures MSW analíticas explícitamente simuladas, contadores y respuestas con demora/error;
+  integradas al harness existente tests/setup.integration.ts (no existe un setup.ts único).
+- T004: 001 es responsabilidad C–FrontAdmin; P1 es C–APIAdmin con verificación D–QA.
+  El backend no está en este checkout ni hay servicio/fixture QA identificados. P1 sigue sin
+  evidencia real. El informe 001/backend-request-cors.md del 15/10 describe middleware
+  condicional y configuración pendiente, contradiciendo documentos anteriores que decían
+  middleware ausente. No se afirma el estado actual de un backend no inspeccionado.
+- P2: C–APIAdmin/D–QA; M3 cerrada hasta fórmula usuario-día/usuario/población, todo el historial,
+  edades inclusivas, deduplicación y evidencia real de 75 min (no 83,3/71,4/62,5), null/0
+  y exclusión de usuarios sin edad/días. Ninguna evidencia nueva recibida.
+- P7/C-M5: negocio/C–APIAdmin/D–QA; M5 cerrada hasta aislamiento de zonas y acuerdo de límites
+  y buckets. Observación histórica: all incluye hoy y rangos acotados incluyen medianoche;
+  no se toma una decisión de negocio ni se recalculan conteos en FrontAdmin.
+- Q6: A–Android con C/D, abierta y no bloqueante. M2 usa «actividad registrada por la app».
+- Verificación real y manual: pendiente. MSW no certifica CORS, SQL, Redis, responsive ni lector.
+- Fase 2: 45 pruebas focalizadas aprobadas después de observar 4 suites ausentes y el fallo
+  del chequeo de vencimiento. Estado, coordinador, validadores base y formatos implementados.
+  Se corrigió además el ciclo de señal de sesión de 001 bajo StrictMode; el replay de efectos
+  no debe abortar una generación todavía activa. La integración M1 bajo StrictMode pasa.
+- Fase 3: 4 pruebas DOM de M1 aprobadas (5/0/inválido con reintento y StrictMode), junto con
+  adaptador M1. La suite de 001 pasó en la corrida de transición; los únicos fallos de esa
+  corrida fueron 2 casos nuevos de M2, añadidos antes de implementar su adaptador.
+  El fallo aislado respecto de otro bloque se valida al incorporar M2 (T022).
+- Fase 4: 62 pruebas focalizadas aprobadas (adaptadores M1/M2, filtros de calendario,
+  dashboard y coordinador). Incluyen año ISO, semana inexistente, fechas imposibles/futuras,
+  eco de selección, equivalencia de días de una semana y recuperación tras invalidación.
+  T022 quedó verificada con fallo de M1 y éxito independiente de M2.
+- Fase 5: 46 pruebas focalizadas aprobadas (estado, consultas, dashboard, sesión), más
+  verificación posterior del refresco repetido y stale de null/vacío. 12 casos de sesión
+  cubren ambos roles, anonimato, 401 concurrentes, logout/respuesta tardía, 401 viejo tras
+  nuevo login, vencimiento, recarga sin recuperar analíticas, cambio de generación/administrador/
+  zona y 403 sin logout. Los 3 casos iniciales de UI ausente fallaron antes de integrar
+  Actualizar, hora por bloque y aviso de sincronización. Typecheck y lint pasan.
+- Fase 6: M5 muestra su explicación, sin controles ni solicitudes, incluso ante un backend
+  simulado con payload aparentemente válido. Se observó primero el fallo por bloque ausente;
+  después pasaron las 36 pruebas de dashboard/coordinador/estado. T043–T051 siguen pendientes
+  por G-M5. T042 documentada en este registro y contracts/analytics-api.md.
+- Fase 7: 69 pruebas focalizadas aprobadas (52 de adaptadores y 17 DOM). M4 admite 0–5
+  elementos, conserva pares/orden/nombres repetidos, rechaza desalineación/valores inválidos
+  y listas de porcentajes. Barras y tabla usan el mismo resultado; cero no genera longitud
+  positiva. Actualizar consulta M1/M2/M4. Antes de implementar fallaron 3 casos del adaptador
+  ausente y 3 casos del bloque ausente. Typecheck y lint pasan.
+- Fase 8: 18 pruebas del dashboard aprobadas. M3 muestra la definición diaria con igual peso,
+  sin valores/controles/requests, incluso ante una respuesta simulada de 75. El caso falló por
+  ausencia del bloque antes de integrar su explicación. T061–T069 siguen pendientes por G-M3.
+- Fase 9: 17 pruebas focalizadas aprobadas (4 a11y y 13 de sesión/auditoría), con axe,
+  etiquetas/errores asociados, recorrido de foco y acción de teclado, valores anunciados,
+  cinco regiones y tabla equivalente. Se corrigieron dos fallos observados: indicador sin
+  anuncio y pérdida del mensaje vacío al pasar a stale. CSS usa tokens, min-width: 0,
+  una columna inicial y ajuste de nombres/valores completos. No se certifica layout con jsdom.
+- T077, auditoría estática y de runtime simulado: solo M1/M2/M4 emiten consultas; pruebas de
+  respuestas tardías/scope y gates verificadas. src/analytics y la UI no acceden a storage,
+  tokens, SQL ni fetch propio, no tienen polling/retry automático ni fallback simulado.
+  Inspección con rg y ESLint; MSW registra URLs, tests inspeccionan Storage.setItem y consola.
+  Solo se escribe la sesión 001; sin analíticas en sessionStorage/localStorage ni credenciales
+  en consola. No hay referencias a IndexedDB ni persistencia en URL. La UI usa textos propios
+  sin APIAdmin/ETL/Redis/TTL/caché. Esto no sustituye la auditoría de red real de T076.
+
+## 9. Pendientes de cierre de la entrega parcial
+
+| Tarea | Estado / requisito para completarla |
+|---|---|
+| T073 | Parcial: navegador real a 320/768/1280 px, capturas revisadas, nombres largos, cero, foco y teclado verificados con API simulada (sección 11). Falta lector de pantalla y completar revisión de contraste/estados; no se marca completa. |
+| T076 | Pendiente: identificar FastApi/fixture de QA, cerrar P1 con evidencia entre orígenes y recorrer sección 5 con ambos roles. Backend y cuentas de QA no disponibles en este checkout. |
+| T078 | Parcial: cobertura y evidencia registradas aquí; checklist de calidad permanece bajo revisión. La skill .github/skills/speckit-implement/SKILL.md exige «do NOT modify checklist files or markers». No se modificó ni se presentó el checklist como cierre de implementación. |
+| T043–T051 / T061–T069 | Futuras condicionadas: evidencia externa de P7/C-M5 y P2, respectivamente; no se ejecutaron ni habilitaron métricas. |
+
+La entrega parcial de código no implica cierre completo de SC-001/008/012/013 ni autorización
+de despliegue. La confirmación Q6 sigue abierta y no bloqueante. No se cambió backend/ETL.
+
+## 10. Verificación final y cobertura — 2026-10-16
+
+Entorno efectivo: Windows, Node 24.14.0, npm 11.9.0, React 18.3.1, TypeScript 5.6.3,
+Vite 5.4.21 y Vitest 2.1.9. Dependencias instaladas con `npm ci` desde package-lock.json;
+no se añadieron frameworks. El runtime portable local vive en .tools (ignorado por Git).
+Vitest limita los workers a 2 para reducir presión de memoria de jsdom.
+
+| Comando | Resultado observado |
+|---|---|
+| npm run typecheck | Aprobado; aplicación, tests y configuración sin errores. |
+| npm run lint | Aprobado, sin errores ni warnings de ESLint. |
+| npm run build | Aprobado; 93 módulos, JS 245,33 kB (79,56 kB gzip), CSS 5,43 kB. Incluye typecheck. |
+| npm test -- --run | Aprobado; 22 archivos, 232 pruebas (146 unitarias y 86 de integración simulada), 94,63 s. Incluye regresiones de 001. |
+| git diff --check | Sin errores de espacios/conflictos. |
+
+Vitest conserva el aviso informativo existente de React Router sobre cambios futuros de v7;
+no hubo errores de pruebas ni solicitudes MSW sin handler. El build se validó sin conectarse a
+FastApi. No se ejecutaron correcciones de backend, ETL, pruebas SQL/Redis ni despliegues.
+No existen hooks before/after_implement en .specify/extensions.yml (archivo ausente).
+
+| Requisitos / criterios | Evidencia de esta entrega | Límite pendiente |
+|---|---|---|
+| FR-001–005, FR-040/042; SC-009/010 | analytics-session: ambos roles, anonimato, 401, vencimiento/logout, recarga, nuevo login y scopes. Auditoría de storage/consola y fuente. | Auditoría de navegador/API real T076. |
+| FR-006–010/013–020; SC-003/004 | analytics-filters/adapters/queries y dashboard: calendario/ISO/eco, misma semana, inválido/restaurado, A→B→A y 20 respuestas desordenadas. | Contrastar filtros con fixture real T076. |
+| FR-011/012/028–031; SC-001/005/006 | Adaptadores y DOM: 5/0/inválidos, 0–5 apps, repetidas/largas/decimales/cero, unidades/historial. | SC-001 requiere también API real con y sin usuarios. |
+| FR-021–027/032–036; SC-011 | M3/M5 visibles, explicación comprensible y cero consultas/valores/controles operables incluso con payloads simulados. | Fórmula real P2, zonas P7 y acuerdo C-M5; SC-012/013 condicionadas. |
+| FR-037–041; SC-002/005 | Carga independiente, retry local, refresh de tres métricas, deduplicación, red/stale de la misma key, null/vacío aislados y hora original. | Repetición de conexión/frescura con API real T076. |
+| FR-043–049; SC-006/007/008/014 | Barras/tabla con mismas parejas, números es-AR, axe, roles/labels/errores/foco y textos sin jerga. CSS preparado para apilar y envolver desde 320 px. | T073: anchos/scroll/contraste/foco visual y lector reales. SC-008 no se certifica con jsdom. |
+
+Resumen de tareas: **57 completadas, 21 pendientes**. De las pendientes, 18 son futuras
+condicionadas y 3 corresponden a T073/T076/T078. El checklist de calidad inicial sigue 23/23
+como artefacto de requisitos previo; sus casillas no representan validación de implementación.
+
+## 11. Verificación adicional en Chrome real — 2026-10-16
+
+El usuario confirmó que FastApi no está corriendo localmente ni está en este workspace.
+T076/P1 y la evidencia externa de P2/P7/C-M5 siguen pendientes. Se ejecutó el dashboard
+en Chrome headless con una API de pruebas identificada como simulada, sin dependencias nuevas.
+
+Comando reproducible (Node 24): `node scripts/verify-dashboard-browser.mjs`. El script levanta
+Vite y una API simulada temporales, usa un perfil aislado dentro de .tools y cierra sus procesos.
+No modifica la configuración de la API real ni usa credenciales reales.
+
+**Resultado: 16/16 comprobaciones aprobadas, código de salida 0.**
+
+- Sin desborde horizontal de página/contenido a 320, 768 y 1280 px; scrollWidth coincide con
+  clientWidth (305/753/1265, descontando la barra vertical del navegador). Capturas de los tres
+  anchos inspeccionadas visualmente: nombres largos completos, etiquetas repetidas separadas,
+  tabla legible y valores cero sin barra positiva; menú compacto y barra lateral según ancho.
+- Teclado real mediante Chrome: Tab alcanza Menú; Enter abre; Escape cierra y devuelve el foco.
+  Outline de foco presente. Tab alcanza Actualizar, selector y calendario; Enter en Actualizar
+  produce exactamente tres consultas nuevas.
+- Offline del navegador: se conserva valor/hora con aviso y sesión abierta. M3/M5 no consultan.
+  Solicitudes protegidas llevan autenticación y zona de la sesión. Logout borra resultados y
+  almacenamiento de credencial.
+- La primera ejecución detectó que el script no enviaba el evento de Enter completo; se corrigió
+  el harness y se repitió. No se modificó el código del frontend por un falso fallo del script.
+
+Evidencia local (generada, ignorada por Git):
+`.tools/qa-002-1792173331652/report.json` y `dashboard-320.png`, `dashboard-768.png`,
+`dashboard-1280.png` en esa misma carpeta. El script vuelve a producir evidencia en una nueva
+carpeta por ejecución. Se verificó su sintaxis con `node --check`.
+
+**T073 permanece parcial:** este recorrido no equivale a usar un lector de pantalla ni cierra
+todos los estados/contraste. Tampoco certifica CORS de FastApi, SQL, Redis, P2, P7 ni SC-012/013.
+La guía [manual-checks.md](./manual-checks.md) explica qué ejecutar ahora y qué probar cuando
+estén disponibles el backend y datos de QA, incluidos el ejemplo de 75 y los dos husos horarios.
