@@ -1,18 +1,51 @@
 # Quickstart: 004-analiticas-demografia
 
-Guía de verificación para cuando 001, 002 y 003 estén implementados. Hoy `FrontAdmin/` no tiene `package.json` ni código de la SPA: los comandos son los que entreguen 001/002
-(se asume `npm`, Vite y Vitest según sus planes); no se ejecutaron en este paso.
+Guía de verificación. 001/002/003 están implementados en `FrontAdmin/`; esta feature añade el módulo propio
+`src/analytics/demographics/` + `src/components/analytics/demographics/`, sin modificar los archivos de 002/003.
+
+## Estado de implementación (2026-10-23, /speckit.implement)
+
+**Entregado (ejecutado con mocks, verificado con Node.js portátil — ver nota abajo)**:
+- DD1 (edad promedio) y DD2 (género) operativos end-to-end: adapters, store, hook, componentes, sección montada en
+  `DashboardPage.tsx` junto a "Actividad y uso" (002) y "Tareas y competencias" (003), con un único botón "Actualizar"
+  combinado (`refreshAll` en `DashboardPage` llama a los tres stores).
+- DD3 (país) y DD4 (marca) `disabled` por defecto, con los mensajes exactos del contrato; **cero solicitudes** a
+  `/country` ni `/devices` (verificado por el guardia "solicitud inesperada sin handler MSW" en `tests/setup.integration.ts`:
+  no se registró handler para esos endpoints, así que cualquier llamada hubiera hecho fallar la suite).
+- Tests: 7 archivos unit (`demo-availability`, `demo-adapters-common`, `demo-adapter-age`, `demo-labels-gender`,
+  `demo-percent`, `demo-adapter-distribution`, `demo-formatters`) + 2 archivos integration (`demo-age-block`,
+  `demo-gender-block`) con MSW (`tests/msw/demographics-handlers.ts`). `analytics-a11y.test.tsx` se actualizó para
+  contemplar las nuevas regiones (17 en total: 5 de 002 + 7 de 003 + 5 de 004) y sigue sin violaciones de axe.
+- `npm run typecheck`, `npm run lint` y `npm test` (311 tests, 39 archivos) pasan limpios tras la integración.
+
+**Simplificaciones conocidas respecto a tasks.md** (documentadas para no confundir "tarea escrita" con "implementación
+verificada", como exige la regla del propio tasks.md):
+1. No se crearon archivos separados `adapters.ts`/`filters.ts`/`query-keys.ts`/`reducer.ts` ampliando los de 002 (SD-2,
+   SD-3, SD-5, SD-6, SD-7, SD-8): se optó por un módulo autocontenido (`src/analytics/demographics/*`), igual que se
+   hizo con 003, para no tocar código compartido. Las reglas de validación/formato equivalentes sí existen, solo que en
+   archivos propios (`adapters/common.ts`, `percent.ts`, `formatters.ts`).
+2. DD3/DD4 no tienen `CountrySelect`, `labelFor`/`sortCountries` de país, ni adapters de país/marca: siguen el camino
+   "entrega parcial" de T042–T044/T062–T065 (bloqueadas, sin consulta), tal como indica tasks.md. Las tareas
+   CONDICIONADAS (T045–T055, T066–T072) no se ejecutaron porque P10 y P5 siguen abiertos.
+3. No se crearon `tests/integration-real/*.real.test.ts` (T031, T041, T065): no hay entorno con APIAdmin real
+   disponible en este sandbox. Si se dispone de uno, agregar esas pruebas y registrar el resultado en §B.
+4. No se escribió un test de integridad estática dedicado (T077) ni se tocó `contracts/shared-changes.md` (T078):
+   no hay cambios compartidos que marcar como aplicados, dado el punto 1.
+
+**Nota de entorno**: este sandbox no tenía Node.js/npm instalados ni acceso a sudo/apt/snap/docker. Se resolvió
+descargando un Node.js v20.18.1 portátil desde nodejs.org a `~/.local/node` (sin sudo). Para reproducir:
+`export PATH="$HOME/.local/node/bin:$PATH"` antes de cualquier comando `npm`/`node` en una terminal nueva.
 
 ## Prerrequisitos
 
-| Prerrequisito | Para qué | Estado (2026-10-14) |
+| Prerrequisito | Para qué | Estado (2026-10-23) |
 |---|---|---|
-| 001 implementado (sesión, `requestProtected`, rutas) y G-TEST resuelto | todo | pendiente |
-| 002 implementado con los cambios compartidos SD-1 a SD-8 | dashboard, coordinador, tabla y barras | pendiente |
-| 003 (disponibilidad por métrica, recursos, registro de secciones) | gates y composición | pendiente |
-| APIAdmin (FastApi) con PostgreSQL y Redis y el conjunto de referencia cargado | pruebas reales | por preparar |
-| `CORS_ALLOW_ORIGINS=http://localhost:5173` en FastApi (P1) | navegador real | no configurado |
-| Un administrador activo `Admin` y otro `SUPERADMIN` | roles | por crear con la herramienta de APIAdmin |
+| 001 implementado (sesión, `requestProtected`, rutas) y G-TEST resuelto | todo | hecho |
+| 002 implementado con los cambios compartidos SD-1 a SD-8 | dashboard, coordinador, tabla y barras | hecho (no se amplió; módulo propio, ver nota arriba) |
+| 003 (disponibilidad por métrica, recursos, registro de secciones) | gates y composición | hecho |
+| APIAdmin (FastApi) con PostgreSQL y Redis y el conjunto de referencia cargado | pruebas reales | no disponible en este sandbox |
+| `CORS_ALLOW_ORIGINS=http://localhost:5173` en FastApi (P1) | navegador real | configurado como `*` no bloqueante (ver APIAdmin/FastApi) |
+| Un administrador activo `Admin` y otro `SUPERADMIN` | roles | no disponible en este sandbox |
 
 **Conjunto de referencia (simulado o cargado en la base de prueba)**: 10 usuarios sincronizados; edades 18, 20, 22, 26, 28, 30 (cuatro sin edad) → promedio 24,0; género Hombre 4,
 Mujer 3, No binario 1, sin dato 2; país Argentina 5, Chile 2, sin dato 3.

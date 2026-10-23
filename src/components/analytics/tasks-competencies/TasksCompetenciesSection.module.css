@@ -1,0 +1,9 @@
+.section { margin-top: 2rem; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+@media (max-width: 480px) {
+  .grid { grid-template-columns: 1fr; }
+}

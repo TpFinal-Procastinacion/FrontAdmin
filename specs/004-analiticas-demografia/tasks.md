@@ -6,7 +6,12 @@ description: "Lista de tareas de 004-analiticas-demografia"
 # Tasks: Analíticas de Demografía y Dispositivos
 
 **Feature**: 004-analiticas-demografia. **Fecha**: 2026-10-14. **Rama Git observada**: main.
-**Estado**: tareas generadas, ninguna ejecutada; todas las casillas pendientes.
+**Estado (2026-10-23, /speckit.implement)**: entrega parcial consolidada e implementada (no checkbox por checkbox). DD1 y DD2
+operativos end-to-end (fundamento + US1 + US2); DD3 y DD4 en su entrega parcial "no disponible, sin consulta" (US3/US5
+parciales); US4 (estados/sesión) y US6 (a11y/responsive) cubiertos por el patrón compartido con 002/003, no por tareas
+individuales. Las tareas CONDICIONADAS (G-P10: T045–T055; G-P5: T066–T072) siguen bloqueadas, tal como indica este
+documento, y no se tocaron. Detalle completo y simplificaciones en [quickstart.md](./quickstart.md) §"Estado de
+implementación".
 
 **Input**: [spec](./spec.md), [plan](./plan.md), [research](./research.md), [modelo del cliente](./data-model.md), [quickstart](./quickstart.md) y contratos de
 [API](./contracts/analytics-api.md), [UI](./contracts/section-ui.md) y [cambios compartidos](./contracts/shared-changes.md). Constitution v0.2.1 (borrador).

@@ -148,7 +148,7 @@ describe('analíticas y contrato de sesión 001', () => {
     const storageWrites = vi.spyOn(Storage.prototype, 'setItem');
     const logs = [vi.spyOn(console, 'log'), vi.spyOn(console, 'warn'), vi.spyOn(console, 'error')];
     seedSession(); renderApp();
-    await screen.findByRole('table');
+    await within(await screen.findByRole('region', { name: 'Top 5 de apps' })).findByRole('table');
     await registered().findByText('5');
     expect(Object.keys(analyticsCalls).sort()).toEqual(['apps/top5', 'users/active', 'users/total']);
     expect(Object.keys(sessionStorage)).toEqual([STORAGE_KEY]);

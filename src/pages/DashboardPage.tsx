@@ -9,6 +9,10 @@ import { ActivePeriodFilter } from '../components/analytics/ActivePeriodFilter';
 import { DataFreshnessNotice } from '../components/analytics/DataFreshnessNotice';
 import { HorizontalBarChart } from '../components/analytics/HorizontalBarChart';
 import { DataTable } from '../components/analytics/DataTable';
+import { useTasksCompetencies } from '../analytics/tasks-competencies/useTasksCompetencies';
+import { TasksCompetenciesSection } from '../components/analytics/tasks-competencies/TasksCompetenciesSection';
+import { useDemographics } from '../analytics/demographics/useDemographics';
+import { DemographicsSection } from '../components/analytics/demographics/DemographicsSection';
 import styles from './DashboardPage.module.css';
 
 function visibleResult(view: BlockView) {
@@ -20,6 +24,8 @@ function visibleResult(view: BlockView) {
 export function DashboardPage() {
   const { profile } = useSession();
   const { state, store } = useAnalytics();
+  const tc = useTasksCompetencies();
+  const demo = useDemographics();
   const view = state.blocks.M1.view;
   const result = visibleResult(view);
   const active = state.blocks.M2;
@@ -31,13 +37,22 @@ export function DashboardPage() {
     if (validation.valid) void store.apply(validation.selection, draft);
     else store.invalidate('M2', draft, validation);
   }
-  useEffect(() => { METRIC_IDS.forEach((id) => { void store.ensureLoaded(id); }); }, [store]);
+  useEffect(() => {
+    METRIC_IDS.forEach((id) => { void store.ensureLoaded(id); });
+    (['TC1', 'TC2', 'TC3', 'TC4', 'TC5', 'TC6'] as const).forEach((id) => { void tc.store.ensureLoaded(id); });
+    (['DD1', 'DD2', 'DD3', 'DD4'] as const).forEach((id) => { void demo.store.ensureLoaded(id); });
+  }, [store, tc.store, demo.store]);
+  function refreshAll() {
+    void store.refreshAll();
+    void tc.store.refreshAll();
+    void demo.store.refreshAll();
+  }
   return <main className={styles.dashboard}>
     <p>Panel de analíticas</p>
     <h1>Hola, {profile?.username}</h1>
     <h2>Actividad y uso</h2>
     <DataFreshnessNotice />
-    <button type="button" className="btn" onClick={() => { void store.refreshAll(); }}>Actualizar</button>
+    <button type="button" className="btn" onClick={refreshAll}>Actualizar</button>
     <div className={styles.grid}>
       <MetricBlock title="Usuarios registrados" view={view} retry={() => { void store.refresh('M1'); }}>
         {result?.payload.metricId === 'M1' && <>
@@ -66,5 +81,7 @@ export function DashboardPage() {
       </MetricBlock>
       <MetricBlock title="Registros por mes de alta" view={state.blocks.M5.view} retry={() => { void store.refresh('M5'); }} />
     </div>
+    <TasksCompetenciesSection state={tc.state} store={tc.store} />
+    <DemographicsSection state={demo.state} store={demo.store} />
   </main>;
 }

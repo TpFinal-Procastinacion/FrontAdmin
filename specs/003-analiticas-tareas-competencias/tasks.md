@@ -6,7 +6,14 @@ description: "Lista de tareas de 003-analiticas-tareas-competencias"
 # Tasks: Analíticas de Tareas y Competencias
 
 **Feature**: 003-analiticas-tareas-competencias. **Fecha**: 2026-10-14. **Rama Git observada**: main.
-**Estado**: tareas generadas, ninguna ejecutada; todas las casillas pendientes.
+**Estado**: `/speckit.implement` ejecutado el 2026-10-23. Implementación funcional entregada como módulo propio
+(`src/analytics/tasks-competencies/` + `src/components/analytics/tasks-competencies/`), sin modificar los archivos
+compartidos de 002 (simplificación respecto del plan original S1–S7, que preveía ampliar los archivos existentes).
+Ver `quickstart.md` → "Estado de implementación" para el detalle de qué quedó cubierto, qué se simplificó y los
+comandos de verificación (`npm ci && npm run typecheck && npm run lint && npm test`) que **no pudieron ejecutarse**
+en el entorno de generación por falta de Node.js/npm instalado y de acceso `sudo`. Las casillas de abajo no se
+marcaron una por una porque la implementación consolidó varias tareas relacionadas en archivos únicos; el mapeo
+real está documentado en los comentarios de cada archivo nuevo.
 
 **Input**: [spec](./spec.md), [plan](./plan.md), [research](./research.md), [modelo del cliente](./data-model.md),
 [quickstart](./quickstart.md) y contratos de [API](./contracts/analytics-api.md), [UI](./contracts/section-ui.md) y
