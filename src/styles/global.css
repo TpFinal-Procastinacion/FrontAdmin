@@ -80,3 +80,10 @@ button:disabled, button[aria-disabled='true'], input:disabled, select:disabled {
 }
 .data-freshness { color: var(--color-text-muted); font-size: var(--text-sm); max-width: var(--measure); }
 .btn { min-height: var(--target-min); }
+
+/* Analíticas: lectura rápida y detalle bajo demanda. */
+.analytics-details { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--color-border); font-size: .875rem; min-width: 0; }
+.analytics-details > summary { color: var(--color-accent); font-weight: 600; cursor: pointer; min-height: 2.75rem; align-content: center; }
+.analytics-details > summary:hover { color: var(--color-accent-hover); }
+.analytics-note { color: var(--color-text-muted); font-size: .8125rem; }
+.analytics-pending { margin-top: 2rem; }

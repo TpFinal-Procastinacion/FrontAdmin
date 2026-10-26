@@ -1,2 +1,6 @@
-.dashboard { min-width: 0; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-3); margin-top: var(--space-3); min-width: 0; }
+.dashboard { min-width: 0; padding-bottom: 2rem; }
+.sectionHeading { margin-top: 2rem; margin-bottom: 1.25rem; }
+.sectionHeading h2 { margin: 0 0 .35rem; }
+.sectionHeading p { margin: 0; color: var(--color-text-muted); font-size: .875rem; }
+.grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 1.25rem; min-width: 0; }
+@media (max-width: 767px) { .grid { grid-template-columns: 1fr; } }

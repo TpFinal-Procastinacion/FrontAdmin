@@ -16,10 +16,10 @@ async function open() {
 }
 
 describe('DD3 país habilitado', () => {
-  it('tabla y barras equivalentes; selector exacto sin No informado; Chile mantiene 20% y volver a todos no filtra', async () => {
+  it('torta y ranking con porcentajes globales; selector exacto sin No informado; Chile mantiene 20% y volver a todos no filtra', async () => {
     const country = await open();
     expect(within(country.getByRole('table')).getAllByRole('cell').map((cell) => cell.textContent)).toEqual(['5', '50 %', '2', '20 %', '3', '30 %']);
-    expect(country.getByText('2 usuarios — 20 %')).toBeInTheDocument();
+    expect(within(country.getByRole('list', { name: 'Top 5 de países' })).getByText('20 %')).toBeInTheDocument();
     const selector = country.getByRole('combobox', { name: 'País' });
     expect(within(selector).getAllByRole('option').map((option) => option.textContent)).toEqual(['Todos los países', 'Argentina', 'Chile']);
     await userEvent.selectOptions(selector, 'Chile');

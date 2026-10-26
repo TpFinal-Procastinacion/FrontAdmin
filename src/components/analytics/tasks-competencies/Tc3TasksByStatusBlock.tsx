@@ -28,7 +28,7 @@ export function Tc3TasksByStatusBlock({ view, filter, onChangeFilter, retry }: {
     </p>}
     {view.kind === 'ready' && view.result.metric === 'TC3' && <>
       <Tc3Bars rows={view.result.rows} />
-      <Tc3Table rows={view.result.rows} filter={view.result.filter} />
+      <details className="analytics-details"><summary>Ver datos de tareas por estado</summary><Tc3Table rows={view.result.rows} filter={view.result.filter} /></details>
     </>}
   </TcBlock>;
 }

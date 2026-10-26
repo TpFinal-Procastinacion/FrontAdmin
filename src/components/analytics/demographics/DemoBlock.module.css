@@ -1,9 +1,4 @@
-.block {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  padding: var(--space-3);
-  min-width: 0;
-}
-.block h3 { margin-top: 0; }
+.block { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: .875rem; padding: 1.5rem; min-width: 0; }
+.block h3 { margin-top: 0; font-size: 1.0625rem; letter-spacing: -.02em; }
 .block[aria-busy='true'] { min-height: 14rem; }
+@media (max-width: 520px) { .block { padding: 1.125rem; } }

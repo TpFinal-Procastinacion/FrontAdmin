@@ -1,17 +1,17 @@
 /* Referencia y contraste: docs/diseno-interfaz.md. */
 :root {
-  --color-bg: #fbf6e9;
+  --color-bg: #f5f5f1;
   --color-surface: #ffffff;
-  --color-surface-sunken: #f3ecd8;
+  --color-surface-sunken: #edf0ed;
   --color-text: #12284c;
   --color-text-muted: #475775;
   --color-primary: #12284c;
   --color-primary-contrast: #ffffff;
-  --color-accent: #0b6b80;
+  --color-accent: #176b73;
   --color-accent-hover: #085667;
   --color-accent-soft: #d8f1f5;
   --color-accent-soft-text: #0a5568;
-  --color-border: #d9d3bf;
+  --color-border: #dfe4df;
   --color-border-control: #6b7a94;
   --color-error: #a61b1b;
   --color-error-hover: #8c1515;

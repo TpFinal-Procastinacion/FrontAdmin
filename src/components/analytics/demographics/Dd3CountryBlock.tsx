@@ -5,7 +5,7 @@ import { labelForCountry } from '../../../analytics/demographics/labels';
 import { formatCount, formatUsers } from '../../../analytics/demographics/formatters';
 import { demoPercentRules, formatPercentWithCount } from '../../../analytics/demographics/percent';
 import { DataTable } from '../DataTable';
-import { HorizontalBarChart } from '../HorizontalBarChart';
+import { DistributionPie } from './DistributionPie';
 import { DemoBlock } from './DemoBlock';
 import { DemoBlockState } from './BlockState';
 import { CountrySelect } from './CountrySelect';
@@ -25,18 +25,19 @@ export function Dd3CountryBlock({ view, retry, country = null, countryView = nul
   const options = countryOptions(global?.rows ?? [], country);
   return <DemoBlock title={demoCopy.countryTitle} view={view} retry={retry}>
     {view.kind !== 'unavailable' && <>
+      {global && global.rows.length > 0 && <DistributionPie rows={global.rows} title="Top 5 de países" ranking />}
       <CountrySelect country={country} options={options} onChange={(value) => onCountryChange?.(value)} />
-      <p>{demoCopy.countryDenominator}</p>
+      <p className="analytics-note">{demoCopy.countryDenominator}</p>
       {country !== null && <div aria-label={`Consulta de ${country}`} aria-busy={countryView?.kind === 'loading' || undefined}>
         <DemoBlockState view={countryView ?? { kind: 'loading' }} retry={retryCountry} />
         {selected && !selected.found && <p role="status">{noUsersInCountry(selected.country)}</p>}
         {selected?.found && <p><strong>{selected.country}: {formatUsers(selected.count)}</strong> — {formatPercentWithCount(selected.count, selected.percentage, demoPercentRules.country.rule)} del total de usuarios de la app</p>}
       </div>}
       {rows.length > 0 && <>
-        <HorizontalBarChart rows={chartRows} />
+        <details className="analytics-details"><summary>{country === null ? 'Ver todos los países' : 'Ver datos del país seleccionado'}</summary>
         <DataTable rows={chartRows.map((row) => ({ ...row, valueText: formatCount(row.value) }))}
           caption={country === null ? demoCopy.countryCaption : `${country} — ${demoCopy.countryCaption}`}
-          labelHeader={demoCopy.countryLabel} valueHeader={demoCopy.countColumn} secondaryHeader={demoCopy.percentColumn} />
+          labelHeader={demoCopy.countryLabel} valueHeader={demoCopy.countColumn} secondaryHeader={demoCopy.percentColumn} /></details>
       </>}
       {global?.rows.some(({ raw }) => raw === 'sin dato') && <p>{demoCopy.missingCountryNote}</p>}
     </>}

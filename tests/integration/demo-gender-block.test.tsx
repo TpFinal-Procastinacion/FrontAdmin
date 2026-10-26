@@ -33,7 +33,9 @@ describe('DD2 — distribución por género (US2)', () => {
     open();
     const gender = within(await screen.findByRole('region', { name: 'Género' }));
     await gender.findByRole('table');
-    expect(gender.getByText('1 usuario — Menos de 0,01 %')).toBeInTheDocument();
+    const legend = within(gender.getByRole('list', { name: 'Distribución de género' }));
+    expect(legend.getByText('1 usuario')).toBeInTheDocument();
+    expect(legend.getByText('Menos de 0,01 %')).toBeInTheDocument();
     expect(within(gender.getByRole('table')).getByText('Menos de 0,01 %')).toBeInTheDocument();
   });
   it('conjunto de referencia: Hombre 4 (40%), Mujer 3 (30%), No binario 1 (10%), sin dato 2 (20%)', async () => {

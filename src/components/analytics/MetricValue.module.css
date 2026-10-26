@@ -1,2 +1,2 @@
 .value { margin-block: var(--space-3); font-variant-numeric: tabular-nums; }
-.value strong { font-size: var(--text-metric); line-height: var(--leading-heading); }
+.value strong { font-size: clamp(2.75rem, 5vw, 4rem); letter-spacing: -.055em; line-height: var(--leading-heading); }

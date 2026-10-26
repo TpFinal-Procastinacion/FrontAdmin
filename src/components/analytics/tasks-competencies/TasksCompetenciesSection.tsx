@@ -13,8 +13,8 @@ import styles from './TasksCompetenciesSection.module.css';
  * uso" de 002 dentro del mismo dashboard, compartiendo un único botón
  * "Actualizar" (lo controla `DashboardPage`, que también crea el store vía
  * `useTasksCompetencies` y dispara la carga inicial de los seis bloques).
- * Hoy solo TC3 está habilitado; el resto se muestra "No disponible por
- * ahora" sin emitir ninguna solicitud.
+ * Los promedios y estados quedan visibles; las competencias pendientes
+ * se agrupan en un detalle sin emitir solicitudes no habilitadas.
  */
 export function TasksCompetenciesSection({ state, store }: { state: TcDashboardState; store: TcStore }) {
   return <section aria-labelledby="tareas-competencias-title" className={styles.section}>
@@ -32,9 +32,12 @@ export function TasksCompetenciesSection({ state, store }: { state: TcDashboardS
         onChangeFilter={(filter) => { void store.setFilterTc3(filter); }}
         retry={() => { void store.retry('TC3'); }}
       />
+    </div>
+    <details className="analytics-details"><summary>Indicadores de competencias pendientes</summary>
+    <div className={`${styles.grid} ${styles.pending}`}>
       <Tc4CompetenciesBlock view={state.blocks.TC4.view} retry={() => { void store.retry('TC4'); }} />
       <Tc5ParticipationBlock view={state.blocks.TC5.view} retry={() => { void store.retry('TC5'); }} />
       <Tc6CompletedChallengesBlock view={state.blocks.TC6.view} retry={() => { void store.retry('TC6'); }} />
-    </div>
+    </div></details>
   </section>;
 }

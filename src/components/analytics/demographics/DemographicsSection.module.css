@@ -1,9 +1,4 @@
-.section { margin-top: var(--space-5); min-width: 0; overflow-wrap: anywhere; }
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-  gap: var(--space-3);
-}
-@media (max-width: 480px) {
-  .grid { grid-template-columns: 1fr; }
-}
+.section { margin-top: 2.5rem; min-width: 0; overflow-wrap: anywhere; }
+.section > p { color: var(--color-text-muted); font-size: .875rem; margin-bottom: 1.25rem; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+@media (max-width: 767px) { .grid { grid-template-columns: 1fr; } }
