@@ -25,7 +25,7 @@ describe('sortGender', () => {
       { raw: 'No binario', sourceIndex: 4 },
     ];
     const sorted = sortGender(rows);
-    expect(sorted.map((r) => r.raw)).toEqual(['Mujer', 'Hombre', 'No binario', 'Otra', 'sin dato']);
+    expect(sorted.map((r) => r.raw)).toEqual(['Hombre', 'Mujer', 'No binario', 'Otra', 'sin dato']);
   });
   it('categoría que no llega no agrega fila en cero', () => {
     const rows = [{ raw: 'Hombre', sourceIndex: 0 }];

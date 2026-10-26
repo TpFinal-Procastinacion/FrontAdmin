@@ -11,13 +11,13 @@ export interface Destination {
 
 export const DESTINATIONS: readonly Destination[] = [
   { id: 'inicio', label: 'Inicio', path: '/', roles: ['SUPERADMIN', 'Admin'], available: true },
-  { id: 'perfil', label: 'Mi perfil', path: '/perfil', roles: ['SUPERADMIN', 'Admin'], available: false },
+  { id: 'perfil', label: 'Mi perfil', path: '/perfil', roles: ['SUPERADMIN', 'Admin'], available: true },
   {
     id: 'administradores',
-    label: 'Gestión de administradores',
+    label: 'Administradores',
     path: '/administradores',
     roles: ['SUPERADMIN'],
-    available: false,
+    available: true,
   },
 ];
 

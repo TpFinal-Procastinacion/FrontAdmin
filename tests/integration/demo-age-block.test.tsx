@@ -12,6 +12,24 @@ function section() {
 function open() { seedSession(); return renderApp(); }
 
 describe('DD1 — edad promedio (US1, MVP)', () => {
+  it.each([{ avg_age: -3 }, { avg_age: 150 }, { avg_age: true }, { avg_age: {} }, { avg_age: [] }, {}])('distingue respuesta inválida %j de null y de cero', async (body) => {
+    server.use(http.get(`${ANALYTICS}/age/average`, () => HttpResponse.json(body)));
+    open();
+    const age = within(await screen.findByRole('region', { name: 'Edad promedio' }));
+    await age.findByText('No se pudo interpretar la respuesta');
+    expect(age.queryByText('0,0 años')).not.toBeInTheDocument();
+    expect(age.queryByText('Sin datos para calcular la edad promedio')).not.toBeInTheDocument();
+    expect(age.queryByText(/^Última consulta:/)).not.toBeInTheDocument();
+  });
+  it('cero es un valor legítimo con su hora, sin filtro ni histograma', async () => {
+    server.use(http.get(`${ANALYTICS}/age/average`, () => HttpResponse.json({ avg_age: 0 })));
+    open();
+    const age = within(await screen.findByRole('region', { name: 'Edad promedio' }));
+    await age.findByText('0,0 años');
+    expect(age.getByText(/^Última consulta:/)).toBeInTheDocument();
+    expect(age.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(age.queryByRole('table')).not.toBeInTheDocument();
+  });
   it('muestra "24,0 años" y la leyenda de usuarios con edad informada', async () => {
     open();
     await screen.findByRole('region', { name: 'Demografía y dispositivos' });
@@ -45,14 +63,13 @@ describe('DD1 — edad promedio (US1, MVP)', () => {
   });
 });
 
-describe('DD3, DD4 — no disponibles (US3/US5 parcial)', () => {
+describe('DD4 — no disponible (US5 parcial)', () => {
   it('no emiten ninguna solicitud y muestran el mensaje esperado', async () => {
     open();
     await screen.findByRole('region', { name: 'Demografía y dispositivos' });
-    expect(section().getByText('No disponible por ahora: la distribución por país está en revisión')).toBeInTheDocument();
     expect(section().getByText('No disponible por ahora: la marca de los dispositivos todavía no se incluye en las estadísticas')).toBeInTheDocument();
     await waitFor(() => expect(demoCalls['age/average']).toBeTruthy());
-    expect(demoCalls['country']).toBeUndefined();
+    await waitFor(() => expect(demoCalls['country']).toBeTruthy());
     expect(demoCalls['devices']).toBeUndefined();
   });
 });

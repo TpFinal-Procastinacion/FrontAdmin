@@ -1,45 +1,47 @@
-# Cambios compartidos requeridos
+# Cambios compartidos: implementación de 004
 
-**Feature**: `004-analiticas-demografia`. Ninguno se aplica en este paso: se registran para el módulo propietario. 001, 002 y 003 están solo diseñados (no hay código de la SPA),
-así que son cambios de diseño a incorporar en su módulo o a resolver al implementarlo. 004 no edita sus documentos.
+**Revisión: 2026-10-25.** SD-1 a SD-8 tienen las capacidades del alcance disponible implementadas y verificadas.
+La entrega previa ya usaba un módulo propio de 004, igual que 003; se conserva esa arquitectura y se documentan
+las equivalencias en vez de declarar cambios que no se hicieron en los archivos de 002/003. SD-4 sí modifica los
+componentes compartidos. El alcance de país/marca condicionado a contratos continúa pendiente.
 
-## Capacidades reutilizadas sin cambios
+## Capacidades reutilizadas y auditadas (T001–T004)
 
-| Capacidad (diseñada) | Origen | Uso en 004 |
+- Sesión de 001: `generation`, `adminId`, `timezone`, `rol`, `sessionAbortSignal`, limpieza/401 y rutas protegidas.
+- `requestProtected` único, `Promise<unknown>`, `query: Record<string, string | number>`. `client.test.ts` verifica
+  codificación sin alterar espacios, tildes, São Tomé, apóstrofos, `&`, `=` y `%`.
+- Dashboard de 002/003: tres secciones y un “Actualizar”; filtros y pruebas previos conservados.
+- `QueryTimestamp` y `DataFreshnessNotice` compartidos; tokens y foco globales de 001.
+- Sin nuevas dependencias ni cambios de backend, ETL, autenticación o almacenamiento.
+
+## Aplicación y equivalencias (T005–T023)
+
+| Id | Estado / ruta final | Evidencia y límite |
 |---|---|---|
-| `AuthenticatedSessionSnapshot` (`generation`, `adminId`, `timezone`, `rol`, `sessionAbortSignal`) | 001 data-model §6 | scope de memoria y cancelación |
-| `requestProtected(path, { query, signal, expectedGeneration })`, `query: Record<string, string \| number>` | 001 | todas las consultas; `country` viaja como `query` |
-| `ApiError.kind` (`network`, `unauthorized`, `forbidden`, `notFound`, `validation`, `server`, `invalidResponse`, `aborted`) | 001 data-model §4 | mapeo a estados de bloque |
-| Rutas protegidas y roles; layout y navegación | 001 | sin cambios |
-| `AnalyticsProvider`, reducer, `ensureLoaded`, `inFlight`, `QueryTimestamp`, `DataFreshnessNotice`, `MetricBlock`, `MetricValue`, `BlockState` | 002 | contenedor, estados y frescura |
-| Recursos con suscriptores, registro de secciones, "Actualizar" multi-sección, `availability` con `reviewRef` | 003 S2–S4 | disponibilidad y composición |
+| SD-1 | Equivalente local aplicado: `src/analytics/demographics/types.ts` | DD1–DD4, resultados, disponibilidad, slots, filtro, estados; no generaliza tipos de 002 |
+| SD-2 | Equivalente local aplicado: `demographics/availability.ts`, `resources.ts`, `store.ts` | P5/P10 y sus motivos; DD3 gobierna dos identidades, sin endpoints/adapters registrados; `reviewRef` obligatorio |
+| SD-3 | Equivalente local aplicado: `demographics/adapters/common.ts` | Conteo seguro, porcentaje finito y promedio con rango/string por campo; pruebas unitarias |
+| SD-4 | Aplicado a `src/components/analytics/HorizontalBarChart.tsx`, `DataTable.tsx` | Filas genéricas con cantidad y texto secundario, caption/encabezados, posición como clave; 002 conserva la interfaz `items` |
+| SD-5 | Infraestructura aplicada: `demographics/filters.ts`, `types.ts`, `store.ts` | Selección exacta en memoria, opciones de filas ya ordenadas y selección ausente preservada; UI/orden de país pendientes de G-P10 |
+| SD-6 | Infraestructura aplicada: `demographics/resources.ts`, `store.ts` | Key codificada, slots activeKey/requestId, aborto, promesa compartida, descarte antes de guardar; 20 cambios simulados y finally viejo |
+| SD-7 | Equivalente local aplicado: `demographics/percent.ts`, `formatters.ts` | Tres reglas, revisión por endpoint, es-AR, un decimal de edad, singular con 1; país sigue unconfirmed |
+| SD-8 | Equivalente local aplicado: `demographics/store.ts`, `useDemographics.ts` | Abort de sesión borra éxitos, slots y país; cambio de scope destruye store; sin persistencia |
 
-No se requiere ningún cambio en 001 (verificar en quickstart B que el cliente codifica `country` sin alterarlo).
+Las equivalencias locales no afirman que `AnalyticsProvider`, `reducer.ts` o `queries.ts` de 002 hayan sido
+ampliados. `store.ts` concentra la coordinación de 004 y `DashboardPage.tsx` ya compone su actualización con 002/003.
+La disponibilidad productiva sigue cerrada para DD3/DD4; inyección de recursos sintéticos es solo evidencia de pruebas.
 
-## Cambios mínimos (propietario → cambio)
+## Dependencias externas (lectura de código; ninguna cerrada por mocks)
 
-| Id | Propietario | Qué cambia | Por qué lo necesita 004 |
+| Id | Responsable | Estado 2026-10-25 | Evidencia pendiente |
 |---|---|---|---|
-| SD-1 | 002 / 003 | Generalizar `MetricId`/`TcMetricId` a un `BlockId` que admita `DD1`–`DD4` y sus resultados y estados | bloques nuevos sin cast |
-| SD-2 | 003 (S3) | `GateId` admite `P5` y `P10`; `pendingKind` admite `origin-data` y `backend-cache`; el registro admite una entrada que gobierne **dos recursos** (DD3) | disponibilidad de DD3 y DD4 |
-| SD-3 | 003 (S5) / 002 | `readAverage` admite rango `[min, max]` con `allowNumericString`; `readCount` y `readPercentage` (finito en [0, 100]) | adaptación de edad y distribuciones |
-| SD-4 | 002 | `HorizontalBarChart` y `DataTable` admiten texto secundario por fila (porcentaje) y clave de fila por posición (etiquetas repetidas) | barras con cantidad y %; filas repetidas |
-| SD-5 | 002 / 003 (S6) | Filtro de selección **abierta** cuyo conjunto de opciones se deriva de una respuesta (no enumeración cerrada); sin borrador; la selección vigente se conserva aunque no figure | selector de país |
-| SD-6 | 003 (S2) | Slots por filtro: la clave canónica incorpora `encodeURIComponent` del valor libre; cambiar de selección aborta la solicitud del slot y descarta respuestas de otra key sin alimentar la memoria | país seleccionado |
-| SD-7 | 002 | `formatPercent` (hasta 2 decimales, `es-AR`) y `formatPercentWithCount(count, pct, rule)` con las reglas `twoDecimals`/`roundingCause`/`unconfirmed` | porcentajes redondeados a cero |
-| SD-8 | 002 | La limpieza de sesión incluye `filters.country` | spec FR-018, SC-008 |
+| P5 | App/Firebase, ETL, APIAdmin | Sin contrato de marca; ETL sigue model/platform | Campo y conteo por usuario, regla multidispositivo, contrato y prueba real |
+| P10 | APIAdmin / QA | `analytics_service.py` sigue usando país en minúsculas y clave global | Corrección aplicada, revisión y matriz de colisión real |
+| P11 | ETL / QA | `UserRecord.age` limita 0–120 y `_safe_validate` descarta inválidos | Conservar usuario con edad NULL y verificar en ejecución |
+| E5 | App / APIAdmin | Sin lista cerrada nueva | Vocabulario y separación de otra respuesta/ausencia |
+| E6 | APIAdmin | Sin revisión contractual nueva de A14 | Confirmar precisión del porcentaje de país |
+| P1 | APIAdmin / QA | Configuración efectiva y navegador real sin verificar | Preflight desde origen del panel y consulta autenticada en navegador |
+| P9 | APIAdmin | Edad sigue sin response_model | OpenAPI completo; no bloquea DD1 |
 
-Si 002 o 003 se implementan antes sin estos puntos, se incorporan en su módulo; 004 no los reimplementa.
-
-## Dependencias en APIAdmin, ETL, Firestore y App (solo se registran)
-
-| Id | Cambio mínimo y responsable | Estado observado (2026-10-14, por lectura) | Condiciona |
-|---|---|---|---|
-| P5 | Campo de **marca** en origen, ETL, tabla y API; conteo por usuario (App/Firebase, ETL, APIAdmin) | sin cambio; `device = model or platform` | DD4 (bloquea) |
-| P10 | Separar claves global/filtrada de `/country`; país identificado de forma exacta; tratar `?country=` vacío (APIAdmin) | sin cambio (`country.lower()` y `country:global`) | DD3 (bloquea) |
-| P11 | Conservar al usuario con edad inválida como `NULL` si el resto valida (ETL) | sin cambio (`_safe_validate` descarta) | población (no bloquea) |
-| E5 | Vocabulario de género y separación de "otra respuesta" (App/APIAdmin) | sin evidencia | DD2 (no bloquea) |
-| E6 | Documentar el redondeo del `%` de A14 (APIAdmin) | `ROUND(…, 2)` en código, sin contrato | regla de "Menos de 0,01 %" de DD3 |
-| P1 | CORS en `FastApi` con el origen del panel (APIAdmin) | middleware condicional, sin origen configurado | integración en navegador |
-| P9 | `response_model` de `/age/average` (APIAdmin) | sin cambio | no bloquea |
-| Contrato compartido | Actualizar §5, §9, §13 y §15 al cerrar cada gate | §9.1, §9.2, P10 y P11 alineados el 2026-10-14 | — |
+La spec y `docs/contrato-apiadmin.md` permanecen sin cambios. Estado de DP-1 a DP-7, matriz de trazabilidad
+y separación de evidencia simulada/real/manual en `../quickstart.md`.

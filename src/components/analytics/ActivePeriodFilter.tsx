@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { activeDraft, localDay } from '../../analytics/filters';
 import type { ActiveDraft, ActivePeriod, FilterValidation } from '../../analytics/types';
 import styles from './ActivePeriodFilter.module.css';
+import { Icon } from '../ui/Icon';
 
 export function ActivePeriodFilter({ draft, validation, onChange }: {
   draft: ActiveDraft; validation: FilterValidation; onChange: (draft: ActiveDraft) => void;
@@ -21,6 +22,6 @@ export function ActivePeriodFilter({ draft, validation, onChange }: {
         aria-invalid={!validation.valid || undefined} aria-describedby={!validation.valid ? `${id}-error` : undefined}
         onChange={(e) => onChange({ ...draft, [field]: e.target.value })} />
     </>}
-    {!validation.valid && <p id={`${id}-error`} role="alert">{validation.message}</p>}
+    {!validation.valid && <p id={`${id}-error`} role="alert"><Icon name="error" />{validation.message}</p>}
   </div>;
 }

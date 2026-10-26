@@ -44,14 +44,14 @@ describe('TC3 — tareas por estado (US1, MVP)', () => {
   });
 });
 
-describe('TC1, TC2, TC4, TC5, TC6 — no disponibles (US2/US3 parcial)', () => {
+describe('TC4, TC5, TC6 — competencias pendientes', () => {
   it('no emiten ninguna solicitud y muestran el mensaje esperado', async () => {
     open();
     await screen.findByRole('region', { name: 'Tareas y competencias' });
-    expect(section().getAllByText(/el cálculo del promedio está en revisión/).length).toBeGreaterThanOrEqual(2);
+    expect(section().queryByText(/el cálculo del promedio está en revisión/)).not.toBeInTheDocument();
     expect(section().getByText(/las competencias todavía no se incluyen/)).toBeInTheDocument();
     expect(section().queryAllByText(/la app todavía no registra el progreso/).length).toBeGreaterThanOrEqual(2);
-    await waitFor(() => expect(tcCalls['tasks/summary']).toBeUndefined());
+    await waitFor(() => expect(tcCalls['tasks/summary']).toHaveLength(2));
     expect(tcCalls['challenges/summary']).toBeUndefined();
   });
 });

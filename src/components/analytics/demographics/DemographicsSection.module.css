@@ -1,8 +1,8 @@
-.section { margin-top: 2rem; }
+.section { margin-top: var(--space-5); min-width: 0; overflow-wrap: anywhere; }
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-3);
 }
 @media (max-width: 480px) {
   .grid { grid-template-columns: 1fr; }

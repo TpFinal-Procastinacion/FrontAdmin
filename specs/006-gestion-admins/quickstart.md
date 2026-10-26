@@ -1,20 +1,20 @@
 # Quickstart: 006-gestion-admins
 
-Guía de verificación para cuando 001 (con sus cambios) y los módulos compartidos de 005 estén implementados. Hoy `FrontAdmin/` no tiene `package.json` ni código de la SPA: los comandos son los que entregue 001 (se asume `npm`, Vite y Vitest según su plan); **no se ejecutó nada** en este paso.
+Implementación del frontend realizada el 2026-10-25 sobre la base existente de 001 y 005. Las verificaciones automáticas usan Vitest, MSW y axe; no prueban persistencia, permisos ni CORS de la API real. Por indicación del usuario, la conexión real y la preparación de la muestra se hacen después de esta implementación.
 
 ## Prerrequisitos
 
 | Prerrequisito | Para qué | Estado (2026-10-14) |
 |---|---|---|
-| 001 implementado y G-TEST resuelto | todo | pendiente |
-| 005: SP-3, SP-4, SP-5, SP-7, `operation.ts`, `email-policy.ts`, `password-rules.ts` | cliente, errores, formularios | pendiente (diseñados) |
-| DG-1, DG-3, DG-6, DG-7 aplicados (`contracts/shared-changes.md`) | `POST`/`DELETE`, menú, lint, módulos comunes | pendiente |
-| Auditoría inicial de 006 (qué existe realmente del cliente, errores, `PasswordField`, módulos de 005, router y menú) registrada aquí | no asumir lo diseñado | por hacer |
+| 001 implementado y G-TEST resuelto | todo | base existente y regresión automatizada |
+| 005: SP-3, SP-4, SP-5, SP-7, `operation.ts`, `email-policy.ts`, `password-rules.ts` | cliente, errores, formularios | existentes; reutilizados, sin duplicación |
+| DG-1, DG-3, DG-6, DG-7 aplicados (`contracts/shared-changes.md`) | `POST`/`DELETE`, menú, lint, módulos comunes | aplicados en 006; DG-6 ya cubría todo src |
+| Auditoría inicial de 006 (qué existe realmente del cliente, errores, `PasswordField`, módulos de 005, router y menú) registrada aquí | no asumir lo diseñado | realizada el 2026-10-25; detalle al final |
 | Decisiones de clarify (Q-1, DP-3 acotada, email/`PATCH`, 409, avisos, permisos, dependencias, integración) | formularios | **cerradas** (2026-10-14) |
 | APIAdmin (FastApi) con PostgreSQL de **pruebas** | pruebas reales | por preparar |
 | `CORS_ALLOW_ORIGINS=http://localhost:5173` en FastApi, verificado para `GET`, `POST`, `PATCH` y `DELETE` contra la instancia real (P1) | navegador real | no configurado |
 | Cuenta `SUPERADMIN` de pruebas con credenciales en variables de entorno locales (p. ej. `E2E_SUPERADMIN_USER`, `E2E_SUPERADMIN_PASSWORD`); **nunca** en el repositorio ni en estos documentos | arnés | por crear |
-| Bandera `E2E_ALLOW_MUTATIONS=1` y URL de pruebas (`E2E_API_URL`) | permitir pruebas que modifican datos | por definir |
+| Bandera `E2E_ALLOW_MUTATIONS=1` y URL de pruebas (`E2E_TEST_API_URL`) | permitir pruebas que modifican datos | arnés preparado; ejecución pendiente |
 
 ## Seguridad de las pruebas reales
 
@@ -57,3 +57,39 @@ Teclado completo (orden, foco, Enter envía una vez), lector de pantalla (errore
 ## Qué no es evidencia
 
 Una prueba con mocks de 403/409/422, del CORS de los tres métodos, de la autorización del backend o del comportamiento del token; cambios locales de P1 sin ejecución; el éxito de un restablecimiento como prueba de revocación; haber ocultado el `input` de un 422 como solución de PE-1; credenciales de cuentas reales; una limpieza que pudiera borrar cuentas no creadas por la corrida.
+
+## Implementación y evidencia del 2026-10-25
+
+Auditoría T001/T002: se encontraron package.json/lockfile, React/Vite/TypeScript, cliente único, ApiError saneado, snapshot con generation/adminId/rol/sessionAbortSignal, almacenamiento de sesión sin lista ni contraseñas, guard de SUPERADMIN y acceso denegado. PasswordField y las políticas de email/contraseña de 005 estaban entregados. No existía diálogo reutilizable: se agregó components/Dialog.tsx. No hubo bloqueo de orden. No se agregaron dependencias de runtime ni se modificaron APIAdmin o ETL.
+
+Equivalencias de archivos respecto del plan (la responsabilidad se conserva):
+
+| Tareas previstas | Implementación y pruebas |
+|---|---|
+| T005–T022, T025/T026 | admins/{types,account-rules,adapters,state,api,copy,error-messages}.ts; unit/{account-rules,admins-foundation,admins-api,admins-copy,admins-integrity,admins-coordinator,e2e-harness}.test.ts(x); integration-real/admins-harness.ts reutiliza harness.ts |
+| T023/T024 | components/Dialog.tsx y Dialog.module.css; integración de eliminación, cierre pendiente y tests/a11y/admins.a11y.test.tsx |
+| useAccountsList/useAccountPanel/useCreateAccount/useEditAccount/useDeleteAccount/useResetPassword/useVerify | coordinador único admins/useAccounts.ts: identidad, época, lectura cancelable, bloqueo por cuenta y escrituras sin cancelación al abandonar |
+| AccountCard/AccountList/AccountPanel | pages/AdminsPage.tsx, panel único con key de generación e identidad; estilos admins/components/Accounts.module.css |
+| Formularios y diálogos | admins/components/AccountForms.tsx: CreateAccountForm, EditAccountForm, DeleteAccountDialog y ResetPasswordDialog; contraseñas locales a cada componente |
+| T027/T029/T034/T038/T044/T049/T054/T059/T061/T063 | tests/integration/admins-management.test.tsx y admins-states.test.tsx, admins-coordinator.test.tsx, nav-roles.test.tsx y guards.test.tsx; servidor simulado admins-handlers.ts registrado en setup.integration.ts/server.ts |
+| T066/T067 | tests/a11y/admins.a11y.test.tsx, CSS de una columna y dos desde 960px, foco y diálogo modal; medidas físicas pendientes del escenario C |
+
+Los tests se consolidaron para compartir fixtures y evitar un coordinador diferente por operación. La regla no-console existente cubre src completo; se comprobó con ESLint sobre una fuente ficticia de admins. No fue necesario cambiar errors.ts ni copiar la política de email. La prueba inicial de account-rules falló por módulo ausente antes de implementar; se verificó luego en verde.
+
+Escenarios A automatizados: acceso por rol sin solicitudes de gestión para Admin; listado protegido/no gestionable; lista inválida sin filas parciales; creación y conflicto con comprobación de usuario; edición que conserva false y borradores; eliminación con confirmación, foco y bloqueo durante envío; restablecimiento independiente sin login; resultados inciertos sin reintentos; comprobación manual con salvedad; descarte por generación/identidad, época de lista y salida de pantalla; descarte de secretos de validación; axe y navegación con teclado. La cobertura es simulada, no evidencia del backend.
+
+Escenarios B: no ejecutados. Se preparó admins-crud.real.test.ts como smoke test descartable con finally/cleanup; los siete grupos reales de tasks.md siguen abiertos hasta completar su matriz específica y ejecutarla. Sin E2E_ALLOW_MUTATIONS=1 y las tres variables de URL/credenciales, se omiten. El prefijo del arnés sigue siendo e2e005_<runId>_ para reutilizar el registro y las garantías de 005; no implica que pruebe únicamente perfil.
+
+Escenario C: pendiente; no se declara prueba con lector de pantalla, celular real ni medidas físicas. El diseño de 007 queda fuera del alcance.
+
+Valores por defecto conservados, sin nuevas decisiones de negocio: sin búsqueda/paginación (DP-1); Cancelar inicialmente enfocado al eliminar (DP-2); sin restricciones adicionales de espacios, controles o barra inversa (DP-3b); email existente no vaciable y contraseña separada (DP-4b); un panel con selección en memoria (DP-5); no bloqueo global por otras cuentas (DP-6b); username exactamente me no gestionable (PT-1). PT-2 usa forbidden caller. Las propuestas continúan sujetas a aprobación de producto.
+
+P1, P6/D5, PE-1 a PE-4, PG-1 a PG-3 y autorización: permanecen pendientes de evidencia real. Lectura actual confirma CORSMiddleware condicional, bcrypt 4.2.0 y _require_superadmin en rutas de gestión; esto no verifica configuración ni comportamiento ejecutado. P6/D5 y PE-1 siguen bloqueando producción; sanear ApiError no corrige la respuesta del backend.
+
+Resultado automático del 2026-10-25: suite completa 80 archivos aprobados, 8 suites reales omitidas; 575 pruebas aprobadas y 19 reales omitidas con E2E_ALLOW_MUTATIONS=0. Después se agregaron cinco casos de concurrencia/verificación y se ejecutaron los seis archivos finales de gestión: 40/40 aprobados, incluida la secuencia de 20 escrituras intercaladas con navegación y logout/login. Typecheck, lint y build de Vite aprobados (176 módulos). Los avisos de React Router sobre cambios futuros no son fallos. No hay hooks de extensión configurados en .specify/extensions.yml.
+
+Trazabilidad: FR-001–FR-003 acceso/cliente (nav-roles, guards, admins-api); FR-004–FR-009 lista/detalle (admins-management/states/foundation); FR-010–FR-014 creación y conflictos (account-rules, admins-management); FR-015–FR-020 edición (account-rules, admins-management/states); FR-021–FR-023 eliminación (admins-management/states/a11y); FR-024–FR-031 secretos, incertidumbre y orden (admins-foundation/coordinator/integrity, admins-states); FR-032–FR-034 accesibilidad/copy (admins.a11y, admins-copy); FR-035–FR-040 restablecimiento (admins-management/states/coordinator); FR-041 cuentas no gestionables (account-rules, admins-api/management). SC-001–SC-012 y SC-014 tienen evidencia automática; SC-012 mantiene además su parte manual pendiente; SC-013 y las afirmaciones sobre API real quedan abiertas. Esta trazabilidad no sustituye las pruebas reales ni C de la guía.
+
+## Pruebas reales de muestra local (25-10-2026)
+
+PE-1 corregido en FastApi durante la preparación de muestra del 25-10-2026. Ver guía de muestra local para evidencia: 34 HTTP reales y 15 integración reales aprobados, 4 omitidos. La corrección no implica cerrar las demás matrices manuales o de producción.

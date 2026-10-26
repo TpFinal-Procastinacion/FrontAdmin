@@ -8,6 +8,8 @@
 
 ## 0. Fuentes verificadas
 
+**Revisión local 26/10/2026 — P3 para tareas y P10 aplicados y comprobados.** TC1/TC2 y país están habilitados: [evidencia, hashes y comandos](verificacion-tareas-pais.md). Tareas: total o grupo / todos los usuarios sincronizados; población vacía → `null`. País: `country:v2:all` o `country:v2:filter:<SHA256 del texto exacto>`. Esta actualización prevalece sobre las observaciones históricas de “sin aplicar” de este documento. No cierra P3 para desafíos ni P2/P4/P5/P7/P11. La extracción del Firebase original sigue pendiente de acceso autorizado.
+
 | Fuente | Ruta |
 |---|---|
 | OpenAPI exportado de la API en ejecución (`GET /openapi.json`, v1.0.0, 20 rutas) | `FrontAdmin/docs/openapi-apiadmin.json` |

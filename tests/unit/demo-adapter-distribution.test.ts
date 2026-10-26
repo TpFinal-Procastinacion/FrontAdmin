@@ -40,4 +40,24 @@ describe('adaptGender (DD2)', () => {
   it('acepta 99,99 y 100,01 (no exige suma exacta de 100)', () => {
     expect(() => adaptGender({ labels: ['a', 'b'], values: [1, 1], percentages: [49.995, 50.005] })).not.toThrow();
   });
+  it('conserva etiquetas repetidas como filas separadas y su posición original', () => {
+    const result = adaptGender({ labels: ['Otra', 'Otra'], values: [2, 1], percentages: [66.67, 33.33] });
+    if (result.metric !== 'DD2') throw new Error('Resultado inesperado');
+    expect(result.rows.map(({ sourceIndex, count }) => [sourceIndex, count])).toEqual([[0, 2], [1, 1]]);
+  });
+  it.each([-1, 1.5, '2', true, null, undefined, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1])('rechaza el conteo inválido %j sin proyectar filas parciales', (count) => {
+    expectInvalid(() => adaptGender({ labels: ['Hombre', 'Mujer'], values: [1, count], percentages: [50, 50] }));
+  });
+  it.each([-1, 101, '20', null, undefined, NaN, Infinity])('rechaza el porcentaje inválido %j', (percentage) => {
+    expectInvalid(() => adaptGender({ labels: ['Hombre'], values: [1], percentages: [percentage] }));
+  });
+  it.each([{}, { percentages: null }, { percentages: [] }])('porcentajes ausentes o incompatibles no son vacío legítimo: %j', (fields) => {
+    expectInvalid(() => adaptGender({ labels: ['Hombre'], values: [1], ...fields }));
+  });
+  it('la coherencia ±0,01 es una defensa adicional (DP-4), no cambia el porcentaje recibido', () => {
+    expectInvalid(() => adaptGender({ labels: ['Hombre', 'Mujer'], values: [1, 1], percentages: [40, 60] }));
+    const result = adaptGender({ labels: ['Hombre', 'Mujer', 'No binario'], values: [1, 1, 1], percentages: [33.34, 33.34, 33.33] });
+    if (result.metric !== 'DD2') throw new Error('Resultado inesperado');
+    expect(result.rows.map(({ percentage }) => percentage)).toEqual([33.34, 33.34, 33.33]);
+  });
 });

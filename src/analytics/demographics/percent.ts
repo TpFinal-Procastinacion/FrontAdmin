@@ -1,5 +1,10 @@
 /** Reglas de porcentaje por endpoint (data-model §4, research R7). */
-export type PercentRule = 'twoDecimals' | 'unconfirmed';
+export type PercentRule = 'twoDecimals' | 'roundingCause' | 'unconfirmed';
+
+export const demoPercentRules = {
+  gender: { rule: 'twoDecimals', reviewRef: 'docs/contrato-apiadmin.md#A13' },
+  country: { rule: 'unconfirmed', reviewRef: 'specs/004-analiticas-demografia/contracts/analytics-api.md#DD3' },
+} as const;
 
 const percentFormatter = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2, minimumFractionDigits: 0 });
 
@@ -15,6 +20,9 @@ export function formatPercent(value: number): string {
  */
 export function formatPercentWithCount(count: number, pct: number, rule: PercentRule): string {
   if (count === 0) return '0 %';
-  if (pct === 0) return rule === 'twoDecimals' ? 'Menos de 0,01 %' : '0 %';
+  if (pct === 0) {
+    if (rule === 'twoDecimals') return 'Menos de 0,01 %';
+    return rule === 'roundingCause' ? '0 % por redondeo' : '0 %';
+  }
   return formatPercent(pct);
 }

@@ -50,7 +50,7 @@ describe('estados y acciones por bloque', () => {
     await screen.findByRole('region', { name: 'Usuarios activos' });
     await metric('Usuarios registrados').findByText('5');
     await metric('Usuarios activos').findByText('1');
-    expect(screen.getByText('Los datos se sincronizan desde la app cada 12 horas')).toBeInTheDocument();
+    expect(screen.getAllByText('Los datos se sincronizan desde la app cada 12 horas')).toHaveLength(2);
     expect(metric('Usuarios registrados').getByText(/^Última consulta: \d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/)).toBeInTheDocument();
     await userEvent.setup().click(screen.getByRole('button', { name: 'Actualizar' }));
     await waitFor(() => expect(analyticsCalls['users/total']).toHaveLength(2));

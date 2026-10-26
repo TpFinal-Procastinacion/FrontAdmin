@@ -9,16 +9,12 @@ import type { TcAvailability, TcMetricId } from './types';
  */
 export const tcAvailability: Readonly<Record<TcMetricId, TcAvailability>> = {
   TC1: {
-    enabled: false,
-    gates: ['P3'],
-    pendingKind: 'calc',
-    message: 'No disponible por ahora: el cálculo del promedio está en revisión',
+    enabled: true,
+    reviewRef: 'docs/verificacion-tareas-pais.md#promedios-de-tareas',
   },
   TC2: {
-    enabled: false,
-    gates: ['P3'],
-    pendingKind: 'calc',
-    message: 'No disponible por ahora: el cálculo del promedio está en revisión',
+    enabled: true,
+    reviewRef: 'docs/verificacion-tareas-pais.md#promedios-de-tareas',
   },
   TC3: {
     enabled: true,

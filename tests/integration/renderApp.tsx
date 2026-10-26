@@ -5,6 +5,7 @@ import { writeSession } from '../../src/session/storage';
 import { SessionProvider } from '../../src/session/SessionProvider';
 import { useSession } from '../../src/session/useSession';
 import type { SessionSnapshot } from '../../src/session/machine';
+import type { AdminProfile } from '../../src/api/adapters/admins';
 
 export const TIMEZONE = 'America/Argentina/Buenos_Aires';
 
@@ -20,9 +21,11 @@ export function seedSession(expiresInMs = 60 * 60 * 1000) {
  * y expone el snapshot público de la sesión para pruebas de consultas protegidas.
  */
 export function renderApp(initialEntries: string[] = ['/']) {
-  const probe: { snapshot: SessionSnapshot | undefined } = { snapshot: undefined };
+  const probe: { snapshot: SessionSnapshot | undefined; profile: AdminProfile | null } = { snapshot: undefined, profile: null };
   function Probe() {
-    probe.snapshot = useSession().snapshot;
+    const session = useSession();
+    probe.snapshot = session.snapshot;
+    probe.profile = session.profile;
     return null;
   }
   const router = createMemoryRouter(routes, { initialEntries });

@@ -47,6 +47,8 @@ describe('Login (US1)', () => {
     renderApp();
     await user.click(screen.getByRole('button', { name: 'Ingresar' }));
     expect(screen.getByLabelText('Usuario')).toHaveFocus();
+    expect(screen.getByLabelText('Usuario')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText('Usuario')).toHaveAccessibleDescription('Error: Ingresá tu usuario');
     expect(screen.getByText(/Ingresá tu usuario/)).toBeInTheDocument();
     expect(hit).not.toHaveBeenCalled();
   });
@@ -64,6 +66,14 @@ describe('Login (US1)', () => {
     const button = screen.getByRole('button', { name: 'Ingresar' });
     await user.dblClick(button);
     await waitFor(() => expect(hit).toHaveBeenCalledTimes(1));
+  });
+  it('007: durante el envío informa progreso y deshabilita la acción', async () => {
+    let release!: () => void; const pending = new Promise<void>(resolve => { release = resolve; });
+    server.use(http.post(LOGIN_URL, async () => { await pending; return loginOk(); }));
+    const user = userEvent.setup(); renderApp(); await fill(user); await user.click(screen.getByRole('button', { name: 'Ingresar' }));
+    try { const busy = await screen.findByRole('button', { name: 'Ingresando…' }); expect(busy).toBeDisabled(); expect(busy).toHaveAttribute('aria-busy', 'true'); }
+    finally { release(); }
+    await screen.findByRole('heading', { name: 'Hola, root' });
   });
 
   it('US1.5 error de red → mensaje de conexión', async () => {

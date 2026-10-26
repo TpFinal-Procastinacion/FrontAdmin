@@ -1,0 +1,5 @@
+.summary { min-width: 0; margin-bottom: var(--space-4); }
+.summary dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-2) var(--space-4); }
+.summary dt { font-weight: 600; }
+.summary dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 30rem) { .summary dl { grid-template-columns: minmax(0, 1fr); } .summary dd { margin-bottom: var(--space-2); } }

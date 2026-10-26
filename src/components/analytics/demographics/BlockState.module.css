@@ -1,6 +1,6 @@
 .unavailable {
   font-style: italic;
-  color: var(--color-text-muted, #44546a);
+  color: var(--color-text-muted);
 }
 .notice {
   display: flex;
@@ -9,6 +9,6 @@
   align-items: flex-start;
 }
 .timestamp {
-  font-size: 0.85rem;
-  color: var(--color-text-muted, #44546a);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
 }

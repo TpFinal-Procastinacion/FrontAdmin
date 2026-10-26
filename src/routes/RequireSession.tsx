@@ -33,7 +33,7 @@ export function RequireSession() {
       return <SessionErrorPage />;
     default: {
       // Tras un logout explícito no se recuerda la ruta.
-      const returnTo = notice === 'loggedOut' ? undefined : location.pathname + location.search;
+      const returnTo = notice === 'loggedOut' || notice === 'passwordChanged' ? undefined : location.pathname + location.search;
       return <Navigate to="/login" replace state={returnTo ? { returnTo } : undefined} />;
     }
   }

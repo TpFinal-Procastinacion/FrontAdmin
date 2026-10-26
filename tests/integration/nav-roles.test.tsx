@@ -1,12 +1,14 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import * as destinations from '../../src/app/destinations';
 import { routes } from '../../src/app/router';
 import { SessionProvider } from '../../src/session/SessionProvider';
 import { writeSession } from '../../src/session/storage';
 import { meVariants } from '../msw/handlers';
 import { server } from '../msw/server';
+import { adminCalls } from '../msw/admins-handlers';
 
 
 function renderAs(me: Parameters<typeof server.use>[0], path: string) {
@@ -30,20 +32,18 @@ function renderAs(me: Parameters<typeof server.use>[0], path: string) {
 describe('Navegación por rol (US3, FR-027, FR-028, SC-006)', () => {
   beforeEach(() => sessionStorage.clear());
 
-  it('US3.1 SUPERADMIN ve la entrada de gestión como "Próximamente" y no activable', async () => {
+  it('SUPERADMIN accede a Administradores', async () => {
     renderAs(meVariants.superadmin, '/');
     await screen.findByRole('heading', { name: 'Hola, root' });
-    const entry = screen.getByText(/Gestión de administradores \(Próximamente\)/);
-    expect(entry).toHaveAttribute('aria-disabled', 'true');
-    expect(screen.queryByRole('link', { name: /Gestión de administradores/ })).not.toBeInTheDocument();
-    await userEvent.setup().click(entry); // no navega
-    expect(screen.getByRole('heading', { name: 'Hola, root' })).toBeInTheDocument();
+    const entry = screen.getByRole('link', { name: 'Administradores' });
+    await userEvent.setup().click(entry);
+    expect(await screen.findByRole('heading', { name: 'Administradores' })).toBeInTheDocument();
   });
 
   it('US3.2 Admin no ve la entrada de gestión', async () => {
     renderAs(meVariants.admin, '/');
     await screen.findByRole('heading', { name: 'Hola, ana' });
-    expect(screen.queryByText(/Gestión de administradores/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Administradores' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Inicio' })).toBeInTheDocument();
   });
 
@@ -51,12 +51,13 @@ describe('Navegación por rol (US3, FR-027, FR-028, SC-006)', () => {
     const router = renderAs(meVariants.admin, '/administradores');
     expect(await screen.findByRole('alert')).toHaveTextContent('No tenés permiso para esta sección');
     expect(router.state.location.pathname).toBe('/acceso-denegado');
+    expect(adminCalls).toEqual([]);
   });
 
-  it('US3.4 SUPERADMIN por URL a /administradores → "Próximamente" sin acciones', async () => {
+  it('SUPERADMIN por URL ve gestión de cuentas', async () => {
     renderAs(meVariants.superadmin, '/administradores');
-    expect(await screen.findByText('Próximamente')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /crear|editar|eliminar/i })).not.toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Administradores' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Nueva cuenta' })).toBeInTheDocument();
   });
 
   it('acceso denegado conserva la sesión y ofrece volver a Inicio', async () => {
@@ -64,5 +65,10 @@ describe('Navegación por rol (US3, FR-027, FR-028, SC-006)', () => {
     await screen.findByRole('alert');
     expect(screen.getByRole('link', { name: 'Volver a Inicio' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toBeInTheDocument();
+  });
+  it('un destino futuro conserva un único texto y no ofrece un enlace', async () => {
+    vi.spyOn(destinations, 'destinationsFor').mockReturnValue([{ id: 'perfil', label: 'Mi perfil', path: '/perfil', roles: ['Admin', 'SUPERADMIN'], available: false }]);
+    renderAs(meVariants.superadmin, '/'); await screen.findByRole('heading', { name: 'Hola, root' });
+    const entry = screen.getByText('Mi perfil (Próximamente)'); expect(entry).toHaveAttribute('aria-disabled', 'true'); expect(entry).not.toHaveAttribute('href'); expect(screen.queryByRole('link', { name: /Mi perfil/ })).not.toBeInTheDocument();
   });
 });

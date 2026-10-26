@@ -61,6 +61,10 @@ Un único recurso alimenta a los tres. Cada campo se valida solo si su bloque es
 
 Nunca se convierte a cero. `0` es un valor; `null` es ausencia; inválido es error (FR-014).
 
+## Revisión local 26/10/2026
+
+P3 cerrado para TC1/TC2 y P1 comprobado en el origen de muestra: 5 usuarios/3 tareas → 0,6 / 0,4 / 0,2, usuarios sin tareas → 0, población vacía → null, eco correcto, caché fría/caliente y dos clientes. Claves de tareas v2 sin promedios antiguos. TC1/TC2 habilitados; TC4–TC6 conservan sus gates. `contractRevision=P3-tareas-P10-20261026`; backendRevision por SHA-256 y responsable/fecha en [evidencia](../../../docs/verificacion-tareas-pais.md). La auditoría anterior queda como antecedente. No implica ejecución del ETL de Firebase original.
+
 ## Condiciones de habilitación por métrica
 
 Para cada métrica el cambio de `availability` debe adjuntar: gates cerrados con enlace, revisión de contrato fechada, ejecución de la prueba de contrato real

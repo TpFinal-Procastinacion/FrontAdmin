@@ -4,6 +4,8 @@ import { App } from './app/App';
 import { getApiBaseUrl } from './config/env';
 import './styles/tokens.css';
 import './styles/global.css';
+import { StatePage } from './components/ui/StatePage';
+import { Alert } from './components/form/Alert';
 
 const root = createRoot(document.getElementById('root')!);
 
@@ -17,8 +19,7 @@ try {
 } catch (error) {
   root.render(
     <main>
-      <h1>Error de configuración</h1>
-      <p role="alert">{error instanceof Error ? error.message : 'Configuración inválida.'}</p>
+      <StatePage title="Error de configuración" description={<Alert kind="error">{error instanceof Error ? error.message : 'Configuración inválida.'}</Alert>} />
     </main>,
   );
 }

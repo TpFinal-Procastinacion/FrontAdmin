@@ -178,3 +178,23 @@ Matriz completa y pasos en [quickstart.md](./quickstart.md). Resumen: controles 
 - Edición concurrente de archivos de 002 (mitigado por la coordinación anterior).
 - Cambiar `Alert` puede romper pruebas que dependan del texto exacto; se revisan junto al cambio.
 - La revisión manual no está hecha; sin ella no se puede cerrar SC-001–SC-005.
+
+## Coordinación y actualización del 2026-10-25 (implementación)
+
+Este registro reemplaza las condiciones históricas del 2026-10-16 a efectos de ejecutar 007. La secuencia de trabajo de esta sesión ya entregó 002–006; el usuario pidió expresamente implementar 007, autorizó usar criterio propio para el diseño y reservó las pruebas reales/revisión posterior para cuando esté disponible. No hay un trabajo delegado de 002 en ejecución en esta sesión. Las ediciones de estilos/componentes se hicieron de forma secuencial con un único responsable, sin modificar router, cliente, sesión, permisos, adaptadores ni estado de analíticas.
+
+| Dependencia | Evidencia actual | Decisión |
+|---|---|---|
+| 002 | Dashboard compuesto, adaptTopApps existente; typecheck inicial en verde | Se habilitan T028–T036 para presentación; T037 requiere revisión visual posterior |
+| 003/004 | Bloques, tablas y barras implementados; métricas pendientes de contrato siguen bloqueadas por sus features | Se extienden los mismos componentes visuales sin habilitar métricas |
+| 005 | ProfilePage y formularios entregados y probados en la base | Se habilitan T038/T039; T040 sigue manual |
+| 006 | AdminsPage y diálogo accesible entregados en esta sesión | Se habilitan T041–T044; T045 sigue manual |
+| G1/G2 compartidos | tokens/global, Alert/Button, layout existentes; un único editor en esta ejecución | Aplicación conjunta con regresión funcional |
+
+Riesgo G2 detectado por búsqueda en las pruebas: login, logout, expiry, restore, profile, profile-page, profile-secrets, profile-matrix-cleanup, analytics-session, dashboard, analytics-a11y, demo-session/states/unavailable, admins-management/states, nav-roles y a11y leen avisos, errores o regiones. Se agregaron pruebas de asociación de ayuda/error y de main/salto; las pruebas que contaban regiones se restringieron a secciones de métricas y comprobaron aparte los contenedores de tablas. El resultado incierto del perfil pasó de status a alert por el contrato warning, manteniendo el mismo mensaje y foco.
+
+Decisiones de integración: un único Dialog en components/Dialog.tsx, ahora con dialog/showModal nativo y su gestión de cierre pendiente de 006 conservada; components/ui/Dialog.tsx lo reexporta. Cuando jsdom no implementa showModal se utiliza open para probar roles/foco sin incorporar una dependencia. La confirmación peligrosa sigue enfocando Cancelar y no admite cierre durante una operación. La lista de administradores usa una tabla accesible en ScrollRegion, con insignias de texto para rol/estado. El resto de las operaciones y sus cuerpos no cambian.
+
+Pruebas adicionales por comportamiento: tests/integration/design-system.test.tsx y design-block-states.test.tsx complementan las ampliaciones de login, nav-roles, a11y y los tests de 005/006. La prueba unitaria de contraste lee el archivo de tokens con node:fs: la configuración de Vitest deshabilita la transformación de CSS y no debe tomarse su importación CSS como evidencia de contraste.
+
+No se incorporaron las skills externas mencionadas en las referencias del diseño ni se consultaron nuevamente sus sitios: se implementa el contrato local. No se agregaron dependencias. Las decisiones visuales siguen siendo ajustables, sin presentarlas como códigos de marca ratificados por el equipo.

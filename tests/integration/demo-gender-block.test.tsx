@@ -12,6 +12,30 @@ function section() {
 function open() { seedSession(); return renderApp(); }
 
 describe('DD2 — distribución por género (US2)', () => {
+  it('preserva categoría desconocida y no agrega categorías ausentes ni combina filas repetidas', async () => {
+    server.use(http.get(`${ANALYTICS}/gender`, () => HttpResponse.json({ labels: ['Otra respuesta', 'Otra respuesta', 'sin dato'], values: [4, 3, 3], percentages: [40, 30, 30] })));
+    open();
+    const gender = within(await screen.findByRole('region', { name: 'Género' }));
+    const table = within(await gender.findByRole('table'));
+    expect(table.getAllByRole('rowheader').map((cell) => cell.textContent)).toEqual(['Otra respuesta', 'Otra respuesta', 'No informado u otra respuesta']);
+    expect(table.queryByRole('rowheader', { name: 'Hombre' })).not.toBeInTheDocument();
+    expect(table.getAllByRole('cell').map((cell) => cell.textContent)).toEqual(['4', '40 %', '3', '30 %', '3', '30 %']);
+  });
+  it.each([[33.33, 33.33, 33.33], [33.34, 33.34, 33.33]])('no fuerza que los porcentajes sumen 100: %j', async (a, b, c) => {
+    server.use(http.get(`${ANALYTICS}/gender`, () => HttpResponse.json({ labels: ['Hombre', 'Mujer', 'No binario'], values: [1, 1, 1], percentages: [a, b, c] })));
+    open();
+    await screen.findByRole('region', { name: 'Demografía y dispositivos' });
+    const table = within(await within(screen.getByRole('region', { name: 'Género' })).findByRole('table'));
+    expect(table.getAllByRole('cell').map((cell) => cell.textContent)).toEqual(['1', `${String(a).replace('.', ',')} %`, '1', `${String(b).replace('.', ',')} %`, '1', `${String(c).replace('.', ',')} %`]);
+  });
+  it('cantidad positiva con porcentaje cero muestra el umbral confirmado; singular con 1', async () => {
+    server.use(http.get(`${ANALYTICS}/gender`, () => HttpResponse.json({ labels: ['Hombre', 'Mujer'], values: [1, 100000], percentages: [0, 100] })));
+    open();
+    const gender = within(await screen.findByRole('region', { name: 'Género' }));
+    await gender.findByRole('table');
+    expect(gender.getByText('1 usuario — Menos de 0,01 %')).toBeInTheDocument();
+    expect(within(gender.getByRole('table')).getByText('Menos de 0,01 %')).toBeInTheDocument();
+  });
   it('conjunto de referencia: Hombre 4 (40%), Mujer 3 (30%), No binario 1 (10%), sin dato 2 (20%)', async () => {
     open();
     await screen.findByRole('region', { name: 'Demografía y dispositivos' });

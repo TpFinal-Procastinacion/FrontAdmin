@@ -1,12 +1,14 @@
 import type { DemoBlockErrorKind, DemoBlockView } from '../../../analytics/demographics/types';
-import { formatConsultedAt } from '../../../analytics/demographics/formatters';
-import styles from './BlockState.module.css';
+import { demoCopy } from '../../../analytics/demographics/copy';
+import { QueryTimestamp } from '../QueryTimestamp';
+import { Alert } from '../../form/Alert';
+import { Button } from '../../form/Button';
 
 const messages: Record<DemoBlockErrorKind, string> = {
-  network: 'No se pudo conectar',
-  server: 'El servidor tuvo un problema. Intentá de nuevo más tarde',
-  forbidden: 'No tenés permiso para esta acción',
-  client: 'No se pudo consultar con estos filtros. Revisá la selección e intentá de nuevo',
+  network: demoCopy.network,
+  server: demoCopy.server,
+  forbidden: demoCopy.forbidden,
+  client: demoCopy.client,
 };
 
 /**
@@ -15,22 +17,16 @@ const messages: Record<DemoBlockErrorKind, string> = {
  * `empty` (distribución sin usuarios).
  */
 export function DemoBlockState({ view, retry, emptyText }: { view: DemoBlockView; retry: () => void; emptyText?: string }) {
-  if (view.kind === 'unavailable') return <p className={styles.unavailable}>{view.message}</p>;
-  if (view.kind === 'loading') return <p role="status">Consultando…</p>;
-  if (view.kind === 'empty') return <p role="status">{emptyText ?? 'Todavía no hay usuarios sincronizados'}</p>;
-  if (view.kind === 'invalidResponse') return <div className={styles.notice}>
-    <p role="alert">No se pudo interpretar la respuesta</p>
-    <button type="button" onClick={retry}>Reintentar</button>
-  </div>;
-  if (view.kind === 'error') return <div className={styles.notice}>
-    <p role="alert">{messages[view.error]}</p>
-    <button type="button" onClick={retry}>Reintentar</button>
-  </div>;
-  if (view.kind === 'ready') {
+  if (view.kind === 'unavailable') return <Alert kind="locked">{view.message}</Alert>;
+  if (view.kind === 'loading') return <Alert>{demoCopy.loading}</Alert>;
+  if (view.kind === 'invalidResponse') return <Alert kind="error" action={<Button variant="secondary" type="button" onClick={retry}>{demoCopy.retry}</Button>}>{demoCopy.invalidResponse}</Alert>;
+  if (view.kind === 'error') return <Alert kind="error" action={<Button variant="secondary" type="button" onClick={retry}>{demoCopy.retry}</Button>}>{messages[view.error]}</Alert>;
+  if (view.kind === 'ready' || view.kind === 'empty') {
     return <>
-      {view.stale && <p role="alert">{view.stale.reason === 'network' ? 'No se pudo conectar. ' : ''}Los datos pueden estar desactualizados</p>}
-      <p className={styles.timestamp}>Última consulta: {formatConsultedAt(view.consultedAt)}</p>
-      {view.stale && <button type="button" onClick={retry}>Reintentar</button>}
+      {view.kind === 'empty' && <Alert kind="neutral">{emptyText ?? demoCopy.empty}</Alert>}
+      {view.stale && <Alert kind="warning">{view.stale.reason === 'network' ? `${demoCopy.network}. ` : ''}{demoCopy.stale}</Alert>}
+      <QueryTimestamp consultedAt={view.consultedAt} />
+      {view.stale && <Button variant="secondary" type="button" onClick={retry}>{demoCopy.retry}</Button>}
     </>;
   }
   return null;

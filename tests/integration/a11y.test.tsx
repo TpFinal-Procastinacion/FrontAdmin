@@ -41,6 +41,8 @@ describe('Accesibilidad (US5, FR-031, SC-007)', () => {
   it('Bienvenida sin violaciones de axe', async () => {
     const { container } = renderAt('/');
     await screen.findByRole('heading', { name: 'Hola, root' });
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+    expect(screen.getByRole('link', { name: 'Saltar al contenido' })).toHaveAttribute('href', '#contenido');
     expect(await axe(container)).toHaveNoViolations();
   });
 

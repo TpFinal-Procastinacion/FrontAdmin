@@ -1,0 +1,2 @@
+.form { min-width: 0; }
+.form :global(.alert) { margin-top: var(--space-3); }

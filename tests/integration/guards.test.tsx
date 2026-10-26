@@ -18,7 +18,7 @@ describe('Guards (US2.1, US2.7)', () => {
     await user.type(await screen.findByLabelText('Usuario'), 'root');
     await user.type(screen.getByLabelText('Contraseña'), 'secreto');
     await user.click(screen.getByRole('button', { name: 'Ingresar' }));
-    expect(await screen.findByRole('heading', { name: 'Gestión de administradores' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Administradores' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/administradores');
   });
 

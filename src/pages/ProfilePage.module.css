@@ -1,0 +1,7 @@
+.page { min-width: 0; overflow-wrap: anywhere; }
+.forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); align-items: start; gap: var(--space-4); margin-top: var(--space-4); }
+.forms form { width: 100%; max-width: var(--form-max); }
+.forms fieldset { min-width: 0; margin: 0; padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); }
+.forms legend h2 { font-size: var(--text-xl); font-weight: 600; margin: 0; }
+.forms input { min-width: 0; }
+.forms button { max-width: 100%; white-space: normal; }

@@ -8,14 +8,10 @@ describe('demoAvailability', () => {
     if (demoAvailability.DD1.enabled) expect(demoAvailability.DD1.reviewRef).toBeTruthy();
     if (demoAvailability.DD2.enabled) expect(demoAvailability.DD2.reviewRef).toBeTruthy();
   });
-  it('DD3 está disabled con gate P10 y pendingKind backend-cache', () => {
+  it('DD3 habilitada con referencia a evidencia real P10', () => {
     const dd3 = demoAvailability.DD3;
-    expect(dd3.enabled).toBe(false);
-    if (!dd3.enabled) {
-      expect(dd3.gates).toContain('P10');
-      expect(dd3.pendingKind).toBe('backend-cache');
-      expect(dd3.message).toBe('No disponible por ahora: la distribución por país está en revisión');
-    }
+    expect(dd3.enabled).toBe(true);
+    expect(dd3.enabled && dd3.reviewRef).toContain('verificacion-tareas-pais');
   });
   it('DD4 está disabled con gate P5 y pendingKind origin-data', () => {
     const dd4 = demoAvailability.DD4;

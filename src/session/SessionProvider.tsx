@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react';
-import { getMe } from '../api/adapters/admins';
+import { getMe, isRol, type AdminProfile } from '../api/adapters/admins';
+import type { ProfileGuard } from '../profile/types';
 import { login as loginRequest } from '../api/adapters/auth';
 import { configureClient } from '../api/client';
 import { isApiError, type ApiError } from '../api/errors';
@@ -41,16 +42,20 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   // Estado vigente para acciones asíncronas (evita cierres sobre estado viejo).
   const stateRef = useRef(state);
+  const attachedControllers = useRef(new Set<AbortController>());
   stateRef.current = state;
   const dispatch = useCallback((event: SessionEvent) => {
     // Mantiene stateRef al día entre dispatch y render.
+    const previousGeneration = stateRef.current.generation;
     stateRef.current = sessionReducer(stateRef.current, event);
+    if (previousGeneration !== stateRef.current.generation) {
+      for (const controller of attachedControllers.current) controller.abort();
+    }
     rawDispatch(event);
   }, []);
 
   // Señal de sesión: una por generación; se aborta al cambiar (logout, expiración, 401, nuevo login).
   const sessionController = useMemo(() => new AbortController(), [state.generation]); // eslint-disable-line react-hooks/exhaustive-deps
-  const attachedControllers = useRef(new Set<AbortController>());
   useEffect(() => {
     const attached = attachedControllers.current;
     attached.add(sessionController);
@@ -119,6 +124,33 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     clearSession();
     dispatch({ type: 'EXPIRED', generation: stateRef.current.generation });
   }, [dispatch]);
+
+  const matchesGuard = useCallback((guard: ProfileGuard) => {
+    const current = stateRef.current;
+    return current.status === 'authenticated' && current.generation === guard.expectedGeneration && current.profile?.adminId === guard.expectedAdminId;
+  }, []);
+
+  const rejectProfile = useCallback((reason: 'inactive' | 'profileUnavailable', guard: ProfileGuard) => {
+    if (!matchesGuard(guard)) return;
+    clearSession();
+    dispatch({ type: 'PROFILE_REJECTED', generation: guard.expectedGeneration, reason });
+  }, [dispatch, matchesGuard]);
+
+  const applyProfile = useCallback((next: AdminProfile, guard: ProfileGuard): 'applied' | 'discarded' | 'rejected' => {
+    if (!matchesGuard(guard) || next.adminId !== guard.expectedAdminId) return 'discarded';
+    if (!isRol(next.rol) || !next.isActive) {
+      rejectProfile(!isRol(next.rol) ? 'profileUnavailable' : 'inactive', guard);
+      return 'rejected';
+    }
+    dispatch({ type: 'PROFILE_UPDATED', generation: guard.expectedGeneration, expectedAdminId: guard.expectedAdminId, profile: next });
+    return 'applied';
+  }, [dispatch, matchesGuard, rejectProfile]);
+
+  const endSession = useCallback((reason: 'passwordChanged', guard?: ProfileGuard) => {
+    if (guard && !matchesGuard(guard)) return;
+    clearSession();
+    dispatch({ type: 'LOGOUT', reason });
+  }, [dispatch, matchesGuard]);
 
   /* ---- Verificación de perfil (GET /me) ---- */
 
@@ -232,8 +264,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       retry,
       logout,
       expire,
+      applyProfile,
+      endSession,
+      rejectProfile,
     }),
-    [snapshot, state.profile, state.notice, state.loginError, state.rejection, login, retry, logout, expire],
+    [snapshot, state.profile, state.notice, state.loginError, state.rejection, login, retry, logout, expire, applyProfile, endSession, rejectProfile],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

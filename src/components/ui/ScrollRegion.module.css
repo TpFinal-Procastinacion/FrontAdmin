@@ -1,0 +1,7 @@
+.region { min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; border-radius: var(--radius); background:
+  linear-gradient(to right, var(--color-surface) 30%, transparent) left center,
+  linear-gradient(to left, var(--color-surface) 30%, transparent) right center,
+  linear-gradient(to right, var(--color-border), transparent) left center,
+  linear-gradient(to left, var(--color-border), transparent) right center;
+  background-size: 2rem 100%, 2rem 100%, .5rem 100%, .5rem 100%; background-repeat: no-repeat; background-attachment: local, local, scroll, scroll;
+}

@@ -1,6 +1,7 @@
 import { formatCount } from '../../../analytics/tasks-competencies/formatters';
 import type { StatusRow, TaskStatusFilter } from '../../../analytics/tasks-competencies/types';
 import styles from './Tc3Table.module.css';
+import { ScrollRegion } from '../../ui/ScrollRegion';
 
 const FILTER_LABEL: Record<TaskStatusFilter, string> = {
   all: 'Todos los estados',
@@ -10,7 +11,7 @@ const FILTER_LABEL: Record<TaskStatusFilter, string> = {
 
 /** Tabla accesible con los mismos valores que `Tc3Bars` (caption con métrica, unidad y filtro). */
 export function Tc3Table({ rows, filter }: { rows: readonly StatusRow[]; filter: TaskStatusFilter }) {
-  return <div className={styles.scroll} tabIndex={rows.length > 6 ? 0 : -1} aria-label={rows.length > 6 ? 'Tabla de tareas por estado, desplazable' : undefined}>
+  return <ScrollRegion label="Tabla de tareas por estado, desplazable">
     <table className={styles.table}>
       <caption>Tareas por estado — tareas — {FILTER_LABEL[filter]}</caption>
       <thead><tr><th scope="col">Estado</th><th scope="col">Cantidad (tareas)</th></tr></thead>
@@ -19,5 +20,5 @@ export function Tc3Table({ rows, filter }: { rows: readonly StatusRow[]; filter:
         <td>{formatCount(row.count)}</td>
       </tr>)}</tbody>
     </table>
-  </div>;
+  </ScrollRegion>;
 }

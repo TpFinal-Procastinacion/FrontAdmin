@@ -88,3 +88,7 @@ npm run typecheck
 npm run lint
 npm test
 ```
+
+## Actualización 26/10/2026: promedios de tareas y país
+
+TC1/TC2 y DD3 habilitados tras cerrar P3 (solo tareas) y P10 con API/PostgreSQL/Redis reales. Ver [evidencia y comandos](../../docs/verificacion-tareas-pais.md). Para conectar el proyecto original en Linux: [guía](../../docs/puesta-en-marcha-linux.md). No se certifica la extracción original de Firebase; falta acceso autorizado.

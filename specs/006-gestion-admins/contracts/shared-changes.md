@@ -45,3 +45,21 @@ Verificado el 2026-10-14 por lectura; **ninguna está resuelta**.
 | **Autorización** | Observada por lectura (`_require_superadmin`); **sin prueba real** | Sin evidencia de que un Admin, el admin de `.env` o un token de cuenta eliminada nunca lean ni muten | APIAdmin / QA | Todo con mocks | **La integración real** y la aceptación de SC-013 | Prueba real con cuentas descartables (quickstart B-2); las simuladas no la demuestran |
 
 Contrato compartido (`docs/contrato-apiadmin.md` §13 y §15): P1 sigue describiendo "sin CORSMiddleware" (desactualizado) y PE-1 a PE-4, PG-1 a PG-3 no están registrados; se alinean cuando el equipo los acepte, fuera de este plan. Referencias "004 (antes 005/006)" en 001 y 002: desactualizadas.
+
+## Aplicación de 006 — 2026-10-25
+
+| Cambio | Estado / evidencia |
+|---|---|
+| DG-1 | Aplicado en src/api/client.ts: POST/PATCH/DELETE y body opcional; pruebas de cliente y admins-api |
+| DG-2 | Reutilizado sin cambios adicionales: errores de 005 descartan input/msg/ctx; admins-foundation y admins-copy |
+| DG-3 | Aplicado en router.tsx/destinations.ts: Administradores disponible solo para SUPERADMIN, mismo RequireRole; nav-roles/guards verifican acceso |
+| DG-4 | PasswordField de 005 reutilizado, oculto por defecto y new-password; formularios con estado local |
+| DG-5 | account-rules importa la política de email de profile; no hay política duplicada |
+| DG-6 | no-console ya cubre src completo; admins-integrity comprueba que ESLint rechaza una llamada ficticia |
+| DG-7 | password-rules expone validateNewPassword/confirmationMatches; validatePassword conserva reglas del perfil; operation reexporta OpIdentity |
+| PT-1 | Aplicado valor por defecto: me exactamente no gestionable; creación rechaza también trim/lowercase me |
+| PT-2 | Aplicado: todas las escrituras de admins/api.ts usan forbidden caller |
+
+Responsables: cliente/guard/componentes siguen perteneciendo a 001; email/contraseñas/identidad compartidos a 005; coordinador y pantalla a 006. No se modificaron los documentos de 001/005 en este incremento. La referencia histórica de 001 «004 (antes 006)» sigue siendo una corrección documental pendiente en su módulo propietario.
+
+Las filas externas de la sección 3 conservan su estado abierto. Se revisaron rutas, middleware y versión de bcrypt por lectura el 2026-10-25; no hubo prueba real, cambio de configuración ni cambio de backend. Autorización real y CORS no quedan resueltos por mocks. P6/D5 y PE-1 continúan bloqueando producción; PE-2/PE-3 se advierten en la UI, PE-4/PG-1–PG-3 requieren comprobación real.

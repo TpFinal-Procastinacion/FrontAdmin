@@ -1,4 +1,4 @@
-import type { AdminProfile, Rol } from '../api/adapters/admins';
+import { isRol, type AdminProfile, type Rol } from '../api/adapters/admins';
 import type { ReadResult } from './storage';
 
 export type SessionStatus =
@@ -15,7 +15,7 @@ export interface Credential {
   timezone: string;
 }
 
-export type Notice = 'expired' | 'loggedOut';
+export type Notice = 'expired' | 'loggedOut' | 'passwordChanged';
 export type LoginError = 'invalidCredentials' | 'network' | 'server' | 'timezone' | 'generic';
 export type RejectionReason = 'profileUnavailable' | 'inactive';
 
@@ -55,12 +55,13 @@ export type SessionEvent =
   | { type: 'LOGIN_OK'; generation: number; credential: Credential }
   | { type: 'LOGIN_FAIL'; generation: number; error: LoginError }
   | { type: 'PROFILE_OK'; generation: number; profile: AdminProfile }
+  | { type: 'PROFILE_UPDATED'; generation: number; expectedAdminId: number; profile: AdminProfile }
   | { type: 'PROFILE_REJECTED'; generation: number; reason: RejectionReason }
   | { type: 'PROFILE_UNAUTHORIZED'; generation: number }
   | { type: 'PROFILE_TRANSIENT'; generation: number }
   | { type: 'RETRY'; generation: number }
   | { type: 'EXPIRED'; generation: number }
-  | { type: 'LOGOUT' };
+  | { type: 'LOGOUT'; reason?: 'passwordChanged' };
 
 const CLEAN = {
   credential: null,
@@ -120,7 +121,7 @@ export function sessionReducer(state: SessionState, event: SessionEvent): Sessio
       return { ...state, status: 'authenticated', profile: event.profile, hint: null };
 
     case 'PROFILE_REJECTED':
-      if (state.status !== 'verifyingProfile') return state;
+      if (state.status !== 'verifyingProfile' && state.status !== 'authenticated') return state;
       return {
         ...state,
         status: 'rejected',
@@ -128,6 +129,13 @@ export function sessionReducer(state: SessionState, event: SessionEvent): Sessio
         ...CLEAN,
         rejection: event.reason,
       };
+
+    case 'PROFILE_UPDATED':
+      if (state.status !== 'authenticated' || state.profile?.adminId !== event.expectedAdminId || event.profile.adminId !== event.expectedAdminId) return state;
+      if (!isRol(event.profile.rol) || !event.profile.isActive) {
+        return { ...state, status: 'rejected', generation: state.generation + 1, ...CLEAN, rejection: !isRol(event.profile.rol) ? 'profileUnavailable' : 'inactive' };
+      }
+      return { ...state, profile: event.profile };
 
     case 'PROFILE_UNAUTHORIZED':
       if (state.status !== 'verifyingProfile') return state;
@@ -162,7 +170,7 @@ export function sessionReducer(state: SessionState, event: SessionEvent): Sessio
         ...state,
         status: 'anonymous',
         generation: state.generation + 1,
-        notice: 'loggedOut',
+        notice: event.reason ?? 'loggedOut',
         ...CLEAN,
       };
   }

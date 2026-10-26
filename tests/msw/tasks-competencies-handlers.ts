@@ -34,6 +34,13 @@ export function challengesSummaryHandler(body: unknown, status = 200) {
  * de forma dinámica para cubrir los tres filtros sin registrar tres handlers.
  */
 export const tasksCompetenciesHandlers = [
+  http.get(`${ANALYTICS}/tasks/summary`, ({ request }) => {
+    const url = new URL(request.url);
+    const status = url.searchParams.get('status') ?? 'all';
+    (tcCalls['tasks/summary'] ??= []).push(url);
+    return HttpResponse.json({ status_filter: status, avg_tasks_per_user: 0.6,
+      avg_completed_tasks_per_user: status === 'not-completed' ? 0.2 : 0.4 });
+  }),
   http.get(`${ANALYTICS}/tasks/by-status`, ({ request }) => {
     const url = new URL(request.url);
     const status = url.searchParams.get('status') ?? 'all';

@@ -6,7 +6,7 @@ const REQUEST_TIMEOUT_MS = 15_000;
 export type Query = Readonly<Record<string, string | number>>;
 
 export interface RequestOptions {
-  method?: 'GET' | 'POST';
+  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   query?: Query;
   body?: unknown;
   token?: string;
@@ -84,9 +84,17 @@ export interface ClientBindings {
 }
 
 let bindings: ClientBindings | null = null;
+let unauthorizedGeneration: number | null = null;
 
 export function configureClient(next: ClientBindings | null): void {
   bindings = next;
+  unauthorizedGeneration = null;
+}
+
+function notifyUnauthorized(binding: ClientBindings, generation: number) {
+  if (binding !== bindings || binding.getGeneration() !== generation || unauthorizedGeneration === generation) return;
+  unauthorizedGeneration = generation;
+  binding.onUnauthorized(generation);
 }
 
 export interface ProtectedOptions {
@@ -97,7 +105,27 @@ export interface ProtectedOptions {
 
 export async function requestProtected(
   path: string,
-  { query, signal, expectedGeneration }: ProtectedOptions,
+  options: ProtectedOptions,
+): Promise<unknown> {
+  return requestWithSession(path, options);
+}
+
+export interface MutationOptions {
+  method: 'POST' | 'PATCH' | 'DELETE';
+  body?: unknown;
+  expectedGeneration: number;
+  signal?: AbortSignal;
+  forbidden: 'caller' | 'global';
+}
+
+/** Las escrituras no se cancelan por abandonar una pantalla; sí al terminar la sesión. */
+export function requestProtectedMutation(path: string, options: MutationOptions): Promise<unknown> {
+  return requestWithSession(path, { ...options, signal: options.signal ?? new AbortController().signal });
+}
+
+async function requestWithSession(
+  path: string,
+  { query, signal, expectedGeneration, method = 'GET', body }: ProtectedOptions & { method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'; body?: unknown },
 ): Promise<unknown> {
   if (!bindings) throw new ApiError('aborted');
   const b = bindings;
@@ -109,7 +137,7 @@ export async function requestProtected(
   }
   const expiresAt = b.getExpiresAt();
   if (expiresAt === null || expiresAt <= Date.now()) {
-    b.onUnauthorized(expectedGeneration);
+    notifyUnauthorized(b, expectedGeneration);
     throw new ApiError('aborted');
   }
 
@@ -121,6 +149,8 @@ export async function requestProtected(
 
   try {
     const result = await requestJson(path, {
+      method,
+      body,
       query,
       token,
       timezone: b.getTimezone() ?? undefined,
@@ -131,7 +161,7 @@ export async function requestProtected(
   } catch (error) {
     if (b.getGeneration() !== expectedGeneration) throw new ApiError('aborted');
     if (error instanceof ApiError && error.kind === 'unauthorized') {
-      b.onUnauthorized(expectedGeneration);
+      notifyUnauthorized(b, expectedGeneration);
     }
     throw error;
   } finally {

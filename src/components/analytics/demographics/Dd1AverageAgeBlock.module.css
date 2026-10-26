@@ -1,2 +1,2 @@
-.value { font-size: 1.8rem; font-weight: 700; }
-.legend { font-size: 0.85rem; color: var(--color-text-muted, #44546a); }
+.value { font-size: var(--text-metric); font-weight: 700; }
+.legend { font-size: var(--text-sm); color: var(--color-text-muted); }

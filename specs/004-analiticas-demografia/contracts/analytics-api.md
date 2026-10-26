@@ -1,6 +1,8 @@
 # Contrato consumidor: demografía y dispositivos
 
-**Feature**: `004-analiticas-demografia`. **Fecha de revisión**: 2026-10-14. **Estado**: diseño; ni implementado ni validado en ejecución.
+**Revisión local 26/10/2026: P10 cerrado, DD3 habilitada; P5/DD4 pendientes.** La matriz real de colisiones pasó con dos clientes, caché fría/caliente, filtro vacío y denominador global. Redis usa `country:v2:all` y `country:v2:filter:<SHA256 del texto exacto>`, sin lower(). `contractRevision=P3-tareas-P10-20261026`; backendRevision por hashes, fecha y responsable en [evidencia](../../../docs/verificacion-tareas-pais.md). Esta actualización prevalece sobre las notas de auditoría previas. Firebase original sigue pendiente de acceso.
+
+**Feature**: `004-analiticas-demografia`. **Fecha de revisión**: 2026-10-14. **Estado**: alcance disponible implementado y verificado con mocks; evidencia real pendiente (auditoría 2026-10-25 al final).
 
 Fija el consumo de DD1–DD4, las condiciones de habilitación y la evidencia requerida. No modifica APIAdmin, ETL, spec ni contrato compartido.
 
@@ -116,3 +118,24 @@ entorno, una versión de API, o cambios locales sin ejecución ni revisión.
 | ETL descarta al usuario completo por edad inválida | P11: población = usuarios sincronizados; no bloquea |
 | `/devices` = modelo o plataforma | P5: DD4 no disponible |
 | CORS no configurado en FastApi | P1: condiciona la integración en navegador |
+
+## Auditoría de implementación (2026-10-25)
+
+DD1/DD2 tienen implementación y evidencia **simulada**; la integración real y P1 siguen pendientes.
+`reviewRef` identifica el contrato consumidor revisado, no prueba una ejecución real. DD3/DD4 permanecen
+bloqueadas con cero consumo; no hay evidencia externa nueva que cierre P10 o P5.
+
+| Id | Responsable | Estado / evidencia disponible |
+|---|---|---|
+| P1 | APIAdmin / QA | Sin preflight ni navegador contra instancia real; no cerrado |
+| P5 | App/Firebase, ETL, APIAdmin | Sin contrato de marca; modelo/platform no lo sustituye |
+| P10 | APIAdmin / QA | La fuente local aún usa country.lower() y clave global; falta matriz real y revisión |
+| P11 | ETL / QA | Persisten rango en UserRecord y descarte de validación; no hay prueba de corrección |
+| E5 | App / APIAdmin | Sin vocabulario cerrado nuevo; se conserva el rótulo inclusivo |
+| E6 | APIAdmin | Sin revisión nueva de A14; porcentaje de país permanece unconfirmed |
+| P9 | APIAdmin | Edad sin response_model; adaptación validada por cliente |
+
+Las pruebas `integration-real` de edad, género y dispositivos están preparadas y omitidas sin configuración
+explícita. Ni estas pruebas sin ejecutar, ni los tests de slots con recursos sintéticos, habilitan métricas.
+DP-1 a DP-7 conservan su estado de propuesta; aislamiento y evidencia por escenario en `../quickstart.md`.
+La revisión manual de layout y lector sigue pendiente (T076). No se modificó la spec ni el contrato compartido.

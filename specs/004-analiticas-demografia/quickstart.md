@@ -1,50 +1,58 @@
 # Quickstart: 004-analiticas-demografia
 
 Guía de verificación. 001/002/003 están implementados en `FrontAdmin/`; esta feature añade el módulo propio
-`src/analytics/demographics/` + `src/components/analytics/demographics/`, sin modificar los archivos de 002/003.
+`src/analytics/demographics/` + `src/components/analytics/demographics/`, reutilizando los componentes de 002 y la composición existente de 003.
 
-## Estado de implementación (2026-10-23, /speckit.implement)
+## Estado de implementación (2026-10-25, /speckit.implement)
 
-**Entregado (ejecutado con mocks, verificado con Node.js portátil — ver nota abajo)**:
-- DD1 (edad promedio) y DD2 (género) operativos end-to-end: adapters, store, hook, componentes, sección montada en
-  `DashboardPage.tsx` junto a "Actividad y uso" (002) y "Tareas y competencias" (003), con un único botón "Actualizar"
-  combinado (`refreshAll` en `DashboardPage` llama a los tres stores).
-- DD3 (país) y DD4 (marca) `disabled` por defecto, con los mensajes exactos del contrato; **cero solicitudes** a
-  `/country` ni `/devices` (verificado por el guardia "solicitud inesperada sin handler MSW" en `tests/setup.integration.ts`:
-  no se registró handler para esos endpoints, así que cualquier llamada hubiera hecho fallar la suite).
-- Tests: 7 archivos unit (`demo-availability`, `demo-adapters-common`, `demo-adapter-age`, `demo-labels-gender`,
-  `demo-percent`, `demo-adapter-distribution`, `demo-formatters`) + 2 archivos integration (`demo-age-block`,
-  `demo-gender-block`) con MSW (`tests/msw/demographics-handlers.ts`). `analytics-a11y.test.tsx` se actualizó para
-  contemplar las nuevas regiones (17 en total: 5 de 002 + 7 de 003 + 5 de 004) y sigue sin violaciones de axe.
-- `npm run typecheck`, `npm run lint` y `npm test` (311 tests, 39 archivos) pasan limpios tras la integración.
+**57 tareas verificadas de 79** para la entrega disponible. Las 18 tareas CONDICIONADAS
+(T045–T055, T066–T072) siguen bloqueadas por P10/P5. T031, T041 y T065 tienen pruebas reales creadas,
+pero permanecen pendientes de ejecución contra el entorno real. T076 conserva la revisión manual pendiente.
+Las casillas de `tasks.md` indican trabajo verificado, con las equivalencias de rutas descritas aquí.
 
-**Simplificaciones conocidas respecto a tasks.md** (documentadas para no confundir "tarea escrita" con "implementación
-verificada", como exige la regla del propio tasks.md):
-1. No se crearon archivos separados `adapters.ts`/`filters.ts`/`query-keys.ts`/`reducer.ts` ampliando los de 002 (SD-2,
-   SD-3, SD-5, SD-6, SD-7, SD-8): se optó por un módulo autocontenido (`src/analytics/demographics/*`), igual que se
-   hizo con 003, para no tocar código compartido. Las reglas de validación/formato equivalentes sí existen, solo que en
-   archivos propios (`adapters/common.ts`, `percent.ts`, `formatters.ts`).
-2. DD3/DD4 no tienen `CountrySelect`, `labelFor`/`sortCountries` de país, ni adapters de país/marca: siguen el camino
-   "entrega parcial" de T042–T044/T062–T065 (bloqueadas, sin consulta), tal como indica tasks.md. Las tareas
-   CONDICIONADAS (T045–T055, T066–T072) no se ejecutaron porque P10 y P5 siguen abiertos.
-3. No se crearon `tests/integration-real/*.real.test.ts` (T031, T041, T065): no hay entorno con APIAdmin real
-   disponible en este sandbox. Si se dispone de uno, agregar esas pruebas y registrar el resultado en §B.
-4. No se escribió un test de integridad estática dedicado (T077) ni se tocó `contracts/shared-changes.md` (T078):
-   no hay cambios compartidos que marcar como aplicados, dado el punto 1.
+- DD1 y DD2 operativos con un único “Actualizar” junto a 002/003. DD3 y DD4 sin selector, cifras, hora ni
+  reintento, y sin tráfico a país o dispositivos, incluso con handlers simulados que ofrecen modelos.
+- Corregido el coordinador: memoria del último éxito por scope/recurso, promesa compartida en curso,
+  `ensureLoaded` idempotente y actualización/reintento deliberados. Red/5xx conserva valor **o vacío** y hora
+  originales; respuesta inválida/4xx oculta los datos. La sesión abortada cancela y vacía inmediatamente.
+- Tipos, claves codificadas, filtro abierto, slots y protección de respuestas tardías implementados. Las pruebas
+  inyectan recursos sintéticos para DD3: 20 cambios desordenados, retorno a una clave exitosa y `finally` viejo.
+  Esto verifica infraestructura, no la UI futura de país ni P10. Producción no registra endpoints/adapters de país o marca.
+- Género usa las barras y la tabla compartidas ampliadas con porcentaje y posiciones estables. Orden fijo
+  Hombre/Mujer/No binario, categorías desconocidas preservadas, singular con 1, denominador y aviso de 12 horas visibles.
+- Textos centralizados, pruebas de integridad, estados, sesión y accesibilidad dedicadas. Tabla con caption,
+  encabezados y porcentaje; barras decorativas; regiones y reintentos en el orden visual.
+- 001, 002 y 003 **tienen código y pruebas**, y sus regresiones pasan. Esto no cierra los gates externos propios
+  de 003 (sus métricas bloqueadas conservan su estado); el texto de 2026-10-14 sobre “solo diseño” era histórico.
 
-**Nota de entorno**: este sandbox no tenía Node.js/npm instalados ni acceso a sudo/apt/snap/docker. Se resolvió
-descargando un Node.js v20.18.1 portátil desde nodejs.org a `~/.local/node` (sin sudo). Para reproducir:
-`export PATH="$HOME/.local/node/bin:$PATH"` antes de cualquier comando `npm`/`node` en una terminal nueva.
+**Arquitectura final / equivalencias de tareas**: se conserva el módulo propio ya existente de 004.
+`types.ts`, `resources.ts`, `store.ts`, `filters.ts`, `adapters/common.ts`, `formatters.ts` y `percent.ts` de
+`src/analytics/demographics/` implementan las capacidades de T005–T019/T060; no se añade otro reducer ni se
+reescriben los proveedores de 002/003. `store.ts` gobierna memoria y slots; `useDemographics.ts` lo liga a la sesión.
+`DashboardPage.tsx` ya compone los tres stores. SD-4 sí se aplica a `HorizontalBarChart.tsx`/`DataTable.tsx` compartidos.
+El indicador de edad conserva su presentación propia para un decimal; `QueryTimestamp` y `DataFreshnessNotice`
+se reutilizan. Estilos comunes en `DemoBlock.module.css` y `DemographicsSection.module.css` cubren DD2–DD4.
+`tests/setup.integration.ts` sustituye la ruta de setup propuesta; la suite incluye `tests/a11y/`.
+El selector y el orden/adapters específicos de país y marca siguen en las tareas condicionadas.
+
+**Verificación (2026-10-25)**: Node 24.11.1/npm 11.6.2 en Windows. `npm.cmd ci`, typecheck, lint y build ejecutados.
+La suite completa final pasó: **404 pruebas correctas y 7 omitidas** (51 archivos correctos y 3 de integración real omitidos; 54 en total). No se incorporaron frameworks ni dependencias de runtime.
+PowerShell bloquea `npm.ps1`: en este equipo se usa `npm.cmd`. Vitest/Vite necesitaron ejecución fuera del sandbox
+porque esbuild no podía leer directorios superiores; la instalación inicial falló por EACCES de red.
+
+**Límites de la evidencia**: no hay API real, credencial ni base de referencia configuradas. Las pruebas reales
+se omiten explícitamente; no se declara P1 cerrado. Los intentos de navegador local agotaron el tiempo al navegar
+antes de cargar la sección: no se certifican 320/768/1280 px ni lector de pantalla. Axe/RTL sí pasaron; jsdom no mide layout.
 
 ## Prerrequisitos
 
-| Prerrequisito | Para qué | Estado (2026-10-23) |
+| Prerrequisito | Para qué | Estado (2026-10-25) |
 |---|---|---|
 | 001 implementado (sesión, `requestProtected`, rutas) y G-TEST resuelto | todo | hecho |
-| 002 implementado con los cambios compartidos SD-1 a SD-8 | dashboard, coordinador, tabla y barras | hecho (no se amplió; módulo propio, ver nota arriba) |
+| 002 implementado con los cambios compartidos SD-1 a SD-8 | dashboard, coordinador, tabla y barras | capacidades verificadas; módulo propio y componentes compartidos, ver equivalencias |
 | 003 (disponibilidad por métrica, recursos, registro de secciones) | gates y composición | hecho |
 | APIAdmin (FastApi) con PostgreSQL y Redis y el conjunto de referencia cargado | pruebas reales | no disponible en este sandbox |
-| `CORS_ALLOW_ORIGINS=http://localhost:5173` en FastApi (P1) | navegador real | configurado como `*` no bloqueante (ver APIAdmin/FastApi) |
+| `CORS_ALLOW_ORIGINS=http://localhost:5173` en FastApi (P1) | navegador real | pendiente de preflight y navegador real; configuración efectiva no verificada |
 | Un administrador activo `Admin` y otro `SUPERADMIN` | roles | no disponible en este sandbox |
 
 **Conjunto de referencia (simulado o cargado en la base de prueba)**: 10 usuarios sincronizados; edades 18, 20, 22, 26, 28, 30 (cuatro sin edad) → promedio 24,0; género Hombre 4,
@@ -90,3 +98,82 @@ Teclado completo, foco visible, lector de pantalla en las tablas, 320 / 768 / 12
 ## Qué no es evidencia
 
 Una prueba con mocks para un gate; un valor numérico presente; una respuesta de forma válida; la validación de etiqueta o de coherencia de `/country`; un `/devices` con modelos; `0`; o cambios locales de P1/P10/P11 sin ejecución y sin revisión.
+
+
+## Registro de verificación y pendientes (2026-10-25)
+
+| Escenario | Resultado | Evidencia |
+|---|---|---|
+| A1 edad | PASS simulado | demo-adapter-age, demo-age-block: número, string, null, cero, ausente e inválidos |
+| A2 género | PASS simulado | demo-adapter-distribution, demo-labels-gender, demo-gender-block: referencia, repetidas, desconocidas, ausentes, 99,99/100,01, errores |
+| A3 porcentajes | PASS unit/UI disponible | demo-percent: twoDecimals/roundingCause/unconfirmed; género con 1 y porcentaje 0 |
+| A4 bloqueos | PASS simulado | demo-unavailable-country/brand, demo-availability/resources/store; handlers de modelos no consumidos |
+| A5 país habilitado | NO EJECUTADO / G-P10 | No se implementó UI ni adapter condicionado; no hay evidencia de P10 |
+| A6 concurrencia | PASS de infraestructura simulada | demo-slots: 20 cambios, abortos, memoria por key, descarte de éxito/error/finally; no certifica país real |
+| A7 aislamiento | PASS en alcance disponible | demo-states + regresiones del dashboard; retry local, actualización en paralelo y sin barrera |
+| A8 conservación | PASS simulado | demo-store/demo-states: red/5xx retiene valor o vacío y hora; inválida/4xx sin dato; nunca otro país |
+| A9 sesión | PASS simulado | demo-session + demo-slots: 401 concurrentes y tardío, expiración, logout, scope, recarga, sin storage de analíticas |
+| A10 textos/integridad | PASS estático/UI | demo-copy, demo-integrity y axe; mensajes sin detalle interno, sin inferencias ni cruces de respuestas |
+| B1–B5 API real | OMITIDOS / PENDIENTES | T031/T041/T065 creadas; no hay entorno/credencial/fixture real configurados |
+| C DD3/DD4 | BLOQUEADOS | T045–T055/T066–T072, P10/P5 abiertos; lectura local no equivale a ejecución real |
+| D semántica y teclado | PASS RTL/axe | demographics-section.a11y: encabezados/caption, denominador, barras decorativas, orden de retry y Enter |
+| D layout/lector | PENDIENTE T076 | Navegador local agotó tiempo antes de navegar; no se certifica layout ni lectura manual |
+
+### Cómo ejecutar la verificación real preparada
+
+`npm.cmd run test:real` selecciona el proyecto `integration-real`; sin activación las pruebas se omiten.
+Configurar en la terminal `RUN_REAL_DEMOGRAPHICS=1`, `REAL_API_BASE_URL` y `REAL_API_TOKEN` (cuenta de prueba,
+sin versionar ni imprimir el token). `REAL_PANEL_ORIGIN` por defecto es `http://localhost:5173`.
+
+- `REAL_DEMO_REFERENCE=1`: exige el conjunto de 10 usuarios de esta guía; no crea ni modifica la base.
+- `REAL_DEMO_EMPTY=1`: ejecutar en una **corrida separada**, contra la base vacía/sin edades preparada externamente.
+- `REAL_DEMO_COLD_CACHE=1`: habilita la comprobación estricta número en cache miss/texto en cache hit; requiere
+  preparar externamente una caché fría con edades no nulas **antes** de la suite. El frontend no la limpia.
+- Un preflight por HTTP no reemplaza una consulta autenticada desde el navegador. P1 no se cierra por ese caso aislado.
+- El guardia de dispositivos es informativo; una evolución de contrato requiere revisión, nunca habilita DD4.
+- Ninguna prueba con mocks o de infraestructura satisface la matriz real de P10 ni el contrato de P5.
+
+### Propuestas aisladas (no se registra aprobación de negocio)
+
+| Decisión | Estado y punto de cambio |
+|---|---|
+| DP-1 | Propuesta conservada: rango 0–120 aislado en adapters/age-average.ts |
+| DP-2 | Propuesta conservada: filtros/opciones de filas; selector pendiente G-P10 |
+| DP-3 | Propuesta conservada: texto de país vacío reservado; UI pendiente G-P10 |
+| DP-4 | Propuesta conservada: coherencia ±0,01 en adapters/common.ts como defensa; validación específica de país pendiente |
+| DP-5 | Propuesta conservada: sortGender fijo; orden de países pendiente G-P10 |
+| DP-6 | Propuesta conservada: “Sin nombre” centralizado; uso en país pendiente G-P10 |
+| DP-7 | Propuesta conservada: bloqueo completo DD3, sin exposición global ni filtrada; no se relajó |
+
+### Trazabilidad de cierre (plan.md)
+
+| Requisitos | Evidencia / estado |
+|---|---|
+| FR-001–FR-005 | Dashboard/roles y cuatro bloques; lectura, sin acciones de edición; población sincronizada |
+| FR-006–FR-012, SC-001/SC-002 | Edad, distribución y rótulos, pruebas unitarias/MSW |
+| FR-011, FR-013–FR-018, SC-003 | País habilitado condicionado; tipos, filtros y slots verificados sin endpoint ni UI productivos |
+| FR-019a/b, FR-020–FR-023, SC-004 | Disponibilidad + cero consultas; no marca inferida |
+| FR-024–FR-027, SC-005 | Validación estricta completa y filas repetidas por posición |
+| FR-028–FR-033, SC-007/SC-008 | Coordinador/estados/sesión, conservación y cancelación por scope |
+| FR-018/FR-031, SC-006 | Carrera de 20 selecciones simuladas; resultado final y memoria correctos |
+| FR-034–FR-038, SC-010 | Barras por cantidad, tabla equivalente, formatos, axe/teclado; layout/lector pendientes |
+| FR-039, SC-011 | copy.ts y auditoría de integridad; errores normalizados en español |
+| SC-009 | Adapter y formato de una única respuesta, sin cruces ni cambio de denominador |
+
+### Comprobaciones finales
+
+| Comprobación | Resultado 2026-10-25 |
+|---|---|
+| Checklist requirements.md (solo lectura) | PASS: 27/27, sin pendientes |
+| npm.cmd run typecheck | PASS |
+| npm.cmd run lint | PASS |
+| npm.cmd run build | PASS: 147 módulos compilados |
+| npm.cmd test | PASS: 404 correctas; 7 reales omitidas; 51 archivos correctos y 3 omitidos |
+| Regresiones 001/002/003 | PASS dentro de la suite completa; disponibilidad y filtros previos conservados |
+| git diff --check | PASS |
+| Hooks before/after implement | No existe .specify/extensions.yml; ninguno registrado |
+| Tareas de 004 | 57 verificadas; 18 condicionadas y 4 pendientes de evidencia real/manual |
+
+## Actualización 26/10/2026: promedios de tareas y país
+
+TC1/TC2 y DD3 habilitados tras cerrar P3 (solo tareas) y P10 con API/PostgreSQL/Redis reales. Ver [evidencia y comandos](../../docs/verificacion-tareas-pais.md). Para conectar el proyecto original en Linux: [guía](../../docs/puesta-en-marcha-linux.md). No se certifica la extracción original de Firebase; falta acceso autorizado.

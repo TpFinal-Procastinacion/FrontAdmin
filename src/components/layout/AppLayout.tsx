@@ -33,6 +33,7 @@ export function AppLayout() {
 
   return (
     <div className="layout">
+      <a className="skip-link" href="#contenido" onClick={(event) => { event.preventDefault(); document.getElementById('contenido')?.focus(); }}>Saltar al contenido</a>
       <Header
         menuOpen={menuOpen}
         onToggleMenu={() => setMenuOpen((open) => !open)}
@@ -41,9 +42,9 @@ export function AppLayout() {
       />
       <div className="layout__body">
         <Nav id={NAV_ID} open={menuOpen} onNavigate={closeMenu} />
-        <div className="layout__content">
+        <main id="contenido" tabIndex={-1} className="layout__content">
           <Outlet />
-        </div>
+        </main>
       </div>
     </div>
   );

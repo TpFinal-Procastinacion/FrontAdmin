@@ -50,6 +50,14 @@ describe('requestProtected', () => {
     expect(init.headers['X-Client-Timezone']).toBe('America/Argentina/Buenos_Aires');
   });
 
+  it.each(['São Tomé', 'a b', 'a&b=c', '100%', "Côte d'Ivoire", ' Argentina '])('codifica country sin alterar %j (004:T002)', async (country) => {
+    setup();
+    const fetchMock = vi.fn().mockResolvedValue(ok());
+    vi.stubGlobal('fetch', fetchMock);
+    await requestProtected('/api/x', { query: { country }, signal: new AbortController().signal, expectedGeneration: 1 });
+    expect(new URL(fetchMock.mock.calls[0][0]).searchParams.get('country')).toBe(country);
+  });
+
   it('cancela si aborta la señal del llamador', async () => {
     setup();
     vi.stubGlobal('fetch', vi.fn((_u: string, init: RequestInit) => new Promise((_r, rej) => {

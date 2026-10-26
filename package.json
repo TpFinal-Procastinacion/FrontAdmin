@@ -8,6 +8,7 @@
     "build": "npm run typecheck && vite build",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:real": "vitest run --project integration-real",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json"
   },

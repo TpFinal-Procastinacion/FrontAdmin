@@ -6,6 +6,7 @@ import { TextField } from '../components/form/TextField';
 import type { LoginError, Notice, RejectionReason } from '../session/machine';
 import { SESSION_MESSAGES } from '../session/messages';
 import { useSession } from '../session/useSession';
+import { PageHeader } from '../components/ui/PageHeader';
 
 export const LOGIN_ERROR_MESSAGES: Record<LoginError, string> = {
   invalidCredentials: 'Usuario o contraseña incorrectos',
@@ -24,6 +25,7 @@ export const REJECTION_MESSAGES: Record<RejectionReason, string> = {
 export const NOTICE_MESSAGES: Record<Notice, string> = {
   expired: SESSION_MESSAGES.expired,
   loggedOut: SESSION_MESSAGES.loggedOut,
+  passwordChanged: SESSION_MESSAGES.passwordChanged,
 };
 
 export function LoginPage() {
@@ -73,7 +75,7 @@ export function LoginPage() {
 
   return (
     <main className="login">
-      <h1>Ingresar al panel</h1>
+      <PageHeader title="Ingresar al panel" />
       {notice && !message ? <Alert>{NOTICE_MESSAGES[notice]}</Alert> : null}
       {message ? <Alert kind="error">{message}</Alert> : null}
       <form onSubmit={onSubmit} noValidate>

@@ -8,12 +8,13 @@ const TITLE: Record<TaskGroup, string> = {
   'not-completed': 'Promedio de tareas no completadas por usuario',
 };
 
-/** TC2 — Promedio de tareas completadas/no completadas por usuario (bloqueada por P3). */
+/** TC2 — tareas del grupo / todos los usuarios sincronizados. */
 export function Tc2AvgGroupTasksBlock({ view, group, onChangeGroup, retry }: {
   view: TcBlockView; group: TaskGroup; onChangeGroup: (group: TaskGroup) => void; retry: () => void;
 }) {
   const title = view.kind === 'ready' && view.result.metric === 'TC2' ? TITLE[view.result.group] : TITLE[group];
   return <TcBlock title={title} view={view} retry={retry}>
+    {view.kind !== 'unavailable' && <p>Sobre todos los usuarios sincronizados, incluidos quienes no tienen tareas.</p>}
     {view.kind !== 'unavailable' && (
       <TaskStatusFilter
         id="tc2-filter" label="Estado de las tareas" options={TC2_OPTIONS} value={group}

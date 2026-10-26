@@ -8,7 +8,7 @@ export function DemoBlock({ title, view, retry, emptyText, children }: {
   title: string; view: DemoBlockView; retry: () => void; emptyText?: string; children?: ReactNode;
 }) {
   const id = useId();
-  return <section className={styles.block} aria-labelledby={`${id}-title`}>
+  return <section className={styles.block} aria-busy={view.kind === 'loading' || undefined} aria-labelledby={`${id}-title`}>
     <h3 id={`${id}-title`}>{title}</h3>
     <DemoBlockState view={view} retry={retry} emptyText={emptyText} />
     {children}

@@ -1,5 +1,7 @@
 import { useSession } from '../../session/useSession';
 import type { Ref } from 'react';
+import { Button } from '../form/Button';
+import { Icon } from '../ui/Icon';
 
 export interface HeaderProps {
   menuOpen: boolean;
@@ -13,7 +15,7 @@ export function Header({ menuOpen, onToggleMenu, menuButtonRef, navId }: HeaderP
   return (
     <header className="header">
       {/* Visible solo bajo 768 px (CSS). */}
-      <button
+      <Button variant="secondary"
         ref={menuButtonRef}
         type="button"
         className="header__menu"
@@ -21,8 +23,8 @@ export function Header({ menuOpen, onToggleMenu, menuButtonRef, navId }: HeaderP
         aria-controls={navId}
         onClick={onToggleMenu}
       >
-        Menú
-      </button>
+        <Icon name="menu" />Menú
+      </Button>
       <strong className="header__title">Panel de administración</strong>
       {profile ? (
         <span className="header__user">
@@ -30,9 +32,9 @@ export function Header({ menuOpen, onToggleMenu, menuButtonRef, navId }: HeaderP
         </span>
       ) : null}
       {/* El logout es local: no se promete revocación en el servidor (FR-026). */}
-      <button type="button" className="header__logout" onClick={logout}>
+      <Button variant="secondary" type="button" className="header__logout" onClick={logout}>
         Cerrar sesión
-      </button>
+      </Button>
     </header>
   );
 }

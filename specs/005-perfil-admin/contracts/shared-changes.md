@@ -1,41 +1,35 @@
-# Cambios compartidos requeridos
+# Cambios compartidos de 005 — aplicados
 
-**Feature**: `005-perfil-admin`. Ninguno se aplica en este paso: se registran para el módulo propietario. 001 está solo diseñado (no hay código de la SPA), así que son cambios de diseño a incorporar en 001 o a resolver al implementarlo.
-005 no edita sus documentos.
+**Auditoría e implementación: 2026-10-25.** 001 ya tenía SPA, sesión, cliente, guards y componentes. Se verificaron
+las capacidades reales y se incorporaron SP-1 a SP-7 en sus módulos propietarios; no se creó otra sesión ni otro cliente.
+Los documentos de 001 y `docs/contrato-apiadmin.md` permanecen sin cambios.
 
-## Capacidades de 001 reutilizadas sin cambios
-
-| Capacidad (diseñada) | Origen | Uso en 005 |
+| Id | Estado y archivos | Evidencia |
 |---|---|---|
-| Estados de sesión, `generation`, `sessionAbortSignal`, `AuthenticatedSessionSnapshot` | 001 data-model §1, §6 | identidad de operación y cancelación |
-| Cliente protegido: Bearer, `X-Client-Timezone`, comparación de generación, 401 único | 001 `api/client.ts` | base de las tres operaciones |
-| `ApiError.kind` | 001 data-model §4 | mapeo de errores |
-| `getMe()` y validación de `AdminResponse` → `AdminProfile` | 001 `api/adapters/admins.ts` (T012) | `GET /me` y validación del 200 de `PATCH /me` |
-| `RequireSession`, `RequireRole`, layout, `destinations.ts`, tokens | 001 | ruta, navegación y estilo |
-| `TextField`, `PasswordField`, `Button`, `Alert` | 001 `components/form/` (T024) | formularios |
+| SP-1 / DEP-1 | Aplicado: app/router.tsx, destinations.ts, routes/routeRoles.ts | /perfil para ambos roles, menú activo y retorno seguro después de login; profile-page |
+| SP-2 / DEP-2 | Aplicado: session/context.ts, machine.ts, SessionProvider.tsx | applyProfile y PROFILE_UPDATED con generación/adminId; perfil único en memoria, email nunca persistido; session-apply-profile y email-form |
+| SP-3 / DEP-3 | Aplicado: api/client.ts | requestProtectedMutation PATCH con JSON, Bearer, zona, abort de sesión, guards antes/después y 401 único; api-client-mutation |
+| SP-4 / DEP-4 | Aplicado: api/errors.ts | fieldErrors y textDetail; descartados input/msg/ctx/cuerpo/texto. detail histórico siempre vacío, sin cause ni respuesta cruda; api-errors, errors y profile-secrets |
+| SP-5 / DEP-5 | Aplicado: components/form/PasswordField.tsx; TextField.tsx anuncia errores | Campo controlado, autocomplete, aria-pressed y reocultamiento al vaciar; password-field, password-form y axe |
+| SP-6 / DEP-6 | Aplicado: machine.ts, SessionProvider.tsx, messages.ts, LoginPage.tsx, RequireSession.tsx | endSession passwordChanged con guard, abort y generación nueva; aviso propio y replace al login, sin retorno al formulario ni revocación |
+| SP-7 | Verificado: eslint.config.js ya exige no-console para src y tests | Lint limpio, prueba en memoria detecta no-console severity 2 bajo src/profile; auditoría profile-integrity |
 
-## Cambios mínimos (propietario → cambio)
+El adaptador compartido `api/adapters/admins.ts` ahora admite email null como especifica el contrato; ignora
+campos ajenos. La incorporación de conflict/badRequest requirió completar los mensajes fijos de los bloques de
+002/003 para esos tipos. Sus métricas, filtros, endpoints y disponibilidad permanecen sin cambios funcionales;
+las regresiones completas pasaron.
 
-| Id | Propietario | Qué cambia | Por qué lo necesita 005 | Estado de la decisión |
-|---|---|---|---|---|
-| SP-1 (DEP-1) | 001 | Registrar la ruta `/perfil` ("Mi perfil", `RequireSession`, ambos roles) en `contracts/ui-routes.md`, `data-model.md` §5, `router.tsx` y activar la entrada en `destinations.ts` | 001 prevé el destino pero no su ruta | **Confirmada (DP-1)**; pendiente de aplicar en 001 |
-| SP-2 (DEP-2) | 001 | Exponer el perfil del autenticado y `applyProfile(next, { expectedGeneration, expectedAdminId })` con evento `PROFILE_UPDATED` en `machine.ts`: acepta solo en `authenticated` con identidad vigente, revalida FR-010 a FR-013, no incrementa la generación y **no persiste el email** | actualizar el perfil confirmado sin una segunda copia | Diseño; pendiente de aplicar en 001 |
-| SP-3 (DEP-3) | 001 | Operación de escritura del cliente protegido (`PATCH` con cuerpo JSON) que conserve Bearer, generación, aborto, 401 único y normalización, con opción `forbidden: "caller"` (un 403 se devuelve al llamador sin efectos globales) | los dos `PATCH` y la excepción del 403 de contraseña | Diseño; pendiente |
-| SP-4 (DEP-4) | 001 | La normalización de errores descarta `input`, `msg`, `ctx` y el cuerpo crudo al parsear; `ApiError` no conserva la respuesta; expone `fieldErrors[{field, code}]`, `textDetail` y distingue 409/400 | evitar que una contraseña eco llegue a UI, consola o trazas | Diseño; pendiente |
-| SP-5 (DEP-5) | 001 | `PasswordField` con mostrar/ocultar accesible reutilizable, `autocomplete` configurable y valor controlado desde fuera | formularios de contraseña | Diseño; pendiente |
-| SP-6 (DEP-6) | 001 | **Cierre local con aviso**: operación de cierre con motivo `passwordChanged` (limpia credencial y datos de la pestaña actual, aborta la generación, `generation++`, `replace('/login')`) y aviso en el login "Cambiaste tu contraseña. Ingresá nuevamente"; no revoca el token ni toca otras pestañas | tras un cambio confirmado de contraseña | **Requerido (Q-1 = B)**; pendiente de aplicar en 001 (hoy el logout muestra solo "Cerraste sesión", 001 FR-024) |
-| SP-7 | 001 | Regla de lint `no-console` en el cliente y en `src/profile/` | evitar rastros de secretos | Diseño; pendiente |
+## Contratos externos: ninguno se declara cerrado con mocks
 
-Estos cambios son requisitos para 001: **sus documentos no se modificaron en esta tarea**. Si 001 se implementa antes sin estos puntos, se incorporan en su módulo; 005 no los reimplementa.
+| Id | Responsable | Estado / evidencia pendiente |
+|---|---|---|
+| P1 | APIAdmin / QA | Middleware conocido; falta verificar origen real y preflight PATCH de ambas rutas en navegador |
+| PE-1 | APIAdmin | El 422 de contraseña puede incluir input. Se descarta en el cliente; la corrección del backend sigue bloqueando producción |
+| PE-2 | APIAdmin | No hay revocación confirmada; el cierre tras cambiar contraseña es local y no afecta otras sesiones |
+| PE-3 | APIAdmin | Verificación de cuenta activa y semántica del 403 propias del servidor pendientes de validación real |
+| PE-4 | APIAdmin / QA | Matriz real de 72/73/128 bytes, ASCII/multibyte y truncamiento pendiente; no se introdujo límite por bytes en el panel |
+| P6/D5 | APIAdmin / despliegue | Cuenta de entorno solo desarrollo/QA; condición de producción conservada |
 
-## Dependencias en APIAdmin, ETL y App (solo se registran)
-
-| Id | Cambio mínimo y responsable | Estado observado (2026-10-14, por lectura) | Condiciona |
-|---|---|---|---|
-| PE-1 | Omitir `input` de campos secretos en los 422 de validación (APIAdmin). **Ocultarlo en la interfaz no corrige la exposición del backend** | sin cambio (contrato §10 muestra `input` en 422) | **Bloquea producción**; el cliente ya lo descarta y no lo registra |
-| PE-2 | Revocación o versión de credencial tras cambiar la contraseña; logout remoto (APIAdmin) | sin cambio | RP-01; limitación documentada junto al cierre local acordado |
-| PE-3 | Verificar `is_active` en operaciones propias y diferenciar el 403 (APIAdmin) | sin cambio | claridad de errores; condiciones de producción ya acordadas en 001 |
-| PE-4 | Documentar y verificar el límite de **72 bytes** de bcrypt (APIAdmin) | `bcrypt==4.2.0`, no verificado en ejecución | informativo; si hay truncamiento silencioso, decidir en clarify si el panel avisa o limita en bytes |
-| P1 | CORS en `FastApi`, **incluido el preflight de `PATCH`**, verificado contra la instancia real | middleware condicional, sin origen configurado | integración en navegador |
-| P6/D5 | Admin de `.env` solo en desarrollo/QA | sin cambio | los 400 solo ocurren en desarrollo/QA; condición de producción conservada |
-| Contrato compartido | Registrar PE-1 a PE-4 en §13 y §15 cuando el equipo los acepte | no registrados | — |
+Las pruebas reales T028/T036/T048/T054 están preparadas como base, omitidas sin habilitación explícita y diferidas
+hasta después de 006 por el usuario. Ver quickstart B para la matriz completa y los casos que requieren navegador/proxy.
+La revisión manual de accesibilidad y anchos de T058 sigue pendiente. No se modificaron APIAdmin, ETL ni Firestore.

@@ -11,7 +11,13 @@ export type DemoAvailability =
 
 export type DemoResourceId =
   | { r: 'age-average' }
-  | { r: 'gender' };
+  | { r: 'gender' }
+  | { r: 'country-global' }
+  | { r: 'country-filtered'; country: string };
+
+export type DemoAvailabilityRegistry = Readonly<Record<DemoBlockId, DemoAvailability>>;
+export interface CountryOption { raw: string }
+export interface DemoSlot { activeKey: string; requestId: number }
 
 export interface DistRow {
   sourceIndex: number;
@@ -23,7 +29,10 @@ export interface DistRow {
 
 export type DemoResult =
   | { metric: 'DD1'; avgAge: number | null }
-  | { metric: 'DD2'; rows: readonly DistRow[] };
+  | { metric: 'DD2'; rows: readonly DistRow[] }
+  | { metric: 'DD3'; view: 'global'; rows: readonly DistRow[]; options: readonly CountryOption[] }
+  | { metric: 'DD3'; view: 'selected'; country: string; found: false }
+  | { metric: 'DD3'; view: 'selected'; country: string; found: true; count: number; percentage: number };
 
 export type DemoBlockErrorKind = 'network' | 'server' | 'forbidden' | 'client';
 
@@ -31,7 +40,7 @@ export type DemoBlockView =
   | { kind: 'unavailable'; gates: readonly DemoGateId[]; message: string }
   | { kind: 'loading' }
   | { kind: 'ready'; result: DemoResult; consultedAt: number; stale?: { reason: 'network' | 'server' } }
-  | { kind: 'empty'; consultedAt: number }
+  | { kind: 'empty'; consultedAt: number; stale?: { reason: 'network' | 'server' } }
   | { kind: 'error'; error: DemoBlockErrorKind; retryable: true }
   | { kind: 'invalidResponse'; retryable: true };
 
@@ -45,6 +54,9 @@ export interface DemoBlockState {
 export interface DemoDashboardState {
   scope: DemoSessionScope;
   blocks: Record<DemoBlockId, DemoBlockState>;
+  filters: { country: string | null };
+  slots: Partial<Record<DemoResourceId['r'], DemoSlot>>;
+  countryView: DemoBlockView | null;
 }
 
 /** Mapea el `kind` de `ApiError` (más amplio) al vocabulario de 004 (FR-039). */

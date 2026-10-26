@@ -14,6 +14,8 @@ import { TasksCompetenciesSection } from '../components/analytics/tasks-competen
 import { useDemographics } from '../analytics/demographics/useDemographics';
 import { DemographicsSection } from '../components/analytics/demographics/DemographicsSection';
 import styles from './DashboardPage.module.css';
+import { PageHeader } from '../components/ui/PageHeader';
+import { Button } from '../components/form/Button';
 
 function visibleResult(view: BlockView) {
   if (view.status === 'ready' || view.status === 'stale') return view.result;
@@ -47,12 +49,9 @@ export function DashboardPage() {
     void tc.store.refreshAll();
     void demo.store.refreshAll();
   }
-  return <main className={styles.dashboard}>
-    <p>Panel de analíticas</p>
-    <h1>Hola, {profile?.username}</h1>
+  return <div className={styles.dashboard}>
+    <PageHeader eyebrow="Panel de analíticas" title={<>Hola, {profile?.username}</>} description={<DataFreshnessNotice />} actions={<Button type="button" onClick={refreshAll}>Actualizar</Button>} />
     <h2>Actividad y uso</h2>
-    <DataFreshnessNotice />
-    <button type="button" className="btn" onClick={refreshAll}>Actualizar</button>
     <div className={styles.grid}>
       <MetricBlock title="Usuarios registrados" view={view} retry={() => { void store.refresh('M1'); }}>
         {result?.payload.metricId === 'M1' && <>
@@ -72,7 +71,7 @@ export function DashboardPage() {
       <MetricBlock title="Tiempo de pantalla por rango de edad"
         help="Promedio de minutos diarios por usuario, dando el mismo peso a cada persona y considerando sus días con datos, sobre todo el historial disponible."
         view={state.blocks.M3.view} retry={() => { void store.refresh('M3'); }} />
-      <MetricBlock title="Top 5 de apps" help="Promedio de minutos por día de uso de cada app, sobre todo el historial. No incluye los días en que la app no se usó"
+      <MetricBlock wide title="Top 5 de apps" help="Promedio de minutos por día de uso de cada app, sobre todo el historial. No incluye los días en que la app no se usó"
         view={state.blocks.M4.view} retry={() => { void store.refresh('M4'); }}>
         {topAppsResult?.payload.metricId === 'M4' && topAppsResult.payload.items.length > 0 && <>
           <HorizontalBarChart items={topAppsResult.payload.items} />
@@ -83,5 +82,5 @@ export function DashboardPage() {
     </div>
     <TasksCompetenciesSection state={tc.state} store={tc.store} />
     <DemographicsSection state={demo.state} store={demo.store} />
-  </main>;
+  </div>;
 }

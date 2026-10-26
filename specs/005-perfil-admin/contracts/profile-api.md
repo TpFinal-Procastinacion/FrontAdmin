@@ -1,6 +1,6 @@
 # Contrato consumidor: perfil propio
 
-**Feature**: `005-perfil-admin`. **Fecha de revisión**: 2026-10-14. **Estado**: diseño; ni implementado ni validado en ejecución.
+**Feature**: `005-perfil-admin`. **Fecha de revisión**: 2026-10-14. **Estado**: implementación de cliente verificada con mocks el 2026-10-25; evidencia real pendiente hasta después de 006.
 
 Fija el consumo de las tres operaciones, las validaciones del cliente y los errores. No modifica APIAdmin, ETL, spec ni contrato compartido.
 

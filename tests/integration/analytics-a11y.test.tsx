@@ -21,7 +21,8 @@ describe('accesibilidad del dashboard (sin certificar layout con jsdom)', () => 
     const { container } = await dashboard();
     // 5 regiones de 002 (M1-M5) + 1 región contenedora de "Tareas y competencias" (003) + 6 bloques TC1-TC6
     // + 1 región contenedora de "Demografía y dispositivos" (004) + 4 bloques DD1-DD4.
-    expect(screen.getAllByRole('region')).toHaveLength(17);
+    expect(screen.getAllByRole('region').filter(region => region.tagName === 'SECTION')).toHaveLength(17);
+    expect(screen.getByRole('region', { name: 'Top 5 de apps — min por día de uso — Todo el historial' })).toHaveAttribute('tabindex', '0');
     for (const name of ['Usuarios registrados', 'Usuarios activos', 'Tiempo de pantalla por rango de edad', 'Top 5 de apps', 'Registros por mes de alta']) {
       expect(screen.getByRole('heading', { name, level: 3 })).toBeInTheDocument();
     }

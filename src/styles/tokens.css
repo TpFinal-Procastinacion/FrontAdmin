@@ -1,23 +1,62 @@
+/* Referencia y contraste: docs/diseno-interfaz.md. */
 :root {
-  --color-bg: #fbf6e9; /* crema */
+  --color-bg: #fbf6e9;
   --color-surface: #ffffff;
-  --color-primary: #12284c; /* azul oscuro */
-  --color-primary-contrast: #ffffff;
-  --color-accent: #8fd3f4; /* celeste */
+  --color-surface-sunken: #f3ecd8;
   --color-text: #12284c;
-  --color-text-muted: #4a5a78;
-  --color-border: #b9c3d6;
+  --color-text-muted: #475775;
+  --color-primary: #12284c;
+  --color-primary-contrast: #ffffff;
+  --color-accent: #0b6b80;
+  --color-accent-hover: #085667;
+  --color-accent-soft: #d8f1f5;
+  --color-accent-soft-text: #0a5568;
+  --color-border: #d9d3bf;
+  --color-border-control: #6b7a94;
   --color-error: #a61b1b;
+  --color-error-hover: #8c1515;
   --color-error-bg: #fdeaea;
+  --color-warning: #6e4300;
+  --color-warning-bg: #fff3d1;
+  --color-warning-border: #a35f00;
+  --color-success: #16603a;
+  --color-success-bg: #e5f5ec;
+  --color-success-border: #2f8a57;
+  --color-info: #0a4d66;
   --color-info-bg: #e6f4fc;
+  --color-info-border: #2c7fa3;
   --color-focus: #0b5fff;
-
+  --color-disabled: #5f6b80;
+  --color-disabled-bg: #e9ebef;
+  --color-track: var(--color-surface-sunken);
+  --color-overlay: rgb(18 40 76 / 0.42);
+  --font-base: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-metric: 2rem;
+  --leading-body: 1.5;
+  --leading-heading: 1.25;
+  --measure: 65ch;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 1rem;
   --space-4: 1.5rem;
   --space-5: 2rem;
-
+  --space-6: 3rem;
   --radius: 0.5rem;
-  --font-base: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --radius-pill: 999px;
+  --shadow-dialog: 0 8px 24px rgb(18 40 76 / 0.18);
+  --focus-ring: 3px solid var(--color-focus);
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --content-max: 72rem;
+  --nav-width: 14rem;
+  --target-min: 2.75rem;
+  --form-max: 32rem;
+  --login-max: 26rem;
+  --dialog-max: 36rem;
 }

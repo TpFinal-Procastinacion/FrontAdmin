@@ -5,6 +5,8 @@ description: "Lista de tareas de 003-analiticas-tareas-competencias"
 
 # Tasks: Analíticas de Tareas y Competencias
 
+**Actualización 26/10/2026:** ampliación TC1/TC2 implementada y habilitada tras verificar P3 para tareas con HTTP/PostgreSQL/Redis reales. Referencia vigente: [evidencia y mapeo del contrato](../../docs/verificacion-tareas-pais.md). Recursos y adapters se consolidaron como prevé la implementación existente; las notas históricas de bloqueo no describen ya TC1/TC2. TC4–TC6 siguen pendientes. No se creó un commit nuevo ni se certifica el origen Firebase.
+
 **Feature**: 003-analiticas-tareas-competencias. **Fecha**: 2026-10-14. **Rama Git observada**: main.
 **Estado**: `/speckit.implement` ejecutado el 2026-10-23. Implementación funcional entregada como módulo propio
 (`src/analytics/tasks-competencies/` + `src/components/analytics/tasks-competencies/`), sin modificar los archivos

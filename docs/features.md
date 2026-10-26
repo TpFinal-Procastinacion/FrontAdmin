@@ -20,7 +20,7 @@
 | 002 | `002-analiticas-actividad` | Usuarios registrados, usuarios activos, tiempo de pantalla por rango de edad, top 5 de apps y registros por período (A1, A2, A3, A6, A10) | Disponible salvo A3 (**bloqueada por P2/D1**) y A10 (**bloqueada por P7**) | 001 |
 | 003 | `003-analiticas-tareas-competencias` | Tareas, desafíos y competencias (A4, A5, A7, A8, A8b, A12) | **Bloqueada en parte** (D2 para tareas; D3 y ETL para competencias) | 001, 002 (componentes) |
 | 004 | `004-analiticas-demografia` | Demografía y dispositivos: edad promedio, género, país con filtro por país y marca de dispositivo (A11, A13, A14, A9) | Edad (A11) y género (A13) disponibles; país (A14) **bloqueado por P10** (claves de caché); marca (A9) **bloqueada por P5/D4** | 001, 002 (componentes), 003 (disponibilidad por métrica) |
-| 005 | `005-…` (carpeta por crear; aún no existe) | Perfil propio: "Mi perfil", editar email y cambiar contraseña | Disponible (§3, §10) | 001 |
+| 005 | `005-perfil-admin` | Perfil propio: "Mi perfil", editar email y cambiar contraseña | Disponible (§3, §10) | 001 |
 | 006 | `006-gestion-admins` | Gestión de administradores (solo SUPERADMIN): lista, detalle, crear `Admin`, editar y eliminar | Contrato suficiente (§4, §10); incluye restablecer la contraseña de cuentas `Admin` | 001, 005 (cambios compartidos) |
 | 007 | `007-diseno-interfaz` | **Transversal.** Presentación visual y experiencia de uso: estructura, acceso, dashboard, perfil, gestión de administradores y componentes/estados compartidos | Sin contrato propio; no agrega endpoints | 001–006 (se aplica a lo implementado y a lo que se implemente) |
 
@@ -30,9 +30,9 @@ Orden sugerido: 001 → 002 → 003 → 004 → 005 → 006. La 007 no es un pas
 
 ### 007-diseno-interfaz (transversal)
 - **Incluye:** dirección visual sobria (crema, superficies claras, azul oscuro, turquesa/cian con contraste verificado), requisitos de presentación de estructura, login y sesión, dashboard, perfil, gestión de administradores y estados compartidos (carga, cero, sin datos, no disponible, error, desactualizado, operaciones pendientes/exitosas/inciertas), responsive 320 px–escritorio, accesibilidad WCAG 2.2 AA y movimiento discreto.
-- **No incluye:** cambios de requisitos, contratos, permisos, rutas, textos o reglas de sesión de 001–006; modo oscuro; bibliotecas de UI, fuentes remotas o de animación; nuevas pantallas. Los tokens finales y la estrategia técnica quedan para `/speckit.plan`.
+- **No incluye:** cambios de requisitos, contratos, permisos, rutas, textos o reglas de sesión de 001–006; modo oscuro; bibliotecas de UI, fuentes remotas o de animación; nuevas pantallas. Tokens y componentes aplicados según su plan; la revisión visual en navegador y los ajustes posteriores siguen pendientes.
 - **Carácter:** define cómo se ve y se comporta lo que otras features especifican; prevalecen siempre la constitución, el contrato y 001–006. Las pantallas de 005 y 006 se rigen por esta spec cuando se implementen.
-- **Spec:** `specs/007-diseno-interfaz/spec.md`. **Plan:** `specs/007-diseno-interfaz/plan.md` (con `research.md`, `data-model.md`, `contracts/`, `quickstart.md`); sin `tasks.md` todavía. Referencia de tokens y contraste: `docs/diseno-interfaz.md`.
+- **Spec:** `specs/007-diseno-interfaz/spec.md`. **Plan:** `specs/007-diseno-interfaz/plan.md` (con `research.md`, `data-model.md`, `contracts/`, `quickstart.md`); con `tasks.md` y ejecución de presentación registrada el 2026-10-25. Referencia de tokens y contraste: `docs/diseno-interfaz.md`.
 
 ### 001-acceso-panel
 - **Incluye:** pantalla de login (usuario, contraseña, zona horaria IANA); manejo de 401 en el login
@@ -121,7 +121,7 @@ Orden sugerido: 001 → 002 → 003 → 004 → 005 → 006. La 007 no es un pas
   El SUPERADMIN no se edita, restablece ni elimina desde la UI. La autorización la decide el backend. Contrato: §4, §10. Antes 006.
 - **No incluye:** perfil y contraseña propios (005), crear SUPERADMIN, cambiar rol o `username`, revocar sesiones, acciones masivas, exportaciones, paginación ni gestión de usuarios de la app.
 - **Pendientes externos:** P1 (middleware presente; configuración de origen y verificación real de `POST`/`PATCH`/`DELETE` pendientes; bloquea la integración real), P6/D5 y PE-1 (bloquean producción), PE-2 (desactivar, eliminar o restablecer no revoca tokens) y PE-3/PE-4; observaciones nuevas PG-1 a PG-3. Ninguno está aplicado.
-- **Spec:** `specs/006-gestion-admins/spec.md`. **Plan:** `specs/006-gestion-admins/plan.md` (con `research.md`, `data-model.md`, `quickstart.md` y `contracts/`); sin `tasks.md` todavía.
+- **Spec:** `specs/006-gestion-admins/spec.md`. **Plan:** `specs/006-gestion-admins/plan.md` (con `research.md`, `data-model.md`, `quickstart.md` y `contracts/`); con `tasks.md` y ejecución de presentación registrada el 2026-10-25.
 
 ## Equivalencias con la numeración anterior
 
@@ -140,3 +140,6 @@ Orden sugerido: 001 → 002 → 003 → 004 → 005 → 006. La 007 no es un pas
   en `docs/contrato-apiadmin.md`. Cada spec los cita por sección en lugar de copiarlos.
 - La spec del backend `APIAdmin/FastApi/specs/001-reportes-fastapi/spec.md` pertenece a APIAdmin
   y no se modifica. Las features de front la consumen a través del contrato.
+
+
+Implementación de 007 (2026-10-25): tokens compartidos con contraste automatizado, layout con salto al contenido y main único, navegación y páginas de estado, avisos/controles comunes, presentación del dashboard y sus tablas, perfil y gestión de administradores con tabla, insignias y diálogo. Sin cambios de reglas de negocio ni nuevas dependencias. Evidencia automática en el quickstart; V-1–V-8 y la auditoría visual real continúan pendientes.

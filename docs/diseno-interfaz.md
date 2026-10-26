@@ -2,7 +2,7 @@
 
 > Referencia breve de la feature [`007-diseno-interfaz`](../specs/007-diseno-interfaz/spec.md). Es la **única** descripción de los valores de tokens y de las combinaciones de contraste verificadas. La implementación vive en `src/styles/tokens.css` (fuente única de valores); si difieren, se corrige el CSS o se actualiza este documento en el mismo cambio. Qué hacer y cómo validarlo: [plan](../specs/007-diseno-interfaz/plan.md), [contrato de componentes](../specs/007-diseno-interfaz/contracts/ui-components.md) y [quickstart](../specs/007-diseno-interfaz/quickstart.md).
 
-Estado: **valores propuestos por el plan (2026-10-16), sin aprobación de diseño**. Constitución VII: no son códigos de marca oficiales.
+Estado: **valores del plan implementados el 2026-10-25 por indicación del usuario; revisión visual y ajustes posteriores pendientes**. Constitución VII: no son códigos de marca oficiales.
 
 ## Dirección visual
 
@@ -10,7 +10,7 @@ Panel de trabajo sobrio: fondo crema, superficies blancas con borde fino, texto 
 
 ## Tokens (`src/styles/tokens.css`)
 
-Se conservan los nombres existentes (los usan 001 y 002) y se agregan los nuevos. `--color-accent` hoy vale `#8fd3f4` y **no se usa** en el código; pasa a ser el turquesa de acción.
+Se conservan los nombres existentes (los usan 001 y 002) y se agregan los nuevos. `--color-accent` se migró de `#8fd3f4` al turquesa de acción `#0b6b80`.
 
 | Grupo | Token | Valor | Uso |
 |---|---|---|---|
@@ -74,6 +74,8 @@ Calculado el 2026-10-16 con la fórmula de luminancia relativa de WCAG 2.2 (scri
 | **Hallazgo previo:** borde `#b9c3d6` en campos / crema | 1,64 | 3 | **No cumple**: los campos usan `--color-border-control` |
 
 Reglas derivadas: el turquesa claro (`accent-soft`) solo es fondo, nunca texto ni borde de control; el acento nunca va como texto sobre `accent-soft` salvo `accent-soft-text`; ningún estado se comunica solo con color (siempre icono + etiqueta). Cualquier token nuevo o cambiado se agrega aquí con su ratio antes de usarse.
+
+Tokens adicionales implementados: `--color-error-hover: #8c1515` y `--color-disabled: #5f6b80` / `--color-disabled-bg: #e9ebef` usan los pares ya incluidos en la tabla. `--color-track` es alias de `--color-surface-sunken`. `--color-overlay: rgb(18 40 76 / 0.42)` es el fondo decorativo del modal; no lleva texto. Anchos: `--form-max: 32rem`, `--login-max: 26rem`, `--dialog-max: 36rem`. Las sombras laterales de ScrollRegion usan degradados funcionales de superficie/borde para señalar el desplazamiento, sin decoración de fondo.
 
 ## Movimiento
 

@@ -6,7 +6,7 @@ export type Rol = 'SUPERADMIN' | 'Admin';
 export interface AdminProfile {
   adminId: number;
   username: string;
-  email: string;
+  email: string | null;
   rol: Rol;
   isActive: boolean;
 }
@@ -23,7 +23,7 @@ export function parseAdminResponse(data: unknown): AdminProfile {
     !Number.isInteger(d.admin_id) ||
     typeof d.username !== 'string' ||
     d.username === '' ||
-    typeof d.email !== 'string' ||
+    (typeof d.email !== 'string' && d.email !== null) ||
     typeof d.is_active !== 'boolean' ||
     !isRol(d.rol)
   ) {

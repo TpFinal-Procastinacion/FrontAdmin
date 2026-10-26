@@ -24,4 +24,8 @@ describe('formatPercentWithCount', () => {
     expect(formatPercentWithCount(4, 40, 'twoDecimals')).toBe('40 %');
     expect(formatPercentWithCount(1, 33.33, 'unconfirmed')).toBe('33,33 %');
   });
+  it('roundingCause confirma la causa sin inventar precisión', () => {
+    expect(formatPercentWithCount(1, 0, 'roundingCause')).toBe('0 % por redondeo');
+    expect(formatPercentWithCount(0, 0, 'roundingCause')).toBe('0 %');
+  });
 });

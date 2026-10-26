@@ -125,7 +125,7 @@ describe('analíticas y contrato de sesión 001', () => {
   it.each(['adminId', 'timezone', 'generation'] as const)('un cambio de %s no renderiza resultados del scope anterior', async (field) => {
     let snapshot: AuthenticatedSessionSnapshot = { status: 'authenticated', generation: 1, adminId: 1, timezone: 'America/Argentina/Buenos_Aires', rol: 'Admin', expiresAt: Date.now() + 60_000, sessionAbortSignal: new AbortController().signal };
     configureClient({ getToken: () => 'test-token', getExpiresAt: () => snapshot.expiresAt, getTimezone: () => snapshot.timezone, getGeneration: () => snapshot.generation, getSessionSignal: () => snapshot.sessionAbortSignal, onUnauthorized: vi.fn() });
-    const context = (): SessionContextValue => ({ snapshot, profile: null, notice: null, loginError: null, rejection: null, login: async () => {}, retry: vi.fn(), logout: vi.fn(), expire: vi.fn() });
+    const context = (): SessionContextValue => ({ snapshot, profile: null, notice: null, loginError: null, rejection: null, login: async () => {}, retry: vi.fn(), logout: vi.fn(), expire: vi.fn(), applyProfile: () => 'discarded', endSession: vi.fn(), rejectProfile: vi.fn() });
     const tree = () => <SessionContext.Provider value={context()}><AnalyticsProvider><DashboardPage /></AnalyticsProvider></SessionContext.Provider>;
     const app = render(tree());
     await registered().findByText('5');

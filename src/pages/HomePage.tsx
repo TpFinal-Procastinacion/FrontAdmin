@@ -1,4 +1,5 @@
 import { useSession } from '../session/useSession';
+import { PageHeader } from '../components/ui/PageHeader';
 
 export function HomePage() {
   const { profile } = useSession();
@@ -7,10 +8,10 @@ export function HomePage() {
   if (!profile) return null;
 
   return (
-    <main>
-      <h1>Hola, {profile.username}</h1>
+    <section>
+      <PageHeader title={<>Hola, {profile.username}</>} />
       <p>Rol: {profile.rol}</p>
       <p>Próximamente se sumarán nuevas secciones al panel.</p>
-    </main>
+    </section>
   );
 }

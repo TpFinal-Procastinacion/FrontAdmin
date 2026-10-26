@@ -1,4 +1,6 @@
-.block { min-width: 0; padding: var(--space-3); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); overflow-wrap: anywhere; }
+.block { min-width: 0; padding: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); overflow-wrap: anywhere; }
 .block h3 { margin-top: 0; }
-.help { color: var(--color-text-muted); }
-.block button { padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius); color: var(--color-primary); background: var(--color-info-bg); }
+.help { color: var(--color-text-muted); max-width: var(--measure); }
+.block[aria-busy='true'] { min-height: 14rem; }
+.previous { background: var(--color-surface-sunken); }
+.wide { grid-column: 1 / -1; }
