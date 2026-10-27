@@ -3,6 +3,7 @@ name: Build y deploy en Dokploy
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 env:
   IMAGE: ghcr.io/tpfinal-procastinacion/front-admin
@@ -15,6 +16,16 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v4
+
+      - name: Validar VITE_API_BASE_URL
+        env:
+          API_URL: ${{ vars.VITE_API_BASE_URL }}
+        run: |
+          echo "VITE_API_BASE_URL=[$API_URL]"
+          if ! echo "$API_URL" | grep -Eq '^https?://[^ "]+$'; then
+            echo "::error::VITE_API_BASE_URL debe ser una URL completa (https://...), sin comillas ni espacios. Revisá Settings > Secrets and variables > Actions > pestaña Variables."
+            exit 1
+          fi
 
       - uses: docker/setup-buildx-action@v3
 
