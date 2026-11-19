@@ -1,0 +1,55 @@
+name: Build y deploy en Dokploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  IMAGE: ghcr.io/tpfinal-procastinacion/front-admin
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validar VITE_API_BASE_URL
+        env:
+          API_URL: ${{ vars.VITE_API_BASE_URL }}
+        run: |
+          echo "VITE_API_BASE_URL=[$API_URL]"
+          if ! echo "$API_URL" | grep -Eq '^https?://[^ "]+$'; then
+            echo "::error::VITE_API_BASE_URL debe ser una URL completa (https://...), sin comillas ni espacios. Revisá Settings > Secrets and variables > Actions > pestaña Variables."
+            exit 1
+          fi
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build y push de la imagen
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:main
+            ${{ env.IMAGE }}:${{ github.sha }}
+          # Vite incrusta la URL de la API al compilar
+          build-args: |
+            VITE_API_BASE_URL=${{ vars.VITE_API_BASE_URL }}
+
+      - name: Pedir redeploy a Dokploy
+        run: |
+          curl -fsS -X POST "https://policloud.ipm.edu.ar/api/application.deploy" \
+            -H "Content-Type: application/json" \
+            -H "x-api-key: ${{ secrets.DOKPLOY_API_KEY }}" \
+            -d '{"applicationId": "${{ secrets.DOKPLOY_APPLICATION_ID }}"}'
