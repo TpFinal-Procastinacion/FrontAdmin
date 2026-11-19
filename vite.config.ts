@@ -11,9 +11,6 @@ export default defineConfig({
     css: false,
     // Una ejecución sin pruebas NO es una validación exitosa.
     passWithNoTests: false,
-    // Limita la presión de memoria del harness jsdom en equipos de desarrollo.
-    maxWorkers: 2,
-    minWorkers: 1,
     // Evita que un estado compartido pase de un caso al siguiente.
     clearMocks: true,
     restoreMocks: true,

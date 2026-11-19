@@ -1,2 +1,4 @@
-.value { margin-block: var(--space-3); font-variant-numeric: tabular-nums; }
-.value strong { font-size: clamp(2.75rem, 5vw, 4rem); letter-spacing: -.055em; line-height: var(--leading-heading); }
+.value { margin-block: .75rem; font-variant-numeric: tabular-nums; }
+.value strong { font-size: clamp(2.5rem, 4vw, 3rem); font-weight: 600; letter-spacing: -.055em; line-height: 1.1; }
+.value { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: .3rem; }
+@media (min-width: 360px) and (max-width: 520px) { .value strong { font-size: 2rem; } }

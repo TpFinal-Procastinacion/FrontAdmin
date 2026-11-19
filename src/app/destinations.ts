@@ -14,7 +14,7 @@ export const DESTINATIONS: readonly Destination[] = [
   { id: 'perfil', label: 'Mi perfil', path: '/perfil', roles: ['SUPERADMIN', 'Admin'], available: true },
   {
     id: 'administradores',
-    label: 'Administradores',
+    label: 'Gestión de administradores',
     path: '/administradores',
     roles: ['SUPERADMIN'],
     available: true,

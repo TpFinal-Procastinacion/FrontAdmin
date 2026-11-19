@@ -1,3 +1,5 @@
+> Revisión 19/11/2026: M3/M5 habilitadas. La fórmula, zona de buckets, intervalo temporal y habilitación pendientes en este contrato quedan reemplazados por [la decisión implementada](../../../docs/analiticas-habilitadas-2026-11-19.md).
+
 # Contrato consumidor: analíticas de actividad y uso
 
 **Feature**: `002-analiticas-actividad`. **Fecha de revisión**: 2026-10-13.

@@ -118,14 +118,13 @@ export interface MutationOptions {
   forbidden: 'caller' | 'global';
 }
 
-/** Las escrituras no se cancelan por abandonar una pantalla; sí al terminar la sesión. */
 export function requestProtectedMutation(path: string, options: MutationOptions): Promise<unknown> {
   return requestWithSession(path, { ...options, signal: options.signal ?? new AbortController().signal });
 }
 
 async function requestWithSession(
   path: string,
-  { query, signal, expectedGeneration, method = 'GET', body }: ProtectedOptions & { method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'; body?: unknown },
+  { query, signal, expectedGeneration, method = 'GET', body }: ProtectedOptions & Pick<RequestOptions, 'method' | 'body'>,
 ): Promise<unknown> {
   if (!bindings) throw new ApiError('aborted');
   const b = bindings;

@@ -12,6 +12,7 @@ export type DemoAvailability =
 export type DemoResourceId =
   | { r: 'age-average' }
   | { r: 'gender' }
+  | { r: 'device-brands' }
   | { r: 'country-global' }
   | { r: 'country-filtered'; country: string };
 
@@ -30,6 +31,7 @@ export interface DistRow {
 export type DemoResult =
   | { metric: 'DD1'; avgAge: number | null }
   | { metric: 'DD2'; rows: readonly DistRow[] }
+  | { metric: 'DD4'; rows: readonly DistRow[] }
   | { metric: 'DD3'; view: 'global'; rows: readonly DistRow[]; options: readonly CountryOption[] }
   | { metric: 'DD3'; view: 'selected'; country: string; found: false }
   | { metric: 'DD3'; view: 'selected'; country: string; found: true; count: number; percentage: number };

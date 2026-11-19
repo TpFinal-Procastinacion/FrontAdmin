@@ -23,7 +23,7 @@ export function parseAdminResponse(data: unknown): AdminProfile {
     !Number.isInteger(d.admin_id) ||
     typeof d.username !== 'string' ||
     d.username === '' ||
-    (typeof d.email !== 'string' && d.email !== null) ||
+    (d.email !== null && typeof d.email !== 'string') ||
     typeof d.is_active !== 'boolean' ||
     !isRol(d.rol)
   ) {

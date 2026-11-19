@@ -8,3 +8,10 @@ export function adaptGender(data: unknown): DemoResult {
   const rows: DistRow[] = raw.map((row) => ({ ...row, label: labelForGender(row.raw) }));
   return { metric: 'DD2', rows };
 }
+
+export function adaptDeviceBrands(data: unknown): DemoResult {
+  const rows = readDistribution(data).map((row) => ({
+    ...row, label: row.raw === 'sin dato' || row.raw.trim() === '' ? 'Sin marca informada' : row.raw,
+  }));
+  return { metric: 'DD4', rows };
+}

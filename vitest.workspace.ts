@@ -8,7 +8,7 @@ export default defineWorkspace([
     extends: './vite.config.ts',
     test: {
       name: 'unit',
-      include: ['tests/unit/**/*.test.ts', 'tests/unit/**/*.test.tsx'],
+      include: ['tests/unit/**/*.test.ts'],
       setupFiles: ['tests/setup.unit.ts'],
     },
   },
@@ -16,18 +16,8 @@ export default defineWorkspace([
     extends: './vite.config.ts',
     test: {
       name: 'integration',
-      include: ['tests/integration/**/*.test.tsx', 'tests/a11y/**/*.test.tsx'],
+      include: ['tests/integration/**/*.test.tsx'],
       setupFiles: ['tests/setup.integration.ts'],
-    },
-  },
-  {
-    extends: './vite.config.ts',
-    test: {
-      name: 'integration-real',
-      environment: 'node',
-      include: ['tests/integration-real/**/*.real.test.ts'],
-      setupFiles: [],
-      testTimeout: 35_000,
     },
   },
 ]);

@@ -8,10 +8,10 @@ export function createDashboardState(scope: SessionScope, now = new Date()): Das
   const blocks = {} as Record<MetricId, MetricState>;
   for (const metricId of METRIC_IDS) {
     const selection: QuerySelection = metricId === 'M2' ? { metricId, filter: { period: 'total' } }
-      : metricId === 'M3' ? { metricId, filter: { minAge: 10, maxAge: 15 } }
+      : metricId === 'M3' ? { metricId, filter: { minAge: 0, maxAge: 120 } }
       : metricId === 'M5' ? { metricId, filter: { period: 'all' } } : { metricId };
     const draft: DraftFilter = metricId === 'M2' ? { metricId, period: 'total', day, weekAnchorDay: day, month: day.slice(0, 7) }
-      : metricId === 'M3' ? { metricId, minAge: '10', maxAge: '15' }
+      : metricId === 'M3' ? { metricId, minAge: '0', maxAge: '120' }
       : metricId === 'M5' ? { metricId, period: 'all' } : { metricId };
     blocks[metricId] = {
       metricId, draftFilter: draft, validation: { valid: true }, appliedSelection: selection,

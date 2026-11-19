@@ -1,0 +1,35 @@
+.section { margin: 2rem 0; min-width: 0; }
+.heading { display: flex; align-items: end; justify-content: space-between; gap: 1.5rem; margin-bottom: 1.25rem; }
+.heading h2 { margin: 0 0 .35rem; }
+.heading p, .note { color: var(--color-text-muted); font-size: .9375rem; max-width: 65ch; }
+.heading p { margin: 0; }
+.filter { display: grid; gap: .4rem; font-size: .9375rem; flex-shrink: 0; }
+.filter select { width: 100%; min-height: 2.75rem; padding: .5rem .75rem; border: 1px solid var(--color-border-control); border-radius: .5rem; color: var(--color-text); background: var(--color-surface); font: inherit; }
+.panel { padding: 1.25rem; border: 1px solid var(--color-border); border-radius: 1rem; background: var(--color-surface); }
+.panel > .note:first-child { margin-top: 0; }
+.totals { display: flex; flex-wrap: wrap; gap: 1.25rem 3rem; padding: 1rem 0; border-bottom: 1px solid var(--color-border); }
+.totals dt { font-size: .9375rem; font-weight: 700; color: var(--color-text); }
+.totals dd { margin: .25rem 0 0; font-size: 2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.types, .timeline { padding: 0; list-style: none; }
+.types { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.typeTitle { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; font-variant-numeric: tabular-nums; }
+.types p, .timeline p, .timeline small { font-size: .9375rem; color: var(--color-text-muted); overflow-wrap: anywhere; }
+.track { height: .5rem; background: var(--color-track); border-radius: 1rem; margin-top: .65rem; }
+.track > div { height: 100%; background: var(--color-accent); border-radius: inherit; }
+.timeline li { padding: 1rem 0; border-top: 1px solid var(--color-border); }
+.timeline time { font-size: .9375rem; color: var(--color-text-muted); }
+.timeline p { margin: .4rem 0; }
+.tableWrap { overflow: auto; }
+.tableWrap table { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; }
+.tableWrap caption { text-align: left; padding: 1rem 0; color: var(--color-text-muted); }
+.tableWrap th, .tableWrap td { padding: .6rem; border-bottom: 1px solid var(--color-border); }
+.empty { padding: 1rem 0; max-width: 65ch; }
+.empty h3 { margin-top: 0; }
+@media (max-width: 767px) { .heading { align-items: stretch; flex-direction: column; } .types { grid-template-columns: 1fr; } .panel { padding: 1.125rem; } }
+
+.example { margin: 1rem 0; padding: 1rem; border-left: 3px solid var(--color-accent); background: var(--color-accent-soft); }
+.example p { margin-bottom: 0; max-width: 65ch; }
+
+.heading h2 { font-size: 1.375rem; font-weight: 700; letter-spacing: -.035em; }
+.heading p { font-size: .9375rem; }
+.panel h3 { font-size: 1.125rem; font-weight: 700; }

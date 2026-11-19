@@ -144,13 +144,13 @@ describe('analíticas y contrato de sesión 001', () => {
     expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toBeInTheDocument();
     expect(sessionStorage.getItem(STORAGE_KEY)).not.toBeNull();
   });
-  it('auditoría simulada: solo tres endpoints, sin analíticas persistidas ni credenciales en consola', async () => {
+  it('auditoría simulada: endpoints habilitados, sin analíticas persistidas ni credenciales en consola', async () => {
     const storageWrites = vi.spyOn(Storage.prototype, 'setItem');
     const logs = [vi.spyOn(console, 'log'), vi.spyOn(console, 'warn'), vi.spyOn(console, 'error')];
     seedSession(); renderApp();
     await within(await screen.findByRole('region', { name: 'Top 5 de apps' })).findByRole('table');
     await registered().findByText('5');
-    expect(Object.keys(analyticsCalls).sort()).toEqual(['apps/top5', 'users/active', 'users/total']);
+    expect(Object.keys(analyticsCalls).sort()).toEqual(['apps/top5', 'events/summary', 'registration-period', 'screen-time/age-range', 'users/active', 'users/total']);
     expect(Object.keys(sessionStorage)).toEqual([STORAGE_KEY]);
     expect(localStorage.length).toBe(0);
     expect(storageWrites.mock.calls.every(([key, value]) => key === STORAGE_KEY && !/totalUsers|activeUsers|avgMinutes|successfulByKey/.test(value))).toBe(true);

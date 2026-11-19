@@ -41,3 +41,26 @@ export function minutes(value: unknown): number {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) throw new ApiError('invalidResponse');
   return value;
 }
+
+export function adaptScreenTime(data: unknown, selection: QuerySelection): MetricPayload {
+  if (selection.metricId !== 'M3') throw new ApiError('invalidResponse');
+  const d = record(data);
+  const { minAge, maxAge } = selection.filter;
+  if (d.age_range !== `${minAge}-${maxAge}`) throw new ApiError('invalidResponse');
+  return { metricId: 'M3', filter: selection.filter, avgMinutes: d.avg_minutes === null ? null : minutes(d.avg_minutes) };
+}
+
+export function adaptRegistration(data: unknown, selection: QuerySelection): MetricPayload {
+  if (selection.metricId !== 'M5') throw new ApiError('invalidResponse');
+  const d = record(data);
+  if (d.period !== selection.filter.period || !Array.isArray(d.labels) || !Array.isArray(d.values)
+    || d.labels.length !== d.values.length || ('percentages' in d && d.percentages !== null)) throw new ApiError('invalidResponse');
+  const values: unknown[] = d.values;
+  const seen = new Set<string>();
+  const items = d.labels.map((month: unknown, i: number) => {
+    if (typeof month !== 'string' || !/^[0-9]{4}-(0[1-9]|1[0-2])$/.test(month) || month.startsWith('0000') || seen.has(month)) throw new ApiError('invalidResponse');
+    seen.add(month);
+    return { month, users: count(values[i]) };
+  }).sort((a, b) => a.month.localeCompare(b.month));
+  return { metricId: 'M5', period: selection.filter.period, items };
+}

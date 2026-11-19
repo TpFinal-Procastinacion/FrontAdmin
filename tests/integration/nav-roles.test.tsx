@@ -35,7 +35,7 @@ describe('Navegación por rol (US3, FR-027, FR-028, SC-006)', () => {
   it('SUPERADMIN accede a Administradores', async () => {
     renderAs(meVariants.superadmin, '/');
     await screen.findByRole('heading', { name: 'Hola, root' });
-    const entry = screen.getByRole('link', { name: 'Administradores' });
+    const entry = screen.getByRole('link', { name: 'Gestión de administradores' });
     await userEvent.setup().click(entry);
     expect(await screen.findByRole('heading', { name: 'Administradores' })).toBeInTheDocument();
   });
@@ -43,7 +43,7 @@ describe('Navegación por rol (US3, FR-027, FR-028, SC-006)', () => {
   it('US3.2 Admin no ve la entrada de gestión', async () => {
     renderAs(meVariants.admin, '/');
     await screen.findByRole('heading', { name: 'Hola, ana' });
-    expect(screen.queryByRole('link', { name: 'Administradores' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Gestión de administradores' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Inicio' })).toBeInTheDocument();
   });
 

@@ -5,9 +5,9 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'danger';
 }
 
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button({ busy = false, disabled, variant = 'primary', className = '', children, ...rest }, ref) {
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button({ busy = false, disabled, children, variant = 'primary', className = '', ...rest }, ref) {
   return (
-    <button {...rest} ref={ref} className={`btn btn--${variant} ${className}`.trim()} disabled={disabled || busy} aria-busy={busy || undefined}>
+    <button ref={ref} className={`btn btn--${variant} ${className}`} disabled={disabled || busy} aria-busy={busy || undefined} {...rest}>
       {children}
     </button>
   );

@@ -1,7 +1,7 @@
 import { createContext } from 'react';
 import type { AdminProfile } from '../api/adapters/admins';
 import type { LoginError, Notice, RejectionReason, SessionSnapshot } from './machine';
-import type { ProfileGuard, ProfileAccess } from '../profile/types';
+import type { ProfileAccess, ProfileGuard } from '../profile/types';
 
 export interface SessionContextValue extends ProfileAccess {
   snapshot: SessionSnapshot;

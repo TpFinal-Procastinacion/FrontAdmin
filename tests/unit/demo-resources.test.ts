@@ -7,9 +7,11 @@ describe('recursos y disponibilidad de demografía', () => {
   it.each(['São Tomé', 'a b', 'a&b=c', '100%', '', 'Argentina', 'argentina'])('preserva y codifica %j en la clave', (country) => {
     expect(resourceKey({ r: 'country-filtered', country })).toBe(`country?country=${encodeURIComponent(country)}`);
   });
-  it('distingue recursos y scopes; país habilitado y marca pendiente', () => {
+  it('distingue recursos y scopes; pais y marcas habilitados', () => {
     expect(resourceKey({ r: 'country-global' })).toBe('country');
-    expect(Object.keys(demoResources)).toEqual(['age-average', 'gender', 'country-global', 'country-filtered']);
+    expect(Object.keys(demoResources)).toEqual(['age-average', 'gender', 'device-brands', 'country-global', 'country-filtered']);
+    expect(enabledSubscribers({ r: 'device-brands' }, demoAvailability)).toEqual(['DD4']);
+    expect(demoResources['device-brands']?.path).toBe('/api/admin/analytics/device-brands');
     expect(enabledSubscribers({ r: 'country-global' }, demoAvailability)).toEqual(['DD3']);
     expect(enabledSubscribers({ r: 'country-filtered', country: 'Chile' }, demoAvailability)).toEqual(['DD3']);
     const resource = { r: 'gender' } as const;

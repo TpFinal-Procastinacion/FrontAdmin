@@ -4,7 +4,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', 'prototypes', 'docs', 'specs', 'node_modules', 'coverage', '.tools'] },
+  { ignores: ['dist', 'prototypes', 'docs', 'specs', 'node_modules', 'coverage'] },
   // Aplicación y pruebas (navegador / jsdom).
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],

@@ -33,7 +33,7 @@ export function AppLayout() {
 
   return (
     <div className="layout">
-      <a className="skip-link" href="#contenido" onClick={(event) => { event.preventDefault(); document.getElementById('contenido')?.focus(); }}>Saltar al contenido</a>
+      <a className="skip-link" href="#contenido" onClick={() => document.getElementById('contenido')?.focus()}>Saltar al contenido</a>
       <Header
         menuOpen={menuOpen}
         onToggleMenu={() => setMenuOpen((open) => !open)}

@@ -1,5 +1,4 @@
 import { forwardRef, useId, type InputHTMLAttributes } from 'react';
-import { Icon } from '../ui/Icon';
 
 export interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
@@ -21,14 +20,14 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
       <input
         ref={ref}
         id={inputId}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={[describedBy, hint ? hintId : null, error ? errorId : null].filter(Boolean).join(' ') || undefined}
         {...rest}
-        aria-invalid={error ? true : rest['aria-invalid']}
-        aria-describedby={[describedBy, hint && hintId, error && errorId].filter(Boolean).join(' ') || undefined}
       />
       {hint && <p id={hintId} className="field__hint">{hint}</p>}
       {error ? (
         <p id={errorId} className="field__error" role="alert">
-          <Icon name="error" />Error: {error}
+          Error: {error}
         </p>
       ) : null}
     </div>

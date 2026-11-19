@@ -14,6 +14,20 @@ async function createFields(user: ReturnType<typeof userEvent.setup>, username =
   await user.type(screen.getByLabelText('Confirmar contraseña nueva'), 'ficticia-123');
 }
 describe('Administradores (simulado)', () => {
+  it('busca por usuario o email y filtra estados sin modificar cuentas ni consultar de nuevo', async () => {
+    const { user } = await start();
+    const previousCalls = adminCalls.length;
+    const search = screen.getByRole('searchbox', { name: 'Buscar cuenta' });
+    await user.type(search, 'ANA@EXAMPLE');
+    expect(screen.getByRole('button', { name: 'Gestionar ana' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Gestionar sin-email' })).not.toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText('Estado de la cuenta'), 'inactive');
+    expect(screen.getByText('No encontramos cuentas con esos filtros')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Limpiar filtros' }));
+    expect(search).toHaveValue('');
+    expect(screen.getByRole('button', { name: 'Gestionar sin-email' })).toBeInTheDocument();
+    expect(adminCalls.length).toBe(previousCalls);
+  });
   it('muestra solo campos públicos y protege cuentas reservadas', async () => {
     await start();
     expect(screen.getByText('Sin email')).toBeInTheDocument();

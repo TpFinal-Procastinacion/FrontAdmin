@@ -1,4 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { Dd1AverageAgeBlock } from '../components/analytics/demographics/Dd1AverageAgeBlock';
+import { EventsSection } from '../components/analytics/events/EventsSection';
 import { useAnalytics } from '../analytics/useAnalytics';
 import { METRIC_IDS, type BlockView, type ActiveDraft } from '../analytics/types';
 import { describeActiveFilter, includesToday, validateActiveDraft } from '../analytics/filters';
@@ -16,6 +18,7 @@ import { DemographicsSection } from '../components/analytics/demographics/Demogr
 import styles from './DashboardPage.module.css';
 import { PageHeader } from '../components/ui/PageHeader';
 import { Button } from '../components/form/Button';
+import { ActivityExtraMetrics } from '../components/analytics/ActivityExtraMetrics';
 
 function visibleResult(view: BlockView) {
   if (view.status === 'ready' || view.status === 'stale') return view.result;
@@ -25,6 +28,7 @@ function visibleResult(view: BlockView) {
 
 export function DashboardPage() {
   const { profile } = useSession();
+  const [eventsRefresh, setEventsRefresh] = useState(0);
   const { state, store } = useAnalytics();
   const tc = useTasksCompetencies();
   const demo = useDemographics();
@@ -41,10 +45,11 @@ export function DashboardPage() {
   }
   useEffect(() => {
     METRIC_IDS.forEach((id) => { void store.ensureLoaded(id); });
-    (['TC1', 'TC2', 'TC3', 'TC4', 'TC5', 'TC6'] as const).forEach((id) => { void tc.store.ensureLoaded(id); });
+    (['TC1', 'TC2', 'TC3'] as const).forEach((id) => { void tc.store.ensureLoaded(id); });
     (['DD1', 'DD2', 'DD3', 'DD4'] as const).forEach((id) => { void demo.store.ensureLoaded(id); });
   }, [store, tc.store, demo.store]);
   function refreshAll() {
+    setEventsRefresh(n => n + 1);
     void store.refreshAll();
     void tc.store.refreshAll();
     void demo.store.refreshAll();
@@ -53,21 +58,24 @@ export function DashboardPage() {
     <PageHeader eyebrow="Panel de analíticas" title={<>Hola, {profile?.username}</>} description={<DataFreshnessNotice />} actions={<Button type="button" onClick={refreshAll}>Actualizar</Button>} />
     <div className={styles.sectionHeading}><h2>Actividad y uso</h2><p>Una mirada a tu comunidad y sus hábitos.</p></div>
     <div className={styles.grid}>
-      <MetricBlock title="Usuarios registrados" help="Total de usuarios sincronizados desde la app" view={view} retry={() => { void store.refresh('M1'); }}>
+      <MetricBlock compact title="Usuarios registrados" help="Total de usuarios sincronizados desde la app" view={view} retry={() => { void store.refresh('M1'); }}>
         {result?.payload.metricId === 'M1' && <>
           <MetricValue value={result.payload.totalUsers} />
           {result.payload.totalUsers === 0 && <p>Todavía no hay usuarios registrados</p>}
         </>}
       </MetricBlock>
-      <MetricBlock title="Usuarios activos" help="Usuarios con actividad registrada por la app en el período" view={active.view}
+      <Dd1AverageAgeBlock compact view={demo.state.blocks.DD1.view} retry={() => { void demo.store.retry('DD1'); }} />
+      <MetricBlock compact title="Usuarios activos" help="Usuarios con actividad registrada por la app en el período" view={active.view}
         retry={() => { void store.refresh('M2'); }}>
         {activeResult?.payload.metricId === 'M2' && <MetricValue value={activeResult.payload.activeUsers} />}
         {active.draftFilter.metricId === 'M2' && <ActivePeriodFilter draft={active.draftFilter} validation={active.validation} onChange={changeActive} />}
+        <details className="analytics-details"><summary>Acerca de este indicador</summary>
         <p className="analytics-note">La fecha corresponde al calendario local del teléfono del usuario.</p>
         {activeSelection?.metricId === 'M2' && <>
           <p>{describeActiveFilter(activeSelection.filter)}</p>
           {active.validation.valid && includesToday(activeSelection.filter) && <p>El período en curso puede estar incompleto hasta la próxima sincronización.</p>}
         </>}
+        </details>
       </MetricBlock>
       <MetricBlock wide title="Top 5 de apps" help="Promedio de minutos por día de uso de cada app, sobre todo el historial. No incluye los días en que la app no se usó"
         view={state.blocks.M4.view} retry={() => { void store.refresh('M4'); }}>
@@ -78,14 +86,9 @@ export function DashboardPage() {
       </MetricBlock>
 
     </div>
-    <DemographicsSection state={demo.state} store={demo.store} />
     <TasksCompetenciesSection state={tc.state} store={tc.store} />
-    <details className="analytics-details analytics-pending"><summary>Más indicadores de actividad</summary><div className={styles.grid}>
-      <MetricBlock title="Tiempo de pantalla por rango de edad"
-        help="Promedio de minutos diarios por usuario, dando el mismo peso a cada persona y considerando sus días con datos, sobre todo el historial disponible."
-        view={state.blocks.M3.view} retry={() => { void store.refresh('M3'); }} />
-
-      <MetricBlock title="Registros por mes de alta" view={state.blocks.M5.view} retry={() => { void store.refresh('M5'); }} />
-    </div></details>
+    <DemographicsSection state={demo.state} store={demo.store} showAge={false} />
+    <EventsSection refreshVersion={eventsRefresh} />
+    <ActivityExtraMetrics state={state} store={store} />
   </div>;
 }

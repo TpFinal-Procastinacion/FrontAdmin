@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../src/api/errors';
 import { createDemoStore } from '../../src/analytics/demographics/store';
 import type { requestProtected } from '../../src/api/client';
+import { demoAvailability } from '../../src/analytics/demographics/availability';
 
 const scope = { generation: 1, adminId: 7, timezone: 'America/Argentina/Buenos_Aires' };
 
@@ -70,7 +71,9 @@ describe('coordinador de demografía: memoria, concurrencia y sesión', () => {
 
   it('los bloques bloqueados nunca consultan, ni con retry ni con refresh', async () => {
     const client = vi.fn().mockImplementation(async (path: string) => path.endsWith('/gender') ? { labels: [], values: [], percentages: [] } : { avg_age: 24 });
-    const store = createDemoStore(scope, new AbortController().signal, { client });
+    const store = createDemoStore(scope, new AbortController().signal, { client, availability: {
+      ...demoAvailability, DD4: { enabled: false, gates: ['P5'], pendingKind: 'origin-data', message: 'Marca pendiente' },
+    } });
     await store.ensureLoaded('DD4');
     await store.retry('DD4');
     expect(client).not.toHaveBeenCalled();

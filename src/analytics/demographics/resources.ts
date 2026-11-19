@@ -1,5 +1,5 @@
 import { adaptAgeAverage } from './adapters/age-average';
-import { adaptGender } from './adapters/distribution';
+import { adaptGender, adaptDeviceBrands } from './adapters/distribution';
 import { adaptCountryGlobal, adaptCountryFiltered } from './adapters/country';
 import type { DemoAvailabilityRegistry, DemoBlockId, DemoResourceId, DemoResult, DemoSessionScope } from './types';
 
@@ -21,10 +21,10 @@ export interface DemoResourceDefinition {
 }
 export type DemoResourceRegistry = Readonly<Partial<Record<DemoResourceId['r'], DemoResourceDefinition>>>;
 
-// P10 verificado en la API local; marca sigue sin recurso por P5.
 export const demoResources: DemoResourceRegistry = {
   'age-average': { block: 'DD1', path: '/api/admin/analytics/age/average', adapt: adaptAgeAverage },
   gender: { block: 'DD2', path: '/api/admin/analytics/gender', adapt: adaptGender },
+  'device-brands': { block: 'DD4', path: '/api/admin/analytics/device-brands', adapt: adaptDeviceBrands },
   'country-global': { block: 'DD3', path: '/api/admin/analytics/country', adapt: adaptCountryGlobal },
   'country-filtered': { block: 'DD3', path: '/api/admin/analytics/country', adapt: adaptCountryFiltered },
 };

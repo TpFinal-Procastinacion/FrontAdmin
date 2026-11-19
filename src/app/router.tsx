@@ -1,12 +1,12 @@
 import { createBrowserRouter, type RouteObject } from 'react-router-dom';
+import { AnalyticsProvider } from '../analytics/AnalyticsProvider';
 import { AppLayout } from '../components/layout/AppLayout';
 import { AdminsPage } from '../pages/AdminsPage';
 import { ForbiddenPage } from '../pages/ForbiddenPage';
 import { DashboardPage } from '../pages/DashboardPage';
-import { AnalyticsProvider } from '../analytics/AnalyticsProvider';
 import { LoginPage } from '../pages/LoginPage';
-import { ProfilePage } from '../pages/ProfilePage';
 import { NotFoundPage } from '../pages/NotFoundPage';
+import { ProfilePage } from '../pages/ProfilePage';
 import { RedirectIfAuthenticated } from '../routes/RedirectIfAuthenticated';
 import { RequireRole } from '../routes/RequireRole';
 import { RequireSession } from '../routes/RequireSession';
@@ -25,9 +25,9 @@ export const routes: RouteObject[] = [
     element: <RequireSession />,
     children: [
       {
-        element: <AnalyticsProvider><AppLayout /></AnalyticsProvider>,
+        element: <AppLayout />,
         children: [
-          { path: '/', element: <DashboardPage /> },
+          { path: '/', element: <AnalyticsProvider><DashboardPage /></AnalyticsProvider> },
           { path: '/perfil', element: <ProfilePage /> },
           { path: '/acceso-denegado', element: <ForbiddenPage /> },
           {

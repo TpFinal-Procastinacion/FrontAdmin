@@ -108,11 +108,11 @@ describe('coordinador: transporte controlado que puede ignorar abort', () => {
     expect(store.getSnapshot().successfulByKey).toEqual({});
     expect(store.getSnapshot().blocks.M1.activeRequest).toBeNull();
   });
-  it('M3/M5 y métricas sin adaptador no consultan ni se activan por refresco', async () => {
+  it('métricas sin adaptador no consultan aunque estén habilitadas', async () => {
     const { store, client } = controlled();
     await store.ensureLoaded('M3'); await store.refresh('M5'); await store.ensureLoaded('M4');
     expect(client).not.toHaveBeenCalled();
-    expect(store.getSnapshot().blocks.M3.view.status).toBe('unavailable');
+    expect(store.getSnapshot().blocks.M3.view.status).toBe('idle');
   });
   it('Actualizar repetido y Retry comparten las consultas vigentes de cada bloque', async () => {
     const { store, calls, client } = controlled();

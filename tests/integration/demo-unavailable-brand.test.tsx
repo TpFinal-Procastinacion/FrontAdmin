@@ -6,25 +6,30 @@ import { demoCopy } from '../../src/analytics/demographics/copy';
 import { demoCalls, demoHandler, simulatedBlockedHandlers } from '../msw/demographics-handlers';
 import { renderApp, seedSession } from './renderApp';
 
-describe('DD4 bloqueado por P5', () => {
-  it('no consulta ni infiere marcas desde los modelos simulados, al montar, actualizar o reintentar', async () => {
-    server.use(...simulatedBlockedHandlers, demoHandler('age/average', {}, { status: 500 }));
+describe('DD4 con marcas explicitas', () => {
+  it('carga marcas, porcentajes y tabla sin consultar modelos, y actualiza', async () => {
+    server.use(...simulatedBlockedHandlers);
     seedSession(); renderApp();
     const brand = within(await screen.findByRole('region', { name: demoCopy.brandTitle }));
-    expect(brand.getByText(demoCopy.brandUnavailable)).toBeInTheDocument();
-    expect(brand.queryByRole('button')).not.toBeInTheDocument();
-    expect(brand.queryByText(/Última consulta|Sin datos|^0$|Consultando/)).not.toBeInTheDocument();
-    const age = within(screen.getByRole('region', { name: demoCopy.ageTitle }));
-    await age.findByRole('alert');
-    await userEvent.setup().click(age.getByRole('button', { name: 'Reintentar' }));
-    await waitFor(() => expect(demoCalls['age/average']).toHaveLength(2));
-    await age.findByRole('alert');
+    await brand.findByRole('list', { name: 'Distribución por marca' });
+    await userEvent.setup().click(brand.getByText('Ver datos de marcas'));
+    const table = within(brand.getByRole('table'));
+    expect(table.getByRole('row', { name: 'Samsung 5 50 %' })).toBeInTheDocument();
+    expect(table.getByRole('row', { name: 'Sin marca informada 2 20 %' })).toBeInTheDocument();
     await userEvent.setup().click(screen.getByRole('button', { name: 'Actualizar' }));
-    await waitFor(() => expect(demoCalls['age/average']).toHaveLength(3));
-    await age.findByRole('alert');
-    await within(screen.getByRole('region', { name: 'Género' })).findByRole('table');
+    await waitFor(() => expect(demoCalls['device-brands']).toHaveLength(2));
     expect(demoCalls.devices).toBeUndefined();
-    expect(demoCalls.country).toBeTruthy();
-    expect(screen.queryByText(/Samsung|Galaxy|Android|Motorola/)).not.toBeInTheDocument();
+    expect(brand.queryByText(/Galaxy|Android/)).not.toBeInTheDocument();
+  });
+  it('permite reintentar un error y distingue una poblacion vacia', async () => {
+    server.use(demoHandler('device-brands', {}, { status: 500 }));
+    seedSession(); renderApp();
+    const brand = within(await screen.findByRole('region', { name: demoCopy.brandTitle }));
+    await brand.findByRole('alert');
+    server.use(demoHandler('device-brands', { labels: [], values: [], percentages: [] }));
+    await userEvent.setup().click(brand.getByRole('button', { name: 'Reintentar' }));
+    expect(await brand.findByText(demoCopy.empty)).toBeInTheDocument();
+    expect(brand.queryByRole('list')).not.toBeInTheDocument();
+    expect(demoCalls.devices).toBeUndefined();
   });
 });

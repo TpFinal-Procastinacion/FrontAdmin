@@ -2,7 +2,7 @@
 .row { min-width: 0; counter-increment: app-rank; }
 .label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; margin-bottom: .6rem; font-size: .9375rem; }
 .label span { min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
-.label span::before { content: counter(app-rank, decimal-leading-zero); color: var(--color-text-muted); font-size: .75rem; margin-right: .85rem; font-variant-numeric: tabular-nums; }
+.label span::before { content: counter(app-rank, decimal-leading-zero); color: var(--color-text-muted); font-size: .9375rem; margin-right: .85rem; font-variant-numeric: tabular-nums; }
 .label strong { min-width: 0; max-width: 100%; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .track { height: 1.25rem; background: var(--color-surface-sunken); border-radius: .25rem; overflow: hidden; }
 .bar { height: 100%; background: var(--color-accent); border-radius: .25rem; }

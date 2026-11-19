@@ -1,7 +1,7 @@
 import { requestProtected, type Query } from '../api/client';
 import { isApiError } from '../api/errors';
 import { availability } from './availability';
-import { adaptTotal, adaptActive, adaptTopApps } from './adapters';
+import { adaptTotal, adaptActive, adaptTopApps, adaptScreenTime, adaptRegistration } from './adapters';
 import { analyticsReducer, createDashboardState, type AnalyticsEvent } from './reducer';
 import { queryKey } from './query-keys';
 import { METRIC_IDS, type DraftFilter, type FilterValidation, type MetricId, type MetricPayload, type QuerySelection, type RequestIdentity, type SessionScope } from './types';
@@ -19,6 +19,8 @@ export const metricRegistry: Partial<Record<MetricId, MetricDefinition>> = {
     return selection.filter.period === 'total' ? { period: 'total' }
       : { period: selection.filter.period, period_key: selection.filter.periodKey };
   } },
+  M3: { path: '/api/admin/analytics/screen-time/age-range', adapt: adaptScreenTime, query: s => s.metricId === 'M3' ? { min_age: s.filter.minAge, max_age: s.filter.maxAge } : undefined },
+  M5: { path: '/api/admin/analytics/registration-period', adapt: adaptRegistration, query: s => s.metricId === 'M5' ? { period: s.filter.period } : undefined },
   M4: { path: '/api/admin/analytics/apps/top5', adapt: adaptTopApps },
 };
 interface Options { client?: typeof requestProtected; registry?: typeof metricRegistry; now?: () => number }

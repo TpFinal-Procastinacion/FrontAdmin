@@ -3,10 +3,10 @@ import { formatCount, formatUsers } from '../../../analytics/demographics/format
 import { demoPercentRules, formatPercentWithCount } from '../../../analytics/demographics/percent';
 import styles from './DistributionPie.module.css';
 
-const colors = ['#176b73', '#d49a4b', '#6c7daa', '#a25c71', '#80975c', '#618fba', '#ad7956', '#7d6ba1'];
+const colors = ['#a3432b', '#d5aa76', '#6c7c69', '#bdb5a3', '#6e6053', '#bf8060', '#8b997c', '#d9caba'];
 
 function color(row: DistRow, index: number) {
-  return row.raw === 'sin dato' ? '#a6adb7' : colors[index % colors.length];
+  return row.raw === 'sin dato' ? '#aaa69d' : colors[index % colors.length];
 }
 
 function sector(start: number, end: number) {
@@ -17,8 +17,8 @@ function sector(start: number, end: number) {
 }
 
 /** La torta representa todas las categorías; el ranking conserva el porcentaje global. */
-export function DistributionPie({ rows, title, ranking = false }: {
-  rows: readonly DistRow[]; title: string; ranking?: boolean;
+export function DistributionPie({ rows, title, ranking = false, note }: {
+  rows: readonly DistRow[]; title: string; ranking?: boolean; note?: string;
 }) {
   const percent = (row: DistRow) => formatPercentWithCount(row.count, row.percentage, ranking ? demoPercentRules.country.rule : demoPercentRules.gender.rule);
   const isMissingCountry = (row: DistRow) => row.raw === 'sin dato' || row.raw.trim() === '';
@@ -47,6 +47,7 @@ export function DistributionPie({ rows, title, ranking = false }: {
             ? <circle key={row.sourceIndex} cx="110" cy="110" r="96" fill={fill} />
             : <path key={row.sourceIndex} d={sector(start, cursor)} fill={fill} stroke="white" strokeWidth="2.5" />;
         })}
+        {total > 0 && <circle cx="110" cy="110" r="64" fill="var(--color-surface)" />}
       </svg>
       <figcaption><strong>{formatCount(total)}</strong> usuarios en total</figcaption>
     </figure>
@@ -62,8 +63,8 @@ export function DistributionPie({ rows, title, ranking = false }: {
         </li>)}
       </ol>
       {ranking && displayed.length === 0 && <p>No hay países informados para armar el ranking.</p>}
-      {ranking && missing && <p className={styles.missing}><span className={styles.swatch} style={{ backgroundColor: '#a6adb7' }} aria-hidden="true" /> Sin país informado: {formatUsers(missing.count)} · {percent(missing)}</p>}
-      <p className={styles.note}>{ranking ? 'Hasta 5 países, ordenados por porcentaje. La torta incluye todos los países y los usuarios sin dato.' : 'Porcentajes sobre todos los usuarios sincronizados, incluidos quienes no informaron género.'}</p>
+      {ranking && missing && <p className={styles.missing}><span className={styles.swatch} style={{ backgroundColor: '#aaa69d' }} aria-hidden="true" /> Sin país informado: {formatUsers(missing.count)} · {percent(missing)}</p>}
+      <p className={styles.note}>{note ?? (ranking ? 'Hasta 5 países, ordenados por porcentaje. La torta incluye todos los países y los usuarios sin dato.' : 'Porcentajes sobre todos los usuarios sincronizados, incluidos quienes no informaron género.')}</p>
     </div>
   </div>;
 }

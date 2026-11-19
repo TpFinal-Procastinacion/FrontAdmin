@@ -5,3 +5,8 @@
 .header h1 { margin-bottom: var(--space-2); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: flex-start; }
 @media (min-width: 40rem) { .header { flex-direction: row; justify-content: space-between; align-items: flex-start; } .actions { flex: 0 1 auto; justify-content: flex-end; } }
+
+.header { padding: .5rem 0 1.5rem; border-bottom: 1px solid var(--color-border); margin-bottom: 1.5rem; }
+.header h1 { font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 600; letter-spacing: -.06em; }
+.eyebrow { font-size: .9375rem; letter-spacing: .1em; text-transform: uppercase; color: var(--color-accent); font-weight: 700; margin-bottom: .5rem; }
+.description { font-size: .9375rem; }

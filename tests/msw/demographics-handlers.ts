@@ -67,6 +67,5 @@ export const demographicsHandlers = [
       percentages: [40.0, 30.0, 10.0, 20.0],
     });
   }),
-  // DD4 bloqueada: si algo la consultara por error, el test debe fallar
-  // por "solicitud inesperada sin handler" salvo que se registre explícitamente.
+  demoHandler('device-brands', { labels: ['Samsung', 'Motorola', 'sin dato'], values: [5, 3, 2], percentages: [50, 30, 20] }),
 ];

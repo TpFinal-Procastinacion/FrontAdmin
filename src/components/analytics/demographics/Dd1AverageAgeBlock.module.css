@@ -1,2 +1,3 @@
-.value { font-size: var(--text-metric); font-weight: 700; }
-.legend { font-size: var(--text-sm); color: var(--color-text-muted); }
+.value { font-size: 2.75rem !important; line-height: 1.1; letter-spacing: -.055em; font-weight: 600; margin: .75rem 0; font-variant-numeric: tabular-nums; color: var(--color-text); }
+.legend { font-size: .9375rem; color: var(--color-text-muted); max-width: 30ch; }
+@media (min-width: 360px) and (max-width: 520px) { .value { font-size: 2rem !important; } }

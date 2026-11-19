@@ -150,23 +150,13 @@ describe('dashboard M2', () => {
   });
 });
 
-describe('M5 no disponible por contrato', () => {
-  it('explica el bloqueo sin valores, controles ni consultas aunque el backend ofrezca un payload', async () => {
-    let queried = false;
-    server.use(http.get(`${ANALYTICS}/registration-period`, () => {
-      queried = true;
-      return HttpResponse.json({ period: 'all', labels: ['2026-01'], values: [30], percentages: null });
-    }));
+describe('M5 habilitada', () => {
+  it('consulta registros y ofrece el selector de períodos', async () => {
     open();
     const region = await screen.findByRole('region', { name: 'Registros por mes de alta' });
-    expect(within(region).getByText('No disponible por ahora: falta un ajuste para que los registros se cuenten según tu zona horaria')).toBeInTheDocument();
-    expect(within(region).queryByRole('button')).not.toBeInTheDocument();
-    expect(within(region).queryByRole('combobox')).not.toBeInTheDocument();
-    expect(within(region).queryByRole('table')).not.toBeInTheDocument();
-    expect(within(region).queryByText(/^Última consulta:/)).not.toBeInTheDocument();
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Actualizar' }));
-    await metric('Usuarios registrados').findByText('5');
-    expect(queried).toBe(false);
+    expect(await within(region).findByRole('meter', { name: 'noviembre de 2026' })).toBeInTheDocument();
+    expect(within(region).getByRole('combobox')).toBeInTheDocument();
+    expect(within(region).getByText(/^Última consulta:/)).toBeInTheDocument();
   });
 });
 
@@ -213,24 +203,15 @@ describe('M4 top de apps', () => {
   });
 });
 
-describe('M3 no disponible por contrato', () => {
-  it('muestra la definición diaria con igual peso sin resultados, atajos ni consultas', async () => {
-    let queried = false;
-    server.use(http.get(`${ANALYTICS}/screen-time/age-range`, () => {
-      queried = true;
-      return HttpResponse.json({ age_range: '10-15', avg_minutes: 75 });
-    }));
+describe('M3 habilitada', () => {
+  it('muestra el promedio diario con igual peso, filtros y atajos', async () => {
     open();
     const region = await screen.findByRole('region', { name: 'Tiempo de pantalla por rango de edad' });
     const block = within(region);
-    expect(block.getByText('No disponible por ahora: el cálculo del promedio está en revisión')).toBeInTheDocument();
-    expect(block.getByText(/mismo peso a cada persona/)).toBeInTheDocument();
-    expect(block.queryByRole('button')).not.toBeInTheDocument();
-    expect(block.queryByRole('spinbutton')).not.toBeInTheDocument();
-    expect(block.queryByText('75')).not.toBeInTheDocument();
-    expect(block.queryByText(/^Última consulta:/)).not.toBeInTheDocument();
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Actualizar' }));
-    await metric('Usuarios registrados').findByText('5');
-    expect(queried).toBe(false);
+    expect(await block.findByText('75')).toBeInTheDocument();
+    expect(block.getByText(/con igual peso/)).toBeInTheDocument();
+    expect(block.getByRole('button', { name: '10–15 años' })).toBeInTheDocument();
+    expect(block.getAllByRole('spinbutton')).toHaveLength(2);
+    expect(block.getByText(/^Última consulta:/)).toBeInTheDocument();
   });
 });

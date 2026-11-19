@@ -1,6 +1,8 @@
-# Analíticas que todavía aparecen “No disponibles”
+# Registro histórico de analíticas no disponibles
 
-Estado del código de **26/10/2026**, después de habilitar los promedios de tareas y país. Hay **seis bloques pendientes**. El frontend los bloquea deliberadamente y no solicita sus endpoints: un valor con forma válida podría representar una fórmula incorrecta o datos que el origen todavía no registra.
+**Actualización 19/11/2026:** M3 y M5 corregidas y habilitadas; TC4–TC6 retiradas del panel por pedido del usuario. Ver [decisión y evidencia](analiticas-habilitadas-2026-11-19.md). El contenido siguiente describe el estado anterior.
+
+Actualizado el **16/11/2026**, después de habilitar marcas explícitas de dispositivo. Hay **cinco bloques pendientes**. El frontend los bloquea deliberadamente y no solicita sus endpoints: un valor con forma válida podría representar una fórmula incorrecta o datos que el origen todavía no registra.
 
 ## Lista y causa de cada una
 
@@ -24,9 +26,32 @@ Estado del código de **26/10/2026**, después de habilitar los promedios de tar
    - **Por qué:** el origen no aporta todavía una evidencia individual de finalización suficiente para este reporte. El estado final del desafío grupal no significa que cada integrante lo haya completado.
    - **Qué falta:** acordar la finalización individual, persistirla, adaptar ETL/API y comprobar el divisor completo. Gates **P4/E4/E3**, más validación de **P3** para esa métrica.
 
-6. **Usuarios por marca de dispositivo — DD4, spec 004.**
-   - **Por qué:** solo se sincroniza un texto de dispositivo/modelo/plataforma. `/devices` no es un reporte de marcas. No corresponde deducir “Samsung”, “Motorola”, etc. con coincidencias de texto.
-   - **Qué falta:** registrar un campo de fabricante/marca en la app/Firebase, llevarlo al modelo y ETL y definir una respuesta de API por marca con población y porcentajes claros. Gate **P5**.
+## Marcas de dispositivo
+
+DD4 está habilitada mediante `GET /api/admin/analytics/device-brands`.
+El ETL toma exclusivamente `users/{uid}.deviceBrand`, recorta espacios y guarda
+`dim_users.device_brand`. Un campo ausente, vacío o de tipo incorrecto queda
+como desconocido. No se deduce la marca de `model` ni de `platform`.
+
+El endpoint devuelve `labels`, `values` y `percentages`, incluye `sin dato` y
+calcula los porcentajes sobre todos los usuarios de `dim_users`. Una población
+vacía devuelve tres arrays vacíos. Usa la clave Redis independiente
+`admin:analytics:device-brands:v1`; `/devices` conserva su significado anterior
+de modelo. El front presenta torta, leyenda y tabla, con estados de error y
+reintento. “Sin marca informada” representa datos faltantes, no una marca inferida.
+
+Verificación local del 16/11: 110 usuarios en la base, 100 con marca y 10 sin
+marca. Los 100 con marca son perfiles **sintéticos** identificados por el lote
+`procas_demo_20261116`; el panel mezcla la muestra con los registros anteriores.
+Samsung: 26, Motorola: 13, Xiaomi: 13, Apple/Google/Huawei/Nokia: 12 cada una.
+Se comprobaron consultas SQL, caché repetida, gráfico real y filtros de actividad.
+Pasaron 23 pruebas ETL/generador, 4 de backend y 155 de demografía/sesión del
+front, además de `npm run build`.
+
+**Pendiente en la app móvil:** enviar `deviceBrand` explícitamente para los
+usuarios reales. Habilitar DD4 no prueba esa captura ni modifica las reglas de
+Firestore. Las reglas locales todavía bloquean las subcolecciones de actividad,
+uso y tareas para el cliente; esta muestra se cargó con SDK Admin autorizado.
 
 ## Métricas que ya quedaron habilitadas
 
@@ -50,4 +75,4 @@ Los valores `3` y `1,5`, Argentina `70 %` y Chile `30 %` pertenecen a **la muest
 
 **Pendiente transversal:** el ETL puede descartar el usuario completo por una edad inválida (**P11**). Afecta la población de las métricas habilitadas; por eso se habla de usuarios **sincronizados**, no de todos los documentos de Firebase. También falta comprobar la extracción con una credencial autorizada del proyecto original. Ninguno de estos puntos se arregla habilitando flags en el frontend.
 
-Para la muestra: mostrar lo habilitado y explicar estos seis pendientes con su causa. No hace falta resolver el diseño para comprobar las conexiones. [Guía del proyecto original en Linux](puesta-en-marcha-linux.md).
+Para la muestra: mostrar lo habilitado y explicar estos cinco pendientes con su causa. No hace falta resolver el diseño para comprobar las conexiones. [Guía del proyecto original en Linux](puesta-en-marcha-linux.md).

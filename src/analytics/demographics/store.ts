@@ -55,6 +55,7 @@ export function createDemoStore(scope: DemoSessionScope, sessionSignal: AbortSig
   function blockResources(metric: DemoBlockId): DemoResourceId[] {
     if (metric === 'DD1') return [{ r: 'age-average' }];
     if (metric === 'DD2') return [{ r: 'gender' }];
+    if (metric === 'DD4') return [{ r: 'device-brands' }];
     if (metric === 'DD3') return [{ r: 'country-global' }, ...(state.filters.country === null ? [] : [{ r: 'country-filtered' as const, country: state.filters.country }])];
     return [];
   }

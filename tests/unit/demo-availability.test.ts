@@ -13,13 +13,9 @@ describe('demoAvailability', () => {
     expect(dd3.enabled).toBe(true);
     expect(dd3.enabled && dd3.reviewRef).toContain('verificacion-tareas-pais');
   });
-  it('DD4 está disabled con gate P5 y pendingKind origin-data', () => {
+  it('DD4 habilitada con evidencia de marcas explicitas', () => {
     const dd4 = demoAvailability.DD4;
-    expect(dd4.enabled).toBe(false);
-    if (!dd4.enabled) {
-      expect(dd4.gates).toContain('P5');
-      expect(dd4.pendingKind).toBe('origin-data');
-      expect(dd4.message).toBe('No disponible por ahora: la marca de los dispositivos todavía no se incluye en las estadísticas');
-    }
+    expect(dd4.enabled).toBe(true);
+    expect(dd4.enabled && dd4.reviewRef).toContain('marcas-de-dispositivo');
   });
 });

@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { ApiError, apiErrorFromResponse, kindFromStatus, normalizeDetail } from '../../src/api/errors';
 
 describe('normalizeDetail', () => {
-  it('descarta texto recibido', () => expect(normalizeDetail('hola')).toBe(''));
+  it('string', () => expect(normalizeDetail('hola')).toBe('hola'));
   it('lista de objetos con msg', () =>
-    expect(normalizeDetail([{ msg: 'a' }, { msg: 'b' }])).toBe(''));
-  it('lista de strings', () => expect(normalizeDetail(['a', 'b'])).toBe(''));
+    expect(normalizeDetail([{ msg: 'a' }, { msg: 'b' }])).toBe('a; b'));
+  it('lista de strings', () => expect(normalizeDetail(['a', 'b'])).toBe('a; b'));
   it('otros tipos → vacío', () => {
     expect(normalizeDetail(undefined)).toBe('');
     expect(normalizeDetail(42)).toBe('');
@@ -34,7 +34,7 @@ describe('apiErrorFromResponse', () => {
     expect(e.status).toBe(401);
   });
   it('extrae detail lista (422)', () => {
-    expect(apiErrorFromResponse(422, { detail: [{ msg: 'timezone inválida' }] }).detail).toBe('');
+    expect(apiErrorFromResponse(422, { detail: [{ msg: 'timezone inválida' }] }).fieldErrors).toEqual([{ field: null, code: 'validation_error' }]);
   });
   it('cuerpo sin detail', () => expect(apiErrorFromResponse(500, null).detail).toBe(''));
 });

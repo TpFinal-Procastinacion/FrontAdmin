@@ -61,8 +61,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     attached.add(sessionController);
     return () => {
       attached.delete(sessionController);
-      // StrictMode reanexa el mismo efecto antes de esta microtarea. Un fin real
-      // de generación/desmontaje sí aborta; no reutilizamos una señal abortada.
       queueMicrotask(() => {
         if (!attached.has(sessionController)) sessionController.abort();
       });
@@ -265,10 +263,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       logout,
       expire,
       applyProfile,
-      endSession,
       rejectProfile,
+      endSession,
     }),
-    [snapshot, state.profile, state.notice, state.loginError, state.rejection, login, retry, logout, expire, applyProfile, endSession, rejectProfile],
+    [snapshot, state.profile, state.notice, state.loginError, state.rejection, login, retry, logout, expire, applyProfile, rejectProfile, endSession],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

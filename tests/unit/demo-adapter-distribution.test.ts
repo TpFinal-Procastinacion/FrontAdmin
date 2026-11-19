@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { adaptGender } from '../../src/analytics/demographics/adapters/distribution';
+import { adaptGender, adaptDeviceBrands } from '../../src/analytics/demographics/adapters/distribution';
 import { isApiError } from '../../src/api/errors';
 
 function expectInvalid(fn: () => unknown) {
@@ -10,6 +10,19 @@ function expectInvalid(fn: () => unknown) {
     expect(isApiError(error)).toBe(true);
   }
 }
+
+describe('adaptDeviceBrands (DD4)', () => {
+  it('preserva marcas explicitas y nombra los datos ausentes sin inferencias', () => {
+    const result = adaptDeviceBrands({ labels: ['Samsung', 'sin dato'], values: [3, 1], percentages: [75, 25] });
+    expect(result.metric).toBe('DD4');
+    if (result.metric === 'DD4') expect(result.rows.map(row => row.label)).toEqual(['Samsung', 'Sin marca informada']);
+  });
+  it('acepta vacio y rechaza porcentajes incorrectos o ausentes', () => {
+    expect(adaptDeviceBrands({ labels: [], values: [], percentages: [] })).toEqual({ metric: 'DD4', rows: [] });
+    expectInvalid(() => adaptDeviceBrands({ labels: ['Samsung'], values: [3], percentages: null }));
+    expectInvalid(() => adaptDeviceBrands({ labels: ['Samsung'], values: [3], percentages: [75] }));
+  });
+});
 
 describe('adaptGender (DD2)', () => {
   it('conjunto de referencia: Hombre 4 (40%), Mujer 3 (30%), No binario 1 (10%), sin dato 2 (20%)', () => {

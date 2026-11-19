@@ -13,15 +13,15 @@ async function dashboard() {
   await within(await screen.findByRole('region', { name: 'Top 5 de apps' })).findByRole('table');
   await within(screen.getByRole('region', { name: 'Usuarios registrados' })).findByText('5');
   await within(screen.getByRole('region', { name: 'Usuarios activos' })).findByText('1');
+  await within(screen.getByRole('region', { name: 'Qué pasó en la app' })).findByText(/Última consulta de eventos/);
   return app;
 }
 
 describe('accesibilidad del dashboard (sin certificar layout con jsdom)', () => {
-  it('cinco regiones identificadas y tabla visible equivalente sin violaciones de axe', async () => {
+  it('regiones identificadas y tabla visible equivalente sin violaciones de axe', async () => {
     const { container } = await dashboard();
-    // 5 regiones de 002 (M1-M5) + 1 región contenedora de "Tareas y competencias" (003) + 6 bloques TC1-TC6
-    // + 1 región contenedora de "Demografía y dispositivos" (004) + 4 bloques DD1-DD4.
-    expect(screen.getAllByRole('region').filter(region => region.tagName === 'SECTION')).toHaveLength(17);
+    // 5 métricas de actividad, 3 tareas, 4 demográficas, sus secciones y eventos.
+    expect(screen.getAllByRole('region').filter(region => region.tagName === 'SECTION')).toHaveLength(16);
     expect(screen.getByRole('region', { name: 'Top 5 de apps — min por día de uso — Todo el historial' })).toHaveAttribute('tabindex', '0');
     for (const name of ['Usuarios registrados', 'Usuarios activos', 'Tiempo de pantalla por rango de edad', 'Top 5 de apps', 'Registros por mes de alta']) {
       expect(screen.getByRole('heading', { name, level: 3 })).toBeInTheDocument();
